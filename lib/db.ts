@@ -384,6 +384,8 @@ export interface HomeState {
   via?: "shortcut" | "app";
   greeted?: string; // date the "you're home" focus message went out
   lastFocusAt?: number; // ms, last focus reminder sent (they stay 45+ min apart)
+  lastNudgeAt?: number; // ms, last app-open pop-up
+  nudgeN?: number; // rotates through the pop-up messages
 }
 export async function getHome(): Promise<HomeState> {
   return (await kvGet<HomeState>(HOME_KEY)) ?? { atHome: false };
