@@ -6,6 +6,8 @@ import type { AppState, Settings } from "@/lib/types";
 import Today from "./Today";
 import Logs from "./Logs";
 import Progress from "./Progress";
+import Icon from "./Icon";
+import { nowMinutes } from "@/lib/plan";
 
 export type SaveOp =
   | { type: "gym"; date: string; on: boolean }
@@ -47,6 +49,16 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
   const [today, setToday] = useState(() => isoDate());
+  const [now, setNow] = useState(() => nowMinutes());
+
+  // Tick every minute so "Do now" and the plan statuses move on their own.
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNow(nowMinutes());
+      setToday(isoDate());
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const load = useCallback(async (k: string) => {
     const res = await fetch("/api/state", { headers: { "x-app-key": k }, cache: "no-store" });
@@ -77,6 +89,7 @@ export default function App() {
     const onVis = () => {
       if (document.visibilityState === "visible" && key !== null) {
         setToday(isoDate());
+        setNow(nowMinutes());
         load(key);
       }
     };
@@ -139,12 +152,12 @@ export default function App() {
   return (
     <div className="app">
       {error && (
-        <div className="banner warn" onClick={() => setError(null)}>
+        <div className="toast" onClick={() => setError(null)}>
           {error}
         </div>
       )}
       <main>
-        {tab === "today" && <Today s={state} save={save} today={today} />}
+        {tab === "today" && <Today s={state} save={save} today={today} now={now} />}
         {tab === "logs" && <Logs s={state} save={save} today={today} />}
         {tab === "progress" && (
           <Progress
@@ -169,14 +182,21 @@ export default function App() {
       <nav className="tabbar">
         {(
           [
-            ["today", "Today", "🏠"],
-            ["logs", "Logs", "📝"],
-            ["progress", "Progress", "📈"],
+            ["today", "Today", "home"],
+            ["logs", "Logs", "list"],
+            ["progress", "Progress", "chart"],
           ] as const
         ).map(([t, label, icon]) => (
-          <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>
-            <span className="tabicon">{icon}</span>
-            {label}
+          <button
+            key={t}
+            className={tab === t ? "active" : ""}
+            onClick={() => {
+              setTab(t);
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            <Icon name={icon} size={22} stroke={tab === t ? 2.4 : 1.9} />
+            <span>{label}</span>
           </button>
         ))}
       </nav>
@@ -188,7 +208,10 @@ function KeyGate({ error, onSubmit }: { error: string | null; onSubmit: (k: stri
   const [v, setV] = useState("");
   return (
     <div className="gate">
-      <h1>🏋️ Gym</h1>
+      <span className="gate-icon">
+        <Icon name="dumbbell" size={34} stroke={2.4} />
+      </span>
+      <h1>Gym</h1>
       <p className="muted">Enter the password you set as APP_KEY in .env.local.</p>
       <form
         onSubmit={(e) => {
@@ -203,7 +226,7 @@ function KeyGate({ error, onSubmit }: { error: string | null; onSubmit: (k: stri
           value={v}
           onChange={(e) => setV(e.target.value)}
         />
-        <button className="primary" type="submit">
+        <button className="btn-filled" type="submit">
           Unlock
         </button>
       </form>

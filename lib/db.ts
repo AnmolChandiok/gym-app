@@ -88,3 +88,7 @@ export async function loadState(): Promise<AppState> {
     settings: await getSettings(),
   };
 }
+
+export async function hget<T>(name: HashName, field: string): Promise<T | null> {
+  return ((read()[name] as Record<string, unknown>)[field] as T) ?? null;
+}
