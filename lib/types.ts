@@ -99,6 +99,8 @@ export interface PlanUpdate {
   kind: "update" | "goal" | "rule";
   title: string;
   body: string;
+  at?: string; // ISO time it was posted
+  applied?: Record<string, { from: unknown; to: unknown }>; // targets this update changed
 }
 
 export interface PhotoMeta {

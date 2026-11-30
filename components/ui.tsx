@@ -221,8 +221,14 @@ export function useSheetDrag(onClose: () => void) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add("sheet-open");
-    return () => root.classList.remove("sheet-open");
-  }, []);
+    // Esc closes the sheet (keyboards on computers and iPads).
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.classList.remove("sheet-open");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
   const start = useRef<{ y: number; t: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button, input, select, textarea")) return;
