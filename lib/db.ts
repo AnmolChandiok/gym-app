@@ -1,17 +1,21 @@
 import "server-only";
 import { Redis } from "@upstash/redis";
+import fs from "node:fs";
+import path from "node:path";
 import { DEFAULT_SETTINGS, type AppState, type Settings } from "./types";
 
 /**
  * Storage: Upstash Redis on Vercel (env vars are added automatically when you
  * connect it from the Storage tab). Without those env vars — e.g. on your own
- * computer — data lives in memory and is lost on restart.
+ * computer — data is saved to .data/db.json in the project folder.
  */
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
 const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 const redis = url && token ? new Redis({ url, token }) : null;
 
-export const usingMemory = !redis;
+// On Vercel without Redis there is no writable disk, so data only lives in memory.
+const FILE = process.env.VERCEL ? null : path.join(process.cwd(), ".data", "db.json");
+export const usingMemory = !redis && !FILE;
 
 type Hash = Record<string, unknown>;
 const mem = {
@@ -19,6 +23,29 @@ const mem = {
   hashes: new Map<string, Hash>(),
   strings: new Map<string, unknown>(),
 };
+
+if (!redis && FILE && fs.existsSync(FILE)) {
+  try {
+    const j = JSON.parse(fs.readFileSync(FILE, "utf8"));
+    for (const [k, v] of Object.entries(j.sets ?? {})) mem.sets.set(k, new Set(v as string[]));
+    for (const [k, v] of Object.entries(j.hashes ?? {})) mem.hashes.set(k, v as Hash);
+    for (const [k, v] of Object.entries(j.strings ?? {})) mem.strings.set(k, v);
+  } catch (e) {
+    console.error("Could not read", FILE, e);
+  }
+}
+
+function persist() {
+  if (redis || !FILE) return;
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+  const j = {
+    sets: Object.fromEntries([...mem.sets].map(([k, v]) => [k, [...v]])),
+    hashes: Object.fromEntries(mem.hashes),
+    strings: Object.fromEntries(mem.strings),
+  };
+  fs.writeFileSync(FILE + ".tmp", JSON.stringify(j, null, 1));
+  fs.renameSync(FILE + ".tmp", FILE);
+}
 
 const P = "gym:"; // key prefix
 
@@ -35,11 +62,13 @@ export async function hset(name: HashName, field: string, value: unknown) {
   const h = mem.hashes.get(name) ?? {};
   h[field] = value;
   mem.hashes.set(name, h);
+  persist();
 }
 
 export async function hdel(name: HashName, field: string) {
   if (redis) return void (await redis.hdel(P + name, field));
   delete mem.hashes.get(name)?.[field];
+  persist();
 }
 
 export async function hget<T>(name: HashName, field: string): Promise<T | null> {
@@ -57,6 +86,7 @@ export async function setGym(date: string, on: boolean) {
   if (on) s.add(date);
   else s.delete(date);
   mem.sets.set("gym", s);
+  persist();
 }
 
 async function gymAll(): Promise<string[]> {
@@ -72,7 +102,10 @@ export async function getSettings(): Promise<Settings> {
 export async function saveSettings(s: Partial<Settings>) {
   const merged = { ...(await getSettings()), ...s };
   if (redis) await redis.set(P + "settings", merged);
-  else mem.strings.set("settings", merged);
+  else {
+    mem.strings.set("settings", merged);
+    persist();
+  }
   return merged;
 }
 

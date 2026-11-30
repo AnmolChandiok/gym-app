@@ -2,6 +2,26 @@
 
 A home-screen web app for workouts, protein, weigh-ins and gym days. It runs free on Vercel with Upstash Redis.
 
+## Run it on your Windows PC (localhost)
+
+1. Install **Node.js LTS** from nodejs.org. Use the default options.
+2. Unzip `gym-app.zip`, open the `gym-app` folder, click the address bar, type `cmd` and press Enter.
+3. Create your key file. Replace `my-secret-key` with your own password:
+   `echo APP_KEY=my-secret-key> .env.local`
+4. `npm install` (first time only)
+5. `npm run build`
+6. `npm start -- -H 0.0.0.0`
+7. Open http://localhost:3000 and enter your key.
+
+Your data is saved in `.data\db.json` inside the folder, so back up that file.
+
+**Opening it on your iPhone over home Wi-Fi:**
+1. In another Command Prompt, run `ipconfig` and note the **IPv4 Address**, e.g. `192.168.1.5`.
+2. On the iPhone, open `http://192.168.1.5:3000` in Safari. You can Add to Home Screen too.
+3. When Windows Firewall asks about Node.js, allow it on **Private networks**.
+
+This only works while the PC is on and the phone is on the same Wi-Fi. Use Vercel (below) for anywhere-access, the Cult automation and widgets.
+
 ## Put it on your iPhone (from a Windows PC, about 15 minutes)
 
 ### 1. Put the code on GitHub
