@@ -431,7 +431,7 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
   return (
     <Section
       title="Phone access"
-      footer="Location is used only while the app is open: 15 minutes within the gym spot logs a gym day (+1). With the app closed, set up “Auto check-in at Cult” below. Your location is never stored. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
+      footer="Location is used only while the app is open: 15 minutes within the gym spot logs a gym day (+1). With the app closed, set up “Auto check-in at Cult” below. Your location is never stored. What you get and when: see Notifications below."
     >
       <div className="row access-row">
         <Tile icon="location" tint="--green" size={34} />
