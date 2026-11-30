@@ -1,7 +1,6 @@
 import "server-only";
 import webpush from "web-push";
 import { listPush, removePush } from "./db";
-import type { Reminder } from "./reminders";
 
 const pub = process.env.VAPID_PUBLIC_KEY;
 const priv = process.env.VAPID_PRIVATE_KEY;
@@ -13,7 +12,7 @@ export const vapidPublicKey = pub ?? "";
 if (pushConfigured) webpush.setVapidDetails(subject, pub!, priv!);
 
 /** Send one notification to every saved phone. Drops phones that have unsubscribed. */
-export async function sendToAll(r: Pick<Reminder, "title" | "body" | "url"> & { tag?: string }) {
+export async function sendToAll(r: { title: string; body: string; url: string; tag?: string }) {
   if (!pushConfigured) return { sent: 0, failed: 0, error: "VAPID keys not set" };
   const subs = await listPush();
   let sent = 0;

@@ -9,6 +9,7 @@ import type { AppState } from "./types";
 export interface Notification {
   id: string; // unique per day (used to send each one only once)
   slot: string;
+  index?: number; // which message from the slot's list (for testing variety)
   at: number; // minutes after midnight, India time
   title: string;
   body: string;
@@ -75,7 +76,7 @@ export function pick(slot: string, turn: number, vars: Record<string, string | n
   for (let k = 0; k < bank.length; k++) {
     const m = bank[ord[(((turn + k) % bank.length) + bank.length) % bank.length]];
     const r = fill(m, vars);
-    if (r) return { ...r, src: m.src };
+    if (r) return { ...r, src: m.src, index: ord[(((turn + k) % bank.length) + bank.length) % bank.length] };
   }
   return null;
 }
@@ -136,7 +137,7 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
     if (opts.essentialsOnly && !essential) return;
     const m = pick(slot, turn, { ...vars, ...extra });
     if (!m) return;
-    out.push({ id: slot, slot, at, title: m.title, body: m.body, url: m.src ? `https://www.youtube.com/watch?v=${m.src}` : url });
+    out.push({ id: slot, slot, at, index: m.index, title: m.title, body: m.body, url: m.src ? `https://www.youtube.com/watch?v=${m.src}` : url });
   };
 
   add("morning", mins("06:45"), "/");
