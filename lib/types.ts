@@ -58,6 +58,8 @@ export interface Settings {
   gymRadius: number; // metres
   autoCheckin: boolean;
   reminders: boolean;
+  essentialsOnly: boolean; // only the must-know reminders instead of ~10 a day
+  name: string; // used in some messages
 }
 
 export interface AppState {
@@ -87,6 +89,8 @@ export const DEFAULT_SETTINGS: Settings = {
   gymRadius: 150,
   autoCheckin: true,
   reminders: false,
+  essentialsOnly: false,
+  name: "Anmol",
 };
 
 export interface PlanUpdate {
