@@ -43,6 +43,10 @@ export function NotifySection({ s, save, appKey }: { s: AppState; save: Save; ap
         </div>
         <Switch label="Essentials only" checked={essentials} onChange={(v) => save({ type: "settings", value: { essentialsOnly: v } })} />
       </label>
+      <a className="row" href="/dashboard">
+        <span className="grow">Open notifications dashboard</span>
+        <span className="secondary small">history, send now</span>
+      </a>
       <button className="row" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="grow">Today&apos;s messages</span>
         <span className="secondary">{list ? list.length : "…"}</span>
