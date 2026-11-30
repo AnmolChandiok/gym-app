@@ -8,7 +8,8 @@ import { timingSafeEqual } from "node:crypto";
  */
 export function authorized(req: Request): boolean {
   const expected = process.env.APP_KEY;
-  if (!expected) return true;
+  // On your PC a password is optional. On Vercel the link is public, so it is required.
+  if (!expected) return !process.env.VERCEL;
   const url = new URL(req.url);
   const auth = req.headers.get("authorization");
   const got =
@@ -22,5 +23,9 @@ export function authorized(req: Request): boolean {
 }
 
 export function unauthorized() {
-  return Response.json({ error: "Wrong or missing password" }, { status: 401 });
+  const error =
+    !process.env.APP_KEY && process.env.VERCEL
+      ? "Set APP_KEY in Vercel → Settings → Environment Variables, then redeploy"
+      : "Wrong or missing password";
+  return Response.json({ error }, { status: 401 });
 }

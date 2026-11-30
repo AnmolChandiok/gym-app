@@ -45,6 +45,7 @@ type Tab = "today" | "logs" | "progress";
 export default function App() {
   const [key, setKey] = useState<string | null>(null);
   const [needKey, setNeedKey] = useState(false);
+  const [storageMissing, setStorageMissing] = useState(false);
   const [state, setState] = useState<AppState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
@@ -74,6 +75,7 @@ export default function App() {
     }
     const j = await res.json();
     setState(j.state);
+    setStorageMissing(Boolean(j.storageMissing));
     setNeedKey(false);
     setError(null);
   }, []);
@@ -151,6 +153,12 @@ export default function App() {
 
   return (
     <div className="app">
+      {storageMissing && (
+        <div className="toast">
+          No database connected, so nothing can be saved. In Vercel open Storage → Create Database → Upstash Redis, connect it,
+          then redeploy.
+        </div>
+      )}
       {error && (
         <div className="toast" onClick={() => setError(null)}>
           {error}
@@ -214,7 +222,7 @@ function KeyGate({ error, onSubmit }: { error: string | null; onSubmit: (k: stri
         <Icon name="dumbbell" size={34} stroke={2.4} />
       </span>
       <h1>Gym</h1>
-      <p className="muted">Enter the password you set as APP_KEY in .env.local.</p>
+      <p className="muted">Enter your password: the APP_KEY you set in .env.local on your PC, or in Vercel.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();

@@ -19,7 +19,7 @@ function sample(): AppState {
   const sessions: [number, "A" | "B" | "C"][] = [[20, "A"], [18, "B"], [16, "C"], [13, "A"], [11, "B"], [8, "C"], [6, "A"], [3, "B"]];
   for (const [n, day] of sessions) {
     const S: Record<string, { kg: number; reps: number }[]> = {};
-    for (const [k, v] of Object.entries(sets[day])) S[k] = v.map(([kg, reps]) => ({ kg, reps }));
+    for (const [k, v] of Object.entries(sets[day]) as [string, readonly (readonly [number, number])[]][]) S[k] = v.map(([kg, reps]) => ({ kg, reps }));
     s.workout[addDays(today, -n)] = { day, mode: "full", sets: S, pain: n === 6 ? { knee: true } : {} };
   }
   for (let n = 1; n <= 10; n++) {
