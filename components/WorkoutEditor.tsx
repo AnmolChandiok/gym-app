@@ -52,10 +52,12 @@ export default function WorkoutEditor({
   };
 
   const submit = async () => {
-    // Drop exercises left at 0 reps (skipped).
+    // If you ticked sets off, save the ticked ones. If you ticked none (e.g. filling in a past
+    // session), save every set with reps. Exercises left empty are skipped.
+    const anyTicked = Object.values(sets).some((v) => v.some((x) => x.done));
     const kept = Object.fromEntries(
       Object.entries(sets)
-        .map(([k, v]) => [k, v.filter((x) => x.reps > 0)] as const)
+        .map(([k, v]) => [k, v.filter((x) => x.reps > 0 && (!anyTicked || x.done || PROGRAM[day].exercises.find((e) => e.id === k)?.kind === "cardio"))] as const)
         .filter(([, v]) => v.length > 0),
     );
     const log: WorkoutLog = { day, mode: existing?.mode ?? plan.mode, sets: kept, pain, note: note || undefined };
@@ -64,6 +66,9 @@ export default function WorkoutEditor({
   };
 
   const totalSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.reps > 0).length, 0);
+  const doneSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.done).length, 0);
+  const toggleDone = (exId: string, i: number) =>
+    setSets((prev) => ({ ...prev, [exId]: prev[exId].map((x, j) => (j === i ? { ...x, done: !x.done } : x)) }));
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
@@ -87,7 +92,7 @@ export default function WorkoutEditor({
           ))}
         </div>
         <p className="section-foot center">
-          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {totalSets} sets · set reps to 0 to skip
+          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {doneSets ? `${doneSets} of ${totalSets} sets done` : `${totalSets} sets · tap the circle as you finish each`}
         </p>
 
         {PROGRAM[day].exercises.map((ex) => {
@@ -136,9 +141,14 @@ export default function WorkoutEditor({
                           />
                           <span>reps</span>
                         </label>
-                        <span className={`set-check ${st.reps >= ex.reps[1] ? "top" : st.reps > 0 ? "ok" : ""}`}>
-                          {st.reps >= ex.reps[1] ? <Icon name="bolt" size={14} stroke={2.4} /> : null}
-                        </span>
+                        <button
+                          className={`set-check ${st.done ? "done" : ""} ${st.done && st.reps >= ex.reps[1] ? "top" : ""}`}
+                          aria-label={`Set ${i + 1} ${st.done ? "done" : "not done"}`}
+                          aria-pressed={!!st.done}
+                          onClick={() => toggleDone(ex.id, i)}
+                        >
+                          {st.done ? <Icon name={st.reps >= ex.reps[1] ? "bolt" : "check"} size={14} stroke={3} /> : null}
+                        </button>
                       </div>
                     ))}
                     <div className="row set-actions">

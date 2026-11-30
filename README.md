@@ -46,6 +46,11 @@ This only works while the phone is on your home Wi-Fi and the app is running on 
    - If you set a password, add the header `x-app-key` with your password.
 5. Optional: add the fields `sleepHours` (e.g. 7.5) and `bedTime` (e.g. `22:45`) the same way. The app then marks "in bed by 11" for you.
 
+## Reminders and gym check-in (Progress → Phone access)
+
+- **Reminders** (iPhone: open the app from the Home Screen first): breakfast protein at 7:30, gym day 30 minutes before your gym time, a warning after 4 days without the gym, the Monday weigh-in, and closing the day at 10:30 PM. Reminders skip anything you've already done. They run from a Vercel schedule every 15 minutes, so each can arrive up to about 15–30 minutes late.
+- **Gym check-in by location:** at the gym, tap "I'm at the gym — save this spot". After that, opening the app within 200 m of that spot logs a gym day. It only checks when the app is open. For check-in without opening the app, use the Shortcuts automation (Phase 2).
+
 ## Your data
 
 Everything is in **`.data\db.json`** inside the app folder.

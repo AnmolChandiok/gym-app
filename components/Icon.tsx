@@ -12,7 +12,19 @@ type Name =
   | "x"
   | "pin"
   | "gear"
-  | "clock";
+  | "clock"
+  | "egg"
+  | "paneer"
+  | "shaker"
+  | "bean"
+  | "bowl"
+  | "roti"
+  | "pot"
+  | "bell"
+  | "location"
+  | "offline"
+  | "refresh"
+  | "sparkle";
 
 // Simple line icons in the spirit of SF Symbols (24×24, stroke-based).
 const P: Record<Name, React.ReactNode> = {
@@ -49,6 +61,64 @@ const P: Record<Name, React.ReactNode> = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  egg: <path d="M12 3c3.5 0 6 5.2 6 9.5a6 6 0 0 1-12 0C6 8.2 8.5 3 12 3z" />,
+  paneer: (
+    <>
+      <path d="M4 9l8-4 8 4v8l-8 4-8-4z" />
+      <path d="M4 9l8 4 8-4M12 13v8" />
+    </>
+  ),
+  shaker: (
+    <>
+      <path d="M8 8h8l-1 13H9z" />
+      <path d="M9 8V5h6v3M10 3h4" />
+    </>
+  ),
+  bean: (
+    <>
+      <circle cx="8" cy="9" r="3" />
+      <circle cx="16" cy="9" r="3" />
+      <circle cx="12" cy="16" r="3" />
+    </>
+  ),
+  bowl: (
+    <>
+      <path d="M3 11h18a9 9 0 0 1-18 0z" />
+      <path d="M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3" />
+    </>
+  ),
+  roti: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9 9h.01M14 8.5h.01M15 14h.01M9.5 15h.01M12 12h.01" />
+    </>
+  ),
+  pot: (
+    <>
+      <path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+      <path d="M2 10h20M9 6c0-1 1-1.5 1-2.5M14 6c0-1 1-1.5 1-2.5" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+      <path d="M10 21h4" />
+    </>
+  ),
+  location: (
+    <>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  offline: (
+    <>
+      <path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01" />
+      <path d="M3 3l18 18" />
+    </>
+  ),
+  refresh: <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   scale: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="5" />

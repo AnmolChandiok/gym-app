@@ -506,3 +506,184 @@ input::placeholder, textarea::placeholder { color: var(--tertiary); }
 .gate p { color: var(--secondary); margin: 8px 0 20px; }
 .gate input { width: 100%; background: var(--card); border-radius: 999px; padding: 15px 18px; font-size: 16px; margin-bottom: 12px; text-align: center; }
 .gate .err { color: var(--red); margin-top: 12px; }
+
+/* =====================================================================
+   Polish pass: tap targets, focus, states, adaptive layout, motion
+   ===================================================================== */
+:root {
+  --focus: #121614;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur: 0.42s;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --focus: var(--lime); }
+}
+
+/* Fluid type: scales gently from small phones to desktops. */
+body { font-size: clamp(15px, 14px + 0.25vw, 17px); }
+.large-title h1, .display { font-size: clamp(38px, 30px + 3vw, 64px); }
+.journey .display { font-size: clamp(36px, 28px + 3vw, 58px); }
+.display-sm { font-size: clamp(28px, 24px + 1.6vw, 40px); }
+
+/* ---------- 11. Visible keyboard focus ---------- */
+:focus { outline: none; }
+:focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+.now-card :focus-visible, .now-card:focus-visible, .bcard.forest :focus-visible, .stile.forest :focus-visible,
+.dark-card :focus-visible, .journey :focus-visible, .green-card :focus-visible, .tabbar :focus-visible { outline-color: var(--lime); }
+.row:focus-visible { outline-offset: -3px; }
+
+/* ---------- 2. 44pt tap areas (visual size unchanged) ---------- */
+.arrow-btn, .icon-btn, .pill-btn, .chip, .text-btn, .set-check, .stepper button { position: relative; }
+.arrow-btn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.icon-btn { width: 44px; height: 44px; margin: -7px -10px -7px 0; }
+.pill-btn::after { content: ""; position: absolute; inset: -5px -2px; }
+.chip { min-height: 44px; }
+.text-btn { min-height: 44px; }
+.checkin-btn { padding: 0 4px; }
+.stepper button { height: 44px; }
+.btn-tinted { min-height: 44px; }
+.cal-day { min-height: 40px; }
+
+/* ---------- 5. Plan rows: time sits above the title ---------- */
+.plan-row { align-items: flex-start; gap: 12px; }
+.plan-row .tile { margin-top: 2px; }
+.plan-time { display: block; width: auto; padding: 0; font-size: 12px; font-weight: 600; color: var(--secondary); margin-bottom: 1px; }
+.plan-time em { font-style: normal; }
+.plan-row.now .plan-time { color: var(--label); }
+.plan-row.now .plan-time em { color: var(--forest); }
+.plan-row.missed .plan-time em { color: var(--red); }
+.plan-title { font-weight: 600; line-height: 1.25; }
+.status { margin-top: 8px; }
+.done-toggle { min-height: 48px; }
+.done-toggle .status { margin-top: 0; }
+
+/* ---------- 3. Welcome card ---------- */
+.welcome { background: var(--card); border-radius: var(--r-card); padding: 16px 18px 8px; margin-bottom: 16px; border: 1.5px dashed var(--fill-2); }
+.welcome-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.welcome-head svg { color: var(--forest); }
+@media (prefers-color-scheme: dark) { .welcome-head svg { color: var(--lime); } }
+.welcome ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.welcome li { counter-increment: s; border-top: 1px solid var(--separator); }
+.welcome li:first-child { border-top: 0; }
+.welcome li button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.welcome li button::before {
+  content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--lime); color: #121614; font-size: 13px; font-weight: 700;
+}
+.welcome li button span { flex: 1; }
+.welcome li button svg { color: var(--tertiary); }
+
+/* ---------- 9. Last 3 days ---------- */
+.meta-dots i {
+  display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: var(--secondary);
+  background: var(--card); box-shadow: inset 0 0 0 1.5px var(--fill-2);
+}
+.meta-dots i.on { background: var(--lime); color: #121614; box-shadow: none; }
+
+/* ---------- 1. Loading / offline screens and toasts ---------- */
+.state-screen {
+  min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px)); text-align: center;
+}
+.state-screen h1 { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.state-screen p { color: var(--secondary); max-width: 32ch; }
+.state-screen .btn-filled { width: auto; display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; margin-top: 6px; }
+.state-icon { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: #121614; }
+.pulse { animation: pulse 1.4s var(--ease-out) infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.9); opacity: 0.75; } }
+.toast { display: flex; align-items: center; gap: 8px; text-align: left; width: calc(100% - 32px); animation: toastIn 0.45s var(--ease-spring) both; }
+.toast.good { background: var(--forest); }
+
+/* ---------- 10. No cut-off labels ---------- */
+.nowrap { white-space: nowrap; }
+.pill-btn { max-width: none; }
+.bcard-foot { flex-wrap: nowrap; }
+
+/* ---------- 13. Food icons ---------- */
+.food-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--label); }
+.food-chip:active .food-icon { background: #fff; color: #121614; }
+
+/* ---------- 12. Tap-to-tick sets ---------- */
+.set-check {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+  border: 2px solid var(--fill-2); background: transparent; color: #121614; transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.set-check::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.set-check.done { background: var(--lime); border-color: var(--lime); animation: pop 0.35s var(--ease-spring); }
+.set-check.top { background: var(--forest); border-color: var(--forest); color: var(--lime); }
+.set-check.ok { background: transparent; }
+
+/* ---------- Phone access ---------- */
+.access-row { align-items: center; }
+.wide-btn { width: 100%; text-align: center; }
+.btn-tinted:disabled { opacity: 0.6; }
+.inline-msg { font-size: 14px; color: var(--label); background: color-mix(in srgb, var(--peach) 35%, transparent); }
+.small-btn { font-size: 14px; }
+
+/* ---------- 7. Logs tabs fit on small phones ---------- */
+.segmented { gap: 4px; }
+.segmented button { padding: 10px 6px; min-height: 44px; font-size: 13.5px; }
+@media (max-width: 360px) { .segmented button { font-size: 12.5px; padding: 10px 2px; } }
+
+/* ---------- Adaptive layout: tablet and desktop ---------- */
+.cols, .col { display: contents; }
+@media (min-width: 720px) {
+  .app main { max-width: 760px; }
+  .cards-scroll { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; margin: 0 0 22px; padding: 0; }
+  .bcard { min-width: 0; }
+  .tile-grid { gap: 14px; }
+}
+@media (min-width: 1100px) {
+  .app main { max-width: 1180px; padding-bottom: 130px; }
+  .cards-scroll { grid-template-columns: repeat(4, 1fr); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+  .col { display: block; min-width: 0; }
+  .greet, .date-pill, .display, .meta-row, .now-card, .welcome, .alert { max-width: 760px; }
+  .tabbar { width: 380px; }
+}
+
+/* ---------- Motion ---------- */
+.screen { animation: screenIn var(--dur) var(--ease-out) backwards; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.screen .group > .row, .screen .bcard, .screen .stile, .screen .now-card, .screen .welcome, .screen .dark-card, .screen .journey, .screen .green-card {
+  animation: rise 0.5s var(--ease-out) both;
+}
+.screen .group > .row { animation-delay: calc(min(var(--i, 0), 10) * 35ms + 60ms); }
+.screen .cards-scroll > :nth-child(2) { animation-delay: 60ms; }
+.screen .cards-scroll > :nth-child(3) { animation-delay: 120ms; }
+.screen .cards-scroll > :nth-child(4) { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-16px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+button { transition: transform 0.18s var(--ease-out), background-color 0.2s, color 0.2s, opacity 0.2s; }
+button:active:not(:disabled) { transform: scale(0.97); }
+.row:active:not(:disabled), .tabbar button:active { transform: none; }
+.tabbar button { transition: flex 0.35s var(--ease-spring), background-color 0.25s, color 0.25s; }
+.bcard, .stile, .now-card { transition: transform 0.25s var(--ease-out), box-shadow 0.25s; }
+@media (hover: hover) {
+  .bcard:hover, .stile:hover, .now-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08); }
+}
+.status.done { animation: pop 0.4s var(--ease-spring); }
+.sheet { animation: sheetUp 0.5s var(--ease-spring); }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+.hbar-fill, .range-fill, .journey-bar div, .progress-track div, .mini-bar div, .hero-bar div { transition: width 0.7s var(--ease-out); }
+.barchart-bar { transition: height 0.7s var(--ease-out); }
+.barchart-col { animation: grow 0.7s var(--ease-out) both; transform-origin: bottom; }
+@keyframes grow { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.switch::after { transition: transform 0.35s var(--ease-spring), background-color 0.2s; }
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Review fixes: dark "now" rows, desktop header width */
+@media (prefers-color-scheme: dark) {
+  .plan-row.now { background: var(--card-2); }
+  .plan-row.now .plan-time em { color: var(--lime); }
+}
+@media (min-width: 1100px) {
+  .greet, .now-card { max-width: none; }
+}

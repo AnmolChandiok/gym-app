@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isoDate } from "@/lib/dates";
 import type { AppState, Settings } from "@/lib/types";
 import Today from "./Today";
@@ -8,6 +8,7 @@ import Logs from "./Logs";
 import Progress from "./Progress";
 import Icon from "./Icon";
 import { nowMinutes } from "@/lib/plan";
+import { currentPosition, distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
 
 export type SaveOp =
   | { type: "gym"; date: string; on: boolean }
@@ -17,6 +18,21 @@ export type SaveOp =
 export type Save = (op: SaveOp) => Promise<void>;
 
 const KEY_STORAGE = "gym-app-key";
+const CACHE_STORAGE = "gym-app-last-state";
+
+function readCache(): AppState | null {
+  try {
+    const raw = localStorage.getItem(CACHE_STORAGE);
+    return raw ? (JSON.parse(raw) as AppState) : null;
+  } catch {
+    return null;
+  }
+}
+function writeCache(s: AppState) {
+  try {
+    localStorage.setItem(CACHE_STORAGE, JSON.stringify(s));
+  } catch {}
+}
 
 function readKey(): string {
   try {
@@ -48,7 +64,10 @@ export default function App() {
   const [storageMissing, setStorageMissing] = useState(false);
   const [state, setState] = useState<AppState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
+  const [go, setGo] = useState<string | null>(null);
   const [today, setToday] = useState(() => isoDate());
   const [now, setNow] = useState(() => nowMinutes());
 
@@ -62,7 +81,20 @@ export default function App() {
   }, []);
 
   const load = useCallback(async (k: string) => {
-    const res = await fetch("/api/state", { headers: { "x-app-key": k }, cache: "no-store" });
+    let res: Response;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10_000);
+    try {
+      res = await fetch("/api/state", { headers: { "x-app-key": k }, cache: "no-store", signal: ctrl.signal });
+    } catch {
+      // No signal or the server didn't answer: show the last data we had, if any.
+      clearTimeout(timer);
+      setOffline(true);
+      setState((cur) => cur ?? readCache());
+      return;
+    }
+    clearTimeout(timer);
+    setOffline(false);
     if (res.status === 401) {
       const j = await res.json().catch(() => ({}));
       setError(k ? (j.error ?? "Wrong password") : null);
@@ -75,6 +107,7 @@ export default function App() {
     }
     const j = await res.json();
     setState(j.state);
+    writeCache(j.state);
     setStorageMissing(Boolean(j.storageMissing));
     setNeedKey(false);
     setError(null);
@@ -84,7 +117,39 @@ export default function App() {
     const k = readKey();
     setKey(k);
     load(k);
+    registerServiceWorker();
+    // A tapped notification opens /?go=food etc.
+    const p = new URLSearchParams(location.search).get("go");
+    if (p) {
+      setGo(p);
+      history.replaceState(null, "", "/");
+    }
+    const online = () => load(k);
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
   }, [load]);
+
+  // Location check-in: when the app opens near the saved gym spot, mark today as a gym day.
+  const checkedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!state || key === null) return;
+    const st = state.settings;
+    if (!st.autoCheckin || !st.gymLat || state.gym.includes(today) || checkedRef.current === today) return;
+    checkedRef.current = today;
+    (async () => {
+      if ((await locationPermission()) !== "granted") return; // never prompt on open; only from Settings
+      try {
+        const pos = await currentPosition(15000);
+        const d = distanceM(pos.coords.latitude, pos.coords.longitude, st.gymLat, st.gymLng);
+        if (d <= st.gymRadius + Math.min(pos.coords.accuracy, 100)) {
+          await saveRef.current?.({ type: "gym", date: today, on: true });
+          setNotice("📍 You're at the gym — today is logged as a gym day.");
+        }
+      } catch {
+        // No fix: silently skip; the manual button still works.
+      }
+    })();
+  }, [state, key, today]);
 
   // Refresh when the app comes back to the foreground (e.g. after the Cult automation ran).
   useEffect(() => {
@@ -99,6 +164,7 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [key, load]);
 
+  const saveRef = useRef<Save | null>(null);
   const save: Save = useCallback(
     async (op) => {
       setState((s) => (s ? applyOp(s, op) : s));
@@ -110,12 +176,23 @@ export default function App() {
         });
         if (!res.ok) throw new Error(String(res.status));
       } catch {
-        setError("Didn't save — check your connection. Reloading…");
+        setError("That change didn't save — you're offline or the server didn't answer. It'll reload when you're back online.");
         if (key !== null) load(key);
       }
     },
     [key, load],
   );
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (state) writeCache(state);
+  }, [state]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   if (key === null) return null;
 
@@ -135,19 +212,23 @@ export default function App() {
   }
 
   if (!state)
-    return (
-      <div className="loading">
-        {error ? (
-          <>
-            {error}
-            <br />
-            <button className="link" onClick={() => load(key)}>
-              Try again
-            </button>
-          </>
-        ) : (
-          "Loading…"
-        )}
+    return offline || error ? (
+      <div className="state-screen" role="alert">
+        <span className="state-icon">
+          <Icon name="offline" size={30} stroke={2.2} />
+        </span>
+        <h1>Can&apos;t reach your app</h1>
+        <p>{offline ? "You're offline or the signal is weak. Your data is safe; it'll load when you're back online." : error}</p>
+        <button className="btn-filled" onClick={() => load(key)}>
+          <Icon name="refresh" size={18} stroke={2.4} /> Try again
+        </button>
+      </div>
+    ) : (
+      <div className="state-screen" aria-busy="true">
+        <span className="state-icon pulse">
+          <Icon name="dumbbell" size={30} stroke={2.4} />
+        </span>
+        <p>Loading your day…</p>
       </div>
     );
 
@@ -159,19 +240,42 @@ export default function App() {
           then redeploy.
         </div>
       )}
-      {error && (
-        <div className="toast" onClick={() => setError(null)}>
+      {offline && (
+        <button className="toast" onClick={() => load(key)}>
+          <Icon name="offline" size={16} stroke={2.4} /> Offline — showing your last data. Tap to retry.
+        </button>
+      )}
+      {error && !offline && (
+        <button className="toast" onClick={() => setError(null)}>
           {error}
+        </button>
+      )}
+      {notice && (
+        <div className="toast good" role="status">
+          {notice}
         </div>
       )}
-      <main>
-        {tab === "today" && <Today s={state} save={save} today={today} now={now} onProgress={() => setTab("progress")} />}
+      <main key={tab} className="screen">
+        {tab === "today" && (
+          <Today
+            s={state}
+            save={save}
+            today={today}
+            now={now}
+            go={go}
+            onGoDone={() => setGo(null)}
+            onProgress={() => setTab("progress")}
+            onLogs={() => setTab("logs")}
+          />
+        )}
         {tab === "logs" && <Logs s={state} save={save} today={today} />}
         {tab === "progress" && (
           <Progress
             s={state}
             save={save}
             today={today}
+            appKey={key}
+            onNotice={setNotice}
             onLogout={
               key
                 ? () => {

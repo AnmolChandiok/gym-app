@@ -1,6 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  currentPosition,
+  disablePush,
+  enablePush,
+  hasPushSubscription,
+  isIOS,
+  isStandalone,
+  locationError,
+  locationPermission,
+  notificationPermission,
+  pushSupported,
+  type Perm,
+} from "@/lib/device";
+import { Switch } from "./ui";
 import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
 import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
 import { BLOCK_RULES } from "@/lib/program";
@@ -13,11 +27,15 @@ export default function Progress({
   s,
   save,
   today,
+  appKey,
+  onNotice,
   onLogout,
 }: {
   s: AppState;
   save: Save;
   today: string;
+  appKey: string;
+  onNotice: (msg: string) => void;
   onLogout?: () => void;
 }) {
   const st = s.settings;
@@ -139,6 +157,8 @@ export default function Progress({
         ))}
       </Section>
 
+      <PhoneAccess s={s} save={save} appKey={appKey} onNotice={onNotice} />
+
       <SettingsSection settings={st} save={save} />
 
       {onLogout && (
@@ -148,7 +168,7 @@ export default function Progress({
           </button>
         </Section>
       )}
-      <p className="empty small">All data lives on your PC in .data/db.json — back it up now and then.</p>
+      <p className="empty small">Your data is saved on your app's server, so every device you sign in on shows the same thing.</p>
     </>
   );
 }
@@ -310,6 +330,151 @@ function SettingsSection({ settings, save }: { settings: Settings; save: Save })
             </label>
           ))}
         </>
+      )}
+    </Section>
+  );
+}
+
+/** Location (gym check-in) and notifications (reminders), with clear next steps when blocked. */
+function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; appKey: string; onNotice: (m: string) => void }) {
+  const st = s.settings;
+  const [locPerm, setLocPerm] = useState<Perm>("prompt");
+  const [notifPerm, setNotifPerm] = useState<Perm>("prompt");
+  const [subscribed, setSubscribed] = useState(false);
+  const [busy, setBusy] = useState<"loc" | "push" | "test" | null>(null);
+  const [msg, setMsg] = useState<{ kind: "loc" | "push"; text: string } | null>(null);
+  const [standalone, setStandalone] = useState(true);
+  const gymSet = !!st.gymLat;
+
+  useEffect(() => {
+    locationPermission().then(setLocPerm);
+    setNotifPerm(notificationPermission());
+    hasPushSubscription().then(setSubscribed);
+    setStandalone(isStandalone() || !isIOS());
+  }, []);
+
+  const saveSpot = async () => {
+    setBusy("loc");
+    setMsg(null);
+    try {
+      const pos = await currentPosition();
+      await save({
+        type: "settings",
+        value: { gymLat: Math.round(pos.coords.latitude * 1e6) / 1e6, gymLng: Math.round(pos.coords.longitude * 1e6) / 1e6, autoCheckin: true },
+      });
+      setLocPerm("granted");
+      onNotice(`📍 Gym spot saved (accurate to about ${Math.round(pos.coords.accuracy)} m). Auto check-in is on.`);
+    } catch (e) {
+      setMsg({ kind: "loc", text: locationError(e) });
+      locationPermission().then(setLocPerm);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const turnOnPush = async () => {
+    setBusy("push");
+    setMsg(null);
+    try {
+      const r = await enablePush(appKey);
+      setNotifPerm(notificationPermission());
+      if (r.ok) {
+        setSubscribed(true);
+        await save({ type: "settings", value: { reminders: true } });
+        onNotice("🔔 Reminders are on for this phone.");
+      } else setMsg({ kind: "push", text: r.reason });
+    } catch {
+      setMsg({ kind: "push", text: "Couldn't turn on reminders. Check your connection and try again." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const turnOffPush = async () => {
+    setBusy("push");
+    await disablePush(appKey);
+    setSubscribed(false);
+    await save({ type: "settings", value: { reminders: false } });
+    setBusy(null);
+  };
+
+  const sendTest = async () => {
+    setBusy("test");
+    try {
+      const r = await fetch("/api/push/test", { method: "POST", headers: { "x-app-key": appKey } }).then((x) => x.json());
+      onNotice(r.sent ? "Test sent — it should arrive in a few seconds." : "No phone received it. Turn reminders off and on again.");
+    } catch {
+      onNotice("Couldn't send the test. Check your connection.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Section
+      title="Phone access"
+      footer="Location is only checked when you open the app, and never stored except your saved gym spot. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
+    >
+      <div className="row access-row">
+        <Tile icon="location" tint="--green" size={34} />
+        <div className="grow">
+          <div>Gym check-in by location</div>
+          <div className="secondary small">
+            {locPerm === "denied"
+              ? "Location is blocked for this app"
+              : gymSet
+                ? `Gym spot saved · checks in within ${st.gymRadius} m`
+                : "Save your gym's spot while you're there"}
+          </div>
+        </div>
+        {gymSet && (
+          <Switch label="Auto check-in" checked={st.autoCheckin} onChange={(v) => save({ type: "settings", value: { autoCheckin: v } })} />
+        )}
+      </div>
+      <div className="row">
+        <button className="btn-tinted wide-btn" onClick={saveSpot} disabled={busy === "loc"}>
+          {busy === "loc" ? "Finding you…" : gymSet ? "I'm at the gym — update spot" : "I'm at the gym — save this spot"}
+        </button>
+      </div>
+      {msg?.kind === "loc" && (
+        <div className="row inline-msg" role="alert">
+          {msg.text}
+        </div>
+      )}
+
+      <div className="row access-row">
+        <Tile icon="bell" tint="--orange" size={34} />
+        <div className="grow">
+          <div>Reminders</div>
+          <div className="secondary small">
+            {!pushSupported() && !standalone
+              ? "Add to Home Screen first (Share → Add to Home Screen)"
+              : notifPerm === "denied"
+                ? "Notifications are blocked for this app"
+                : subscribed && st.reminders
+                  ? "On for this phone"
+                  : "Off"}
+          </div>
+        </div>
+        {subscribed && st.reminders ? (
+          <Switch label="Reminders" checked onChange={() => turnOffPush()} />
+        ) : null}
+      </div>
+      <div className="row">
+        {subscribed && st.reminders ? (
+          <button className="btn-tinted wide-btn" onClick={sendTest} disabled={busy === "test"}>
+            {busy === "test" ? "Sending…" : "Send a test notification"}
+          </button>
+        ) : (
+          <button className="btn-tinted wide-btn" onClick={turnOnPush} disabled={busy === "push"}>
+            {busy === "push" ? "Asking…" : "Turn on reminders"}
+          </button>
+        )}
+      </div>
+      {msg?.kind === "push" && (
+        <div className="row inline-msg" role="alert">
+          {msg.text}
+        </div>
       )}
     </Section>
   );
