@@ -42,9 +42,9 @@ type Tab = "today" | "logs" | "progress";
 
 export default function App() {
   const [key, setKey] = useState<string | null>(null);
+  const [needKey, setNeedKey] = useState(false);
   const [state, setState] = useState<AppState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [memWarning, setMemWarning] = useState(false);
   const [tab, setTab] = useState<Tab>("today");
   const [today, setToday] = useState(() => isoDate());
 
@@ -52,8 +52,8 @@ export default function App() {
     const res = await fetch("/api/state", { headers: { "x-app-key": k }, cache: "no-store" });
     if (res.status === 401) {
       const j = await res.json().catch(() => ({}));
-      setError(j.error ?? "Wrong key");
-      setKey("");
+      setError(k ? (j.error ?? "Wrong password") : null);
+      setNeedKey(true);
       return;
     }
     if (!res.ok) {
@@ -62,20 +62,20 @@ export default function App() {
     }
     const j = await res.json();
     setState(j.state);
-    setMemWarning(Boolean(j.usingMemory));
+    setNeedKey(false);
     setError(null);
   }, []);
 
   useEffect(() => {
     const k = readKey();
     setKey(k);
-    if (k) load(k);
+    load(k);
   }, [load]);
 
   // Refresh when the app comes back to the foreground (e.g. after the Cult automation ran).
   useEffect(() => {
     const onVis = () => {
-      if (document.visibilityState === "visible" && key) {
+      if (document.visibilityState === "visible" && key !== null) {
         setToday(isoDate());
         load(key);
       }
@@ -96,7 +96,7 @@ export default function App() {
         if (!res.ok) throw new Error(String(res.status));
       } catch {
         setError("Didn't save — check your connection. Reloading…");
-        if (key) load(key);
+        if (key !== null) load(key);
       }
     },
     [key, load],
@@ -104,7 +104,7 @@ export default function App() {
 
   if (key === null) return null;
 
-  if (!key || (!state && error)) {
+  if (needKey) {
     return (
       <KeyGate
         error={error}
@@ -119,15 +119,25 @@ export default function App() {
     );
   }
 
-  if (!state) return <div className="loading">Loading…</div>;
+  if (!state)
+    return (
+      <div className="loading">
+        {error ? (
+          <>
+            {error}
+            <br />
+            <button className="link" onClick={() => load(key)}>
+              Try again
+            </button>
+          </>
+        ) : (
+          "Loading…"
+        )}
+      </div>
+    );
 
   return (
     <div className="app">
-      {memWarning && (
-        <div className="banner warn">
-          No database connected — data will be lost on restart. Connect Upstash Redis in Vercel → Storage.
-        </div>
-      )}
       {error && (
         <div className="banner warn" onClick={() => setError(null)}>
           {error}
@@ -141,13 +151,18 @@ export default function App() {
             s={state}
             save={save}
             today={today}
-            onLogout={() => {
-              try {
-                localStorage.removeItem(KEY_STORAGE);
-              } catch {}
-              setState(null);
-              setKey("");
-            }}
+            onLogout={
+              key
+                ? () => {
+                    try {
+                      localStorage.removeItem(KEY_STORAGE);
+                    } catch {}
+                    setState(null);
+                    setKey("");
+                    setNeedKey(true);
+                  }
+                : undefined
+            }
           />
         )}
       </main>
@@ -174,7 +189,7 @@ function KeyGate({ error, onSubmit }: { error: string | null; onSubmit: (k: stri
   return (
     <div className="gate">
       <h1>🏋️ Gym</h1>
-      <p className="muted">Enter your private access key (the APP_KEY you set in Vercel).</p>
+      <p className="muted">Enter the password you set as APP_KEY in .env.local.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -184,7 +199,7 @@ function KeyGate({ error, onSubmit }: { error: string | null; onSubmit: (k: stri
         <input
           type="password"
           autoComplete="current-password"
-          placeholder="Access key"
+          placeholder="Password"
           value={v}
           onChange={(e) => setV(e.target.value)}
         />

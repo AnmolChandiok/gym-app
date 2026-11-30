@@ -16,7 +16,7 @@ export default function Progress({
   s: AppState;
   save: Save;
   today: string;
-  onLogout: () => void;
+  onLogout?: () => void;
 }) {
   const { settings } = s;
   const w = latestWeight(s);
@@ -82,9 +82,12 @@ export default function Progress({
 
       <SettingsCard settings={settings} save={save} />
 
-      <button className="danger-link wide" onClick={onLogout}>
-        Sign out on this device
-      </button>
+      {onLogout && (
+        <button className="danger-link wide" onClick={onLogout}>
+          Sign out on this device
+        </button>
+      )}
+      <p className="muted small center">Your data is saved on your PC in .data/db.json. Back it up now and then.</p>
     </>
   );
 }
