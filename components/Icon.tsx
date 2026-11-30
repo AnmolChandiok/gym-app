@@ -24,7 +24,9 @@ type Name =
   | "location"
   | "offline"
   | "refresh"
-  | "sparkle";
+  | "sparkle"
+  | "camera"
+  | "arrowUp";
 
 // Simple line icons in the spirit of SF Symbols (24×24, stroke-based).
 const P: Record<Name, React.ReactNode> = {
@@ -118,6 +120,13 @@ const P: Record<Name, React.ReactNode> = {
     </>
   ),
   refresh: <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />,
+  camera: (
+    <>
+      <path d="M4 8h3l1.6-2.4A1 1 0 0 1 9.4 5h5.2a1 1 0 0 1 .8.6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <circle cx="12" cy="13.5" r="3.5" />
+    </>
+  ),
+  arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   scale: (
     <>
