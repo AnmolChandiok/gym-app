@@ -1378,3 +1378,9 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .ai-notif-app { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--secondary); letter-spacing: 0.02em; margin-bottom: 4px; }
 .ai-notif b { font-size: 15px; }
 .ai-notif p { margin: 0; font-size: 15px; line-height: 1.35; }
+
+/* iOS places position:fixed bars differently on pages that can't scroll (it lifted the tab bar
+   ~40 pt on short screens like the Logs calendar). Every screen is at least 1 px taller than the
+   display, so iOS always lays the bar out the same way. */
+.app main { min-height: calc(100vh + 1px); }
+@supports (height: 100lvh) { .app main { min-height: calc(100lvh + 1px); } }
