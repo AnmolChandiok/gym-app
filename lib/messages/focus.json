@@ -1,0 +1,162 @@
+{
+ "focusArrive": [
+  {
+   "t": "Home. Day {streak}. Guard it.",
+   "b": "You're home and the evening starts now. This is exactly when the streak gets tested. Phone stays out of the bedroom tonight."
+  },
+  {
+   "t": "Day {streak} 🔒 Evening shift starts",
+   "b": "Ghar aa gaye, {name}. Office ki thakaan + akela room = trap. Shower, dinner, then something useful. You know the drill."
+  },
+  {
+   "t": "Welcome home, champ",
+   "b": "Day {streak}. The hardest part of the day isn't the gym, it's the next 3 hours at home. Win them."
+  },
+  {
+   "t": "{toNext} days to day {next}",
+   "b": "Home now. Every evening you win is a brick. Don't hand tonight to a 5-minute impulse."
+  },
+  {
+   "t": "Mind control: ON",
+   "b": "Day {streak}, {name}. Before you lie down: phone on charge outside the room. That one move kills 80% of bad nights."
+  },
+  {
+   "t": "Evening check-in 🧠",
+   "b": "You're home. Plan the night now, before the urge plans it for you: dinner, protein, walk, book, sleep by 11."
+  },
+  {
+   "t": "Ghar pe ho. Dimaag pe control?",
+   "b": "Day {streak}. Bored + alone + phone = old habit. Change one: sit in the living room, not on the bed."
+  },
+  {
+   "t": "Streak alive: {streak} days",
+   "b": "{urges} urges beaten so far. Tonight add one more to that number, not one more reset."
+  },
+  {
+   "t": "New evening, same rule",
+   "b": "Bed is for sleep. Scrolling in bed is where the streak dies. Keep the phone at the table tonight."
+  },
+  {
+   "t": "Home team: you",
+   "b": "Day {streak}. Nobody's watching, which is exactly why it counts. Discipline is what you do when no one sees."
+  }
+ ],
+ "focusEvening": [
+  {
+   "t": "Day {streak}. Still yours.",
+   "b": "Evening urge window is open. If it hits: stand up, leave the room, 20 push-ups. It passes in 10 minutes. Always."
+  },
+  {
+   "t": "Urge ≠ order",
+   "b": "Feeling it doesn't mean doing it. Notice it, name it, and walk away from the screen. Day {streak} stays."
+  },
+  {
+   "t": "{toNext} days to {next}",
+   "b": "You've come {streak} days. A 5-minute impulse doesn't get to erase that. Lights on, phone down."
+  },
+  {
+   "t": "Mind > impulse 🧠",
+   "b": "{name}, boredom is the real trigger. Give the evening a job: walk 15 min, call someone, prep tomorrow's food."
+  },
+  {
+   "t": "Quick reality check",
+   "b": "The old habit costs energy, focus and the gym the next day. The streak gives all three back. Choose tomorrow's you."
+  },
+  {
+   "t": "Day {streak} 🔥",
+   "b": "Best ever: {best} days. You're {streak} in. Tonight is how you beat your own record."
+  },
+  {
+   "t": "Bhai, phone side kar",
+   "b": "Raat ke 8 ke baad ka random scrolling hi asli dushman hai. Phone charge pe lagao, door se. Day {streak} bachao."
+  },
+  {
+   "t": "The 10-minute rule",
+   "b": "When the urge comes, set a 10-minute timer and do anything else. It fades before the timer ends. Every single time."
+  },
+  {
+   "t": "Rewiring in progress",
+   "b": "Every evening you don't give in, the urge gets weaker. Day {streak}. The pathway is fading. Keep starving it."
+  },
+  {
+   "t": "Not tonight.",
+   "b": "Two words. Say them when it shows up. Then get up and move. {urges} wins already, you know how."
+  }
+ ],
+ "focusLate": [
+  {
+   "t": "Danger hour 🔒",
+   "b": "Late night + tired + alone = where streaks die. Phone out of the bedroom now. Day {streak} is worth it."
+  },
+  {
+   "t": "Lights out plan",
+   "b": "{name}, brush, phone on charge outside, lights off. Nothing good happens on a screen after 10:30."
+  },
+  {
+   "t": "Day {streak}. Don't trade it.",
+   "b": "You'll forget the 5 minutes. You'll remember resetting the counter. Close the apps, go to sleep."
+  },
+  {
+   "t": "Still standing: {streak} days",
+   "b": "This is the hour you've lost before. Not tonight. Stand up, cold water on the face, bed without the phone."
+  },
+  {
+   "t": "Kal ka tu thank you bolega",
+   "b": "Tomorrow-you wants energy for the gym and a clear head. Tonight-you just has to put the phone down."
+  },
+  {
+   "t": "Tired brain lies",
+   "b": "It'll say 'just once'. It said that last time too. Day {streak}, {toNext} to {next}. Sleep is the win."
+  },
+  {
+   "t": "Mind control check 🧠",
+   "b": "Is the phone in your hand in bed? That's the setup. Fix the setup, keep the streak."
+  },
+  {
+   "t": "Ek kaam kar",
+   "b": "Phone room ke bahar. Bas itna. Baaki sab aasaan ho jaayega. Day {streak} ko kal tak le ja."
+  },
+  {
+   "t": "Urge? 90 seconds.",
+   "b": "Open the app, tap SOS, do what it says. 90 seconds and it's gone. You've beaten it {urges} times."
+  },
+  {
+   "t": "Discipline after dark",
+   "b": "Anyone can be disciplined at 10 AM. The ones who change are disciplined at 11 PM. Day {streak}."
+  }
+ ],
+ "focusNight": [
+  {
+   "t": "Bed. Now. 🌙",
+   "b": "Day {streak} almost locked in. Phone away, eyes closed. Tomorrow it says {streak}+1."
+  },
+  {
+   "t": "Last call",
+   "b": "Midnight scrolling is the trap door. Close it, {name}. Sleep protects the streak and the gym tomorrow."
+  },
+  {
+   "t": "One more day in the bank",
+   "b": "If the phone is still in your hand, that's the only risk left today. Put it down and you've won."
+  },
+  {
+   "t": "Day {streak} → day {streak}+1",
+   "b": "You're a few hours from another day added. Sleep is the easiest way to win them."
+  },
+  {
+   "t": "Raat ho gayi bhai",
+   "b": "Ab kuch productive nahi hone wala. Phone side, lights off. Streak bachao, sleep pakdo."
+  },
+  {
+   "t": "Proud of today?",
+   "b": "Then protect it. Nothing after 11:30 is worth resetting {streak} days for."
+  },
+  {
+   "t": "Final boss: the phone",
+   "b": "It's not the urge, it's the screen in bed. Remove the screen, the urge has nothing to hold on to."
+  },
+  {
+   "t": "Lock it in 🔒",
+   "b": "{streak} days. Best {best}. Sleep now and wake up one day closer to {next}."
+  }
+ ]
+}

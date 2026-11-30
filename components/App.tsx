@@ -296,6 +296,48 @@ export default function App() {
     };
   }, [st?.autoCheckin, st?.gymLat, st?.gymLng, st?.gymRadius, key, load, gymWindow]);
 
+  // Home check (Focus reminders): in the evening, when the app opens or comes back, one location
+  // reading says whether you're home. Only if you've already allowed location; never prompts.
+  const homeWindow = (() => {
+    if (!st?.focusOn || !st.homeLat || !st.focusNotify) return false;
+    const [h, m] = st.focusFrom.split(":").map(Number);
+    return now >= h * 60 + m - 60 || now < 3 * 60;
+  })();
+  useEffect(() => {
+    if (!homeWindow || key === null || !st) return;
+    let ok = false;
+    try {
+      ok = localStorage.getItem("loc-ok") === "1";
+    } catch {}
+    if (!ok) return;
+    let last = 0;
+    const check = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 5 * 60_000) return;
+      if ((await locationPermission()) === "denied") return;
+      last = Date.now();
+      try {
+        const pos = await new Promise<GeolocationPosition>((res, rej) =>
+          navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 }),
+        );
+        const d = distanceM(pos.coords.latitude, pos.coords.longitude, st.homeLat, st.homeLng);
+        const slack = Math.min(pos.coords.accuracy, 80);
+        const event = d <= st.homeRadius + slack ? "here" : d > st.homeRadius + slack + 300 ? "leave" : null;
+        // A "leave" from the app only undoes an app sighting; a Shortcuts arrival needs a Shortcuts leave.
+        if (!event || (event === "leave" && state?.home?.via !== "app")) return;
+        if (event === "here" && state?.home?.atHome) return;
+        await fetch("/api/presence", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-app-key": keyRef.current ?? "" },
+          body: JSON.stringify({ place: "home", event, via: "app" }),
+        });
+        load(keyRef.current ?? "");
+      } catch {}
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [homeWindow, key, st?.homeLat, st?.homeLng, st?.homeRadius, state?.home?.atHome, state?.home?.via]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Celebrate whenever the gym-day count goes up (check-in, automation or a logged workout).
   useEffect(() => {
     if (!state) return;

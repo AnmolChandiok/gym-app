@@ -16,6 +16,10 @@ const SLOTS: [string, string][] = [
   ["close", "Close the day"],
   ["sleep", "Sleep"],
   ["plusone", "+1 gym day"],
+  ["focusArrive", "Focus · got home"],
+  ["focusEvening", "Focus · evening"],
+  ["focusLate", "Focus · late night"],
+  ["focusNight", "Focus · bedtime"],
 ];
 const SPICE = ["", "Firm", "Brutal", "Savage"];
 const SPICE_SUB = ["", "Strict coach, no swearing", "Honest friend who roasts you, mild slang", "Painful to read. Then a fire."];

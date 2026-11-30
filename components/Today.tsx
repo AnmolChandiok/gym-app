@@ -1,5 +1,6 @@
 "use client";
 
+import FocusCard from "./Focus";
 import { useEffect, useRef, useState } from "react";
 import {
   cleanState,
@@ -176,6 +177,7 @@ export default function Today({
     if (go === "workout") setEditing(true);
     else if (go === "weigh") setSheet("weigh");
     else if (go === "close") setSheet("clean");
+    else if (go === "focus") setTimeout(() => document.getElementById("focus")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
     else if (go === "food") setTimeout(() => document.getElementById("protein")?.scrollIntoView({ behavior: "smooth" }), 300);
     onGoDone();
   }, [go, onGoDone]);
@@ -332,6 +334,8 @@ export default function Today({
           </div>
         </div>
       </div>
+
+      <FocusCard s={s} save={save} appKey={appKey} onNotice={onNotice} />
 
       <div className="day-status" role="radiogroup" aria-label="How did you eat today?">
         <span className="day-status-label">Today&apos;s eating</span>

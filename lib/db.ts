@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
 import { applyProgram } from "./program";
-import { DEFAULT_SETTINGS, type AppState, type CustomTask, type ProgramDoc, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
+import { DEFAULT_SETTINGS, type AppState, type CustomTask, type FocusData, type HomeView, type ProgramDoc, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
 
 /**
  * Where data lives:
@@ -123,11 +123,13 @@ export async function saveSettings(s: Partial<Settings>) {
 }
 
 export async function loadState(): Promise<AppState> {
-  const [d, program, tasks] = await Promise.all([load(), getProgram(), getTasks()]);
+  const [d, program, tasks, focus, home] = await Promise.all([load(), getProgram(), getTasks(), getFocus(), getHome()]);
   applyProgram(program);
   return {
     program,
     tasks,
+    focus,
+    home: homeView(home),
     gym: [...d.gym],
     food: d.food,
     workout: d.workout,
@@ -362,4 +364,38 @@ export async function getTasks(): Promise<CustomTask[]> {
 }
 export async function saveTasks(t: CustomTask[]) {
   await kvSet(TASKS_KEY, t.slice(0, 60));
+}
+
+// ---------- Focus streak and home presence ----------
+const FOCUS_KEY = "gym:focus";
+const HOME_KEY = "gym:home";
+
+export async function getFocus(): Promise<FocusData> {
+  return (await kvGet<FocusData>(FOCUS_KEY)) ?? { start: new Date().toISOString(), best: 0, urges: 0, slips: [] };
+}
+export async function saveFocus(f: FocusData) {
+  await kvSet(FOCUS_KEY, f);
+}
+
+export interface HomeState {
+  atHome: boolean;
+  since?: number; // ms, when you got home
+  lastSeen?: number; // ms, last sign you're home (open app)
+  via?: "shortcut" | "app";
+  greeted?: string; // date the "you're home" focus message went out
+  lastFocusAt?: number; // ms, last focus reminder sent (they stay 45+ min apart)
+}
+export async function getHome(): Promise<HomeState> {
+  return (await kvGet<HomeState>(HOME_KEY)) ?? { atHome: false };
+}
+export async function setHome(h: HomeState) {
+  await kvSet(HOME_KEY, h);
+}
+/**
+ * Are you home right now? A Shortcuts arrival counts until a "leave" (or 20 hours, in case a
+ * leave was missed). A sighting from the open app counts for 3 hours.
+ */
+export function homeView(h: HomeState, now = Date.now()): HomeView {
+  const fresh = h.via === "shortcut" ? !!h.since && now - h.since < 20 * 3600_000 : !!h.lastSeen && now - h.lastSeen < 3 * 3600_000;
+  return { atHome: h.atHome && fresh, since: h.since, via: h.via };
 }
