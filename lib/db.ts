@@ -276,3 +276,31 @@ export async function deletePhoto(id: string) {
   d.photos = (d.photos ?? []).filter((p) => p.id !== id);
   await write(d);
 }
+
+// ---------- Notification history (for the dashboard) ----------
+export interface SentLog {
+  at: string; // ISO time
+  date: string; // India date
+  slot: string; // morning, coach, test, custom, plusone…
+  title: string;
+  body: string;
+  sent: number;
+  failed: number;
+}
+const HIST_KEY = "gym:pushhist";
+
+export async function logSent(e: SentLog) {
+  if (redis) {
+    await redis.lpush(HIST_KEY, e);
+    await redis.ltrim(HIST_KEY, 0, 499);
+    return;
+  }
+  const d = read() as Db & { hist?: SentLog[] };
+  d.hist = [e, ...(d.hist ?? [])].slice(0, 500);
+  await write(d);
+}
+
+export async function listSent(limit = 200): Promise<SentLog[]> {
+  if (redis) return ((await redis.lrange<SentLog>(HIST_KEY, 0, limit - 1)) ?? []) as SentLog[];
+  return ((read() as Db & { hist?: SentLog[] }).hist ?? []).slice(0, limit);
+}

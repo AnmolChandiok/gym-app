@@ -1,0 +1,53 @@
+import { authorized, unauthorized } from "@/lib/auth";
+import { listPush, listSent, loadState } from "@/lib/db";
+import { addDays, todayIST } from "@/lib/dates";
+import BANK from "@/lib/messages";
+import { planNotifications } from "@/lib/notify";
+import { pushConfigured } from "@/lib/push";
+
+export const dynamic = "force-dynamic";
+
+const SLOT_LABELS: Record<string, string> = {
+  morning: "Wake-up", weigh: "Monday weigh-in", cheat: "Cheat meal unlocked", breakfast: "Breakfast protein", water: "Water",
+  gap: "Gym gap warning", coach: "Coach lesson", lunch: "Lunch protein", walk: "Walk", gym: "Gym day", rest: "Recovery day",
+  dinner: "Dinner protein", close: "Close the day", sleep: "Sleep", plusone: "+1 gym day", presence: "+1 gym day", test: "Test", custom: "Custom",
+};
+
+/** Everything the notifications dashboard shows. */
+export async function GET(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const s = await loadState();
+  const date = todayIST();
+  const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  const [h, m] = t.split(":").map(Number);
+  const now = h * 60 + m;
+  const opts = { essentialsOnly: s.settings.essentialsOnly };
+  const [phones, history] = await Promise.all([listPush(), listSent(200)]);
+  const sentToday = history.filter((x) => x.date === date);
+  const planned = planNotifications(s, date, opts).map((n) => {
+    const log = sentToday.find((x) => x.slot === n.slot);
+    const status = log ? (log.sent > 0 ? "sent" : "failed") : now >= n.at + 90 ? "missed" : now >= n.at ? "due" : "upcoming";
+    return { ...n, label: SLOT_LABELS[n.slot] ?? n.slot, status, sentAt: log?.at ?? null };
+  });
+  const dailySlots = ["morning", "breakfast", "water", "coach", "lunch", "walk", "gym", "rest", "dinner", "close", "sleep"];
+  const skipped = dailySlots.filter((k) => !planned.some((p) => p.slot === k) && !(k === "gym" && planned.some((p) => p.slot === "rest")) && !(k === "rest" && planned.some((p) => p.slot === "gym")));
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(date, i);
+    return { date: d, count: planNotifications(s, d, opts).length };
+  });
+  return Response.json({
+    date,
+    time: t,
+    configured: pushConfigured,
+    reminders: s.settings.reminders,
+    essentialsOnly: s.settings.essentialsOnly,
+    phones: phones.map((p) => ({ service: new URL(p.endpoint).hostname.replace(/^.*?(push\.apple\.com|googleapis\.com|mozilla\.com|windows\.com).*$/, "$1"), added: p.added })),
+    today: planned,
+    skipped: skipped.map((k) => SLOT_LABELS[k] ?? k),
+    week,
+    history: history.slice(0, 100).map((x) => ({ ...x, label: SLOT_LABELS[x.slot] ?? x.slot })),
+    library: Object.entries(BANK)
+      .map(([k, v]) => ({ slot: k, label: SLOT_LABELS[k] ?? k, messages: v.length }))
+      .sort((a, b) => b.messages - a.messages),
+  });
+}

@@ -1,6 +1,7 @@
 import "server-only";
 import webpush from "web-push";
-import { listPush, removePush } from "./db";
+import { listPush, logSent, removePush } from "./db";
+import { todayIST } from "./dates";
 
 const pub = process.env.VAPID_PUBLIC_KEY;
 const priv = process.env.VAPID_PRIVATE_KEY;
@@ -14,6 +15,13 @@ if (pushConfigured) webpush.setVapidDetails(subject, pub!, priv!);
 /** Send one notification to every saved phone. Drops phones that have unsubscribed. */
 export async function sendToAll(r: { title: string; body: string; url: string; tag?: string }) {
   if (!pushConfigured) return { sent: 0, failed: 0, error: "VAPID keys not set" };
+  const res = await deliver(r);
+  // Keep a record for the notifications dashboard (never blocks sending).
+  await logSent({ at: new Date().toISOString(), date: todayIST(), slot: r.tag ?? "other", title: r.title, body: r.body, sent: res.sent, failed: res.failed }).catch(() => {});
+  return res;
+}
+
+async function deliver(r: { title: string; body: string; url: string; tag?: string }) {
   const subs = await listPush();
   let sent = 0;
   let failed = 0;
