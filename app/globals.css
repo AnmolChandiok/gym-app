@@ -1179,3 +1179,109 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .coach-attach { position: relative; width: 72px; margin: 0 0 6px 6px; }
 .coach-attach img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; display: block; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); }
 .coach-attach .icon-btn { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; background: var(--card); color: var(--label); }
+
+/* =====================================================================
+   Liquid Glass (Apple iOS 27 UI Kit look), in the app's lime / forest colours.
+   Floating glass for controls and bars; content stays on solid cards.
+   ===================================================================== */
+:root {
+  --lg-bg: rgba(255, 255, 255, 0.72);
+  --lg-bg-strong: rgba(255, 255, 255, 0.78);
+  --lg-edge: rgba(255, 255, 255, 0.9);
+  --lg-rim: rgba(18, 22, 20, 0.08);
+  --lg-shadow: 0 8px 28px rgba(18, 22, 20, 0.12), 0 1px 3px rgba(18, 22, 20, 0.06);
+  --lg-blur: blur(22px) saturate(190%);
+  --lg-tint: var(--forest);
+  --lg-select: rgba(18, 22, 20, 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lg-bg: rgba(40, 47, 43, 0.7);
+    --lg-bg-strong: rgba(44, 52, 48, 0.8);
+    --lg-edge: rgba(255, 255, 255, 0.16);
+    --lg-rim: rgba(0, 0, 0, 0.35);
+    --lg-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --lg-tint: var(--lime);
+    --lg-select: rgba(255, 255, 255, 0.1);
+  }
+}
+:root[data-theme="dark"] {
+  --lg-bg: rgba(40, 47, 43, 0.7);
+  --lg-bg-strong: rgba(44, 52, 48, 0.8);
+  --lg-edge: rgba(255, 255, 255, 0.16);
+  --lg-rim: rgba(0, 0, 0, 0.35);
+  --lg-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --lg-tint: var(--lime);
+  --lg-select: rgba(255, 255, 255, 0.1);
+}
+
+/* The glass material: blur + saturation, a bright inner rim on top, a soft hairline and lift. */
+.tabbar, .theme-toggle, .coach-bar, .toast, .navbar, .nav-glass, .nav-large > .text-btn {
+  background: var(--lg-bg) !important;
+  backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: inset 0 1px 0 var(--lg-edge), inset 0 0 0 0.5px var(--lg-rim), var(--lg-shadow) !important;
+  border: 0 !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabbar, .theme-toggle, .coach-bar, .toast, .navbar, .nav-large > .text-btn { background: var(--lg-bg-strong) !important; }
+}
+
+/* Tab bar: floating glass capsule; the selected tab gets a lens and the accent tint. */
+.tabbar { height: 64px; padding: 6px; border-radius: 999px; }
+.tabbar button, .tabbar button.active { color: var(--label); background: transparent; border-radius: 999px; }
+.tabbar button { opacity: 0.62; transition: background-color 0.3s var(--ease-out), color 0.3s, opacity 0.3s, transform 0.35s var(--ease-spring); }
+.tabbar button.active { opacity: 1; color: var(--lg-tint); background: var(--lg-select); box-shadow: inset 0 1px 0 var(--lg-edge); }
+.tabbar button:active { transform: scale(0.92); }
+.tabbar :focus-visible { outline-color: var(--lg-tint); }
+
+/* Header controls: 44 pt glass circles / capsules, as in the UI kit's navigation bar. */
+.theme-toggle { width: 44px; height: 44px; margin-bottom: 6px; color: var(--label); transition: transform 0.35s var(--ease-spring); }
+.theme-toggle:active { transform: scale(0.9); }
+.nav-large > .text-btn { min-height: 44px; padding: 0 16px; margin-bottom: 6px; border-radius: 999px; font-size: 16px; font-weight: 600; }
+.nav-large > .text-btn:active { transform: scale(0.94); }
+
+/* Compact title bar on scroll: glass with a soft edge instead of a hard line. */
+.navbar { border-radius: 0 !important; box-shadow: none !important; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); height: calc(env(safe-area-inset-top, 0px) + 56px); padding-bottom: 12px; }
+
+/* Chat input: glass capsule floating over the thread. */
+.coach-bar { border-radius: 999px; padding: 6px; }
+.coach-cam { background: var(--lg-select); color: var(--label); }
+.coach-send { background: var(--lg-tint); color: #121614; }
+:root:not([data-theme="dark"]) .coach-send { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .coach-send { color: #121614; } }
+
+/* Toasts float as glass pills. */
+.toast { color: var(--label); border-radius: 999px; padding: 12px 18px; }
+.toast.good { color: var(--label); }
+.toast.good::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lg-tint); flex-shrink: 0; }
+
+/* Sheets: bigger corner radius and a softer, darker scrim like iOS. */
+.sheet-backdrop { background: rgba(8, 10, 9, 0.32); }
+.sheet { border-radius: 38px 38px 0 0; box-shadow: 0 -1px 0 var(--lg-edge), 0 -10px 40px rgba(0, 0, 0, 0.18); }
+.sheet-nav { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.grabber { width: 36px; background: var(--fill-2); }
+
+/* Chips and filters read as small glass capsules. */
+.chip { background: var(--lg-bg-strong); border: 0; box-shadow: inset 0 0 0 0.5px var(--lg-rim), 0 1px 2px rgba(0, 0, 0, 0.04); transition: transform 0.3s var(--ease-spring); }
+.chip:active { transform: scale(0.95); }
+.chip.on { background: var(--lg-tint); color: #121614; }
+:root:not([data-theme="dark"]) .chip.on { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.on { color: #121614; } }
+
+/* Controls respond like the system: a quick spring on press. */
+.btn-filled, .btn-tinted, .coach-log, .coach-send, .coach-cam { transition: transform 0.3s var(--ease-spring), opacity 0.2s; }
+.btn-filled:active, .btn-tinted:active, .coach-log:active, .coach-send:active:not(:disabled), .coach-cam:active { transform: scale(0.95); }
+
+/* Large title tracking as in SF Pro Display. */
+.nav-large h1 { letter-spacing: 0.012em; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar, .theme-toggle, .coach-bar, .toast, .navbar, .nav-large > .text-btn { background: var(--lg-bg-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Coach: leave room for the floating input bar and fade the thread out under it. */
+.coach { padding-bottom: 170px; }
+.coach-input::before {
+  content: ""; position: absolute; z-index: -1; left: -12px; right: -12px; top: -28px; bottom: -110px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 40%); pointer-events: none;
+}
