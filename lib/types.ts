@@ -5,6 +5,7 @@ export type Mode = "restart" | "full" | "deload";
 export interface SetLog {
   kg: number;
   reps: number;
+  done?: boolean; // ticked off in the workout sheet
 }
 
 export interface WorkoutLog {
@@ -51,6 +52,12 @@ export interface Settings {
   waterTarget: number;
   stepsTarget: number;
   modeOverride: "auto" | Mode;
+  /** Saved gym spot for location check-in. 0,0 = not set. */
+  gymLat: number;
+  gymLng: number;
+  gymRadius: number; // metres
+  autoCheckin: boolean;
+  reminders: boolean;
 }
 
 export interface AppState {
@@ -74,4 +81,9 @@ export const DEFAULT_SETTINGS: Settings = {
   waterTarget: 4,
   stepsTarget: 8000,
   modeOverride: "auto",
+  gymLat: 0,
+  gymLng: 0,
+  gymRadius: 200,
+  autoCheckin: false,
+  reminders: false,
 };

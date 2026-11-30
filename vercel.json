@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "reminders": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/push/run",
+      "requestMethod": "GET"
+    }
+  }
+}

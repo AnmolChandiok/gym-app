@@ -26,6 +26,14 @@ interface Db {
   weigh: AppState["weigh"];
   daily: AppState["daily"];
   settings: Partial<Settings>;
+  push?: PushSub[];
+  pushLog?: Record<string, string[]>; // date -> reminder ids already sent
+}
+
+export interface PushSub {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  added: string;
 }
 
 export const HASHES = ["food", "workout", "weigh", "daily"] as const;
@@ -119,4 +127,37 @@ export async function loadState(): Promise<AppState> {
 
 export async function hget<T>(name: HashName, field: string): Promise<T | null> {
   return (((await load())[name] as Record<string, unknown>)[field] as T) ?? null;
+}
+
+// ---------- Push subscriptions (not sent to the browser) ----------
+
+export async function listPush(): Promise<PushSub[]> {
+  return [...((await load()).push ?? [])];
+}
+
+export async function addPush(sub: PushSub) {
+  const d = await load();
+  d.push = [...(d.push ?? []).filter((x) => x.endpoint !== sub.endpoint), sub].slice(-10);
+  await write();
+}
+
+export async function removePush(endpoint: string) {
+  const d = await load();
+  d.push = (d.push ?? []).filter((x) => x.endpoint !== endpoint);
+  await write();
+}
+
+/** Record reminders sent today; keeps only the last 3 days. Returns ids that were not yet sent. */
+export async function claimReminders(date: string, ids: string[]): Promise<string[]> {
+  const d = await load();
+  const log = d.pushLog ?? {};
+  const done = new Set(log[date] ?? []);
+  const fresh = ids.filter((id) => !done.has(id));
+  if (fresh.length) {
+    log[date] = [...done, ...fresh];
+    for (const k of Object.keys(log).sort().slice(0, -3)) delete log[k];
+    d.pushLog = log;
+    await write();
+  }
+  return fresh;
 }

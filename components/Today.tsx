@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   cleanState,
   cleanStreak,
@@ -38,13 +38,19 @@ export default function Today({
   save,
   today,
   now,
+  go,
+  onGoDone,
   onProgress,
+  onLogs,
 }: {
   s: AppState;
   save: Save;
   today: string;
   now: number;
+  go: string | null;
+  onGoDone: () => void;
   onProgress: () => void;
+  onLogs: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<SheetKind>(null);
@@ -75,6 +81,19 @@ export default function Today({
     else setSheet(a.kind);
   };
 
+  // Opened from a notification: jump straight to the thing it was about.
+  useEffect(() => {
+    if (!go) return;
+    if (go === "workout") setEditing(true);
+    else if (go === "weigh") setSheet("weigh");
+    else if (go === "close") setSheet("clean");
+    else if (go === "food") setTimeout(() => document.getElementById("protein")?.scrollIntoView({ behavior: "smooth" }), 300);
+    onGoDone();
+  }, [go, onGoDone]);
+
+  const [showDone, setShowDone] = useState(false);
+  const [allNotes, setAllNotes] = useState(false);
+  const isNew = gymDates(s).length === 0 && Object.keys(s.weigh).length === 0 && Object.keys(s.workout).length === 0;
   const next = upNext(items);
   const doneCount = items.filter((i) => i.status === "done").length;
 
@@ -115,20 +134,45 @@ export default function Today({
       <h1 className="display">
         Today,
         <br />
-        {gd.gym ? `${PROGRAM[plan.day].title}+` : "Recovery"}
+        {gd.gym ? PROGRAM[plan.day].title : "Recovery"}
       </h1>
       <div className="meta-row">
-        <span className="meta-dots" aria-hidden="true">
-          <i style={{ background: "var(--lime)" }} />
-          <i style={{ background: "var(--mint)" }} />
-          <i style={{ background: "var(--peach)" }} />
-        </span>
+        <LastDays s={s} today={today} />
         <span>
-          <b>{since === null ? "–" : since === 0 ? "Gym today" : `${since}d since gym`}</b>
+          <b>{since === null ? "No gym days yet" : since === 0 ? "Gym today" : `${since} day${since > 1 ? "s" : ""} since gym`}</b>
           <br />
           {gymDaysThisWeek(s, today)}/{st.gymPerWeek} this week · {gymDaysInMonth(s, today)} this month · {weekStreak(s, today, st.gymPerWeek)}w streak
         </span>
       </div>
+
+      {isNew && (
+        <section className="welcome">
+          <div className="welcome-head">
+            <Icon name="sparkle" size={18} stroke={2.2} />
+            <b>Welcome — 3 quick steps</b>
+          </div>
+          <ol>
+            <li>
+              <button onClick={onLogs}>
+                <span>Add your past Cult visits</span>
+                <Icon name="chevron" size={16} />
+              </button>
+            </li>
+            <li>
+              <button onClick={() => setSheet("weigh")}>
+                <span>Log today&apos;s weight</span>
+                <Icon name="chevron" size={16} />
+              </button>
+            </li>
+            <li>
+              <button onClick={onProgress}>
+                <span>Turn on reminders and gym check-in</span>
+                <Icon name="chevron" size={16} />
+              </button>
+            </li>
+          </ol>
+        </section>
+      )}
 
       {since !== null && since >= 4 && !wentToday && (
         <div className="alert">
@@ -188,10 +232,10 @@ export default function Today({
             </div>
             <HatchBar value={protein / st.proteinTarget} />
             <div className="bcard-foot">
-              <button className="pill-btn" onClick={() => addFood(nextFood)}>
-                + {nextFood.name}
+              <button className="pill-btn" onClick={() => addFood(nextFood)} aria-label={`Add ${nextFood.name}`}>
+                + {nextFood.label}
               </button>
-              <span>
+              <span className="nowrap">
                 {protein}/{st.proteinTarget} g
               </span>
             </div>
@@ -257,18 +301,54 @@ export default function Today({
               <button className="pill-btn" onClick={() => setSheet("steps")}>
                 Log
               </button>
-              <span>{steps.toLocaleString("en-IN")}</span>
+              <span className="nowrap">{steps.toLocaleString("en-IN")}</span>
             </div>
           </div>
         )}
       </div>
 
       {/* Plan */}
+      <div className="cols">
+      <div className="col">
       <Section title="Your day" footer="Ticks happen by themselves as you log. Tap a row to do it.">
-        {shown.map((it) => (
-          <PlanRow key={it.id} it={it} onClick={() => run(it.action)} />
-        ))}
+        {shown.some((i) => i.status === "done") && (
+          <button className="row done-toggle" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}>
+            <span className="status done" aria-hidden="true">
+              <Icon name="check" size={14} stroke={3} />
+            </span>
+            <span className="grow secondary">
+              {shown.filter((i) => i.status === "done").length} done
+            </span>
+            <span className="secondary small">{showDone ? "Hide" : "Show"}</span>
+            <Icon name="chevron" size={16} className={`chev ${showDone ? "rot" : ""}`} />
+          </button>
+        )}
+        {shown
+          .filter((it) => showDone || it.status !== "done")
+          .map((it, i) => (
+            <PlanRow key={it.id} it={it} i={i} onClick={() => run(it.action)} />
+          ))}
       </Section>
+
+      {notes.length > 0 && (
+        <Section
+          title="Insights"
+          action={
+            notes.length > 3 ? (
+              <button className="text-btn small-btn" onClick={() => setAllNotes(!allNotes)}>
+                {allNotes ? "Fewer" : `All ${notes.length}`}
+              </button>
+            ) : undefined
+          }
+        >
+          {(allNotes ? notes : notes.slice(0, 3)).map((n, i) => (
+            <div key={i} className="row insight">
+              <Tile icon={n.icon} tint={n.tint} size={28} />
+              <span className="grow">{n.text}</span>
+            </div>
+          ))}
+        </Section>
+      )}
 
       {/* Daily activities */}
       <div className="activities">
@@ -282,14 +362,14 @@ export default function Today({
         </div>
         <div className="act-stats">
           <div>
-            <span className="secondary small">Calories :</span>
+            <span className="secondary small">Calories</span>
             <b>
               {kcal.toLocaleString("en-IN")}
               <small> / {st.kcalTarget.toLocaleString("en-IN")}</small>
             </b>
           </div>
           <div className="right">
-            <span className="secondary small">Steps :</span>
+            <span className="secondary small">Steps</span>
             <b className="huge">{steps.toLocaleString("en-IN")}</b>
           </div>
         </div>
@@ -323,12 +403,14 @@ export default function Today({
         </div>
         <WeekBars s={s} today={today} />
       </div>
+      </div>
+      <div className="col">
 
       {/* Workout */}
       <Section
         title={gd.gym ? "Workout" : "Recovery day"}
         action={
-          <button className={`text-btn ${wentToday ? "green" : ""}`} onClick={() => save({ type: "gym", date: today, on: !wentToday })}>
+          <button className={`text-btn checkin-btn ${wentToday ? "green" : ""}`} onClick={() => save({ type: "gym", date: today, on: !wentToday })}>
             <Icon name={wentToday ? "check" : "pin"} size={15} stroke={2.4} /> {wentToday ? "Checked in" : "I'm at the gym"}
           </button>
         }
@@ -385,8 +467,10 @@ export default function Today({
         <div className="chip-scroll">
           {QUICK_FOODS.map((f) => (
             <button key={f.name} className="food-chip" onClick={() => addFood(f)}>
-              <span className="food-emoji">{f.label.split(" ")[0]}</span>
-              <span className="food-name">{f.label.split(" ").slice(1).join(" ")}</span>
+              <span className="food-icon">
+                <Icon name={f.icon} size={24} stroke={1.9} />
+              </span>
+              <span className="food-name">{f.label}</span>
               <span className="food-p">+{f.protein} g</span>
             </button>
           ))}
@@ -416,13 +500,13 @@ export default function Today({
           <span className="secondary">{daily.sleepHours ? `${daily.sleepHours} h${daily.bedBy11 ? " · by 11 ✓" : ""}` : "Add"}</span>
           <Icon name="chevron" size={16} className="chev" />
         </button>
-        <div className="row">
+        <label className="row">
           <Tile icon="check" tint="--green" />
           <span className="grow">
             Clean eating {clean.auto && <span className="secondary small">· auto{clean.clean ? " ✓" : ""}</span>}
           </span>
           <Switch label="Clean eating today" checked={clean.clean} onChange={(v) => setDaily({ clean: v, cheat: v ? false : daily.cheat })} />
-        </div>
+        </label>
         <div className="row">
           <Tile icon={cs >= 6 && !daily.cheat ? "flame" : "lock"} tint={cs >= 6 ? "--orange" : "--gray"} />
           <div className="grow">
@@ -445,16 +529,8 @@ export default function Today({
         </div>
       </Section>
 
-      {notes.length > 0 && (
-        <Section title="Insights">
-          {notes.map((n, i) => (
-            <div key={i} className="row insight">
-              <Tile icon={n.icon} tint={n.tint} size={28} />
-              <span className="grow">{n.text}</span>
-            </div>
-          ))}
-        </Section>
-      )}
+      </div>
+      </div>
 
       {editing && <WorkoutEditor s={s} save={save} date={today} onClose={() => setEditing(false)} />}
       {sheet && <QuickSheet kind={sheet} s={s} save={save} today={today} onClose={() => setSheet(null)} />}
@@ -471,17 +547,21 @@ function Stat({ value, label, tint }: { value: string; label: string; tint?: str
   );
 }
 
-function PlanRow({ it, onClick }: { it: PlanItem; onClick: () => void }) {
+function PlanRow({ it, i, onClick }: { it: PlanItem; i: number; onClick: () => void }) {
   return (
-    <button className={`row plan-row ${it.status}`} onClick={onClick} disabled={!it.action}>
-      <span className="plan-time">{timeLabel(it.time).replace(" ", " ")}</span>
-      <Tile icon={it.icon} tint={it.status === "done" ? "--gray" : it.tint} size={30} />
+    <button className={`row plan-row ${it.status}`} onClick={onClick} disabled={!it.action} style={{ "--i": i } as React.CSSProperties}>
+      <Tile icon={it.icon} tint={it.status === "done" ? "--gray" : it.tint} size={34} />
       <div className="grow">
+        <span className="plan-time">
+          {timeLabel(it.time)}
+          {it.status === "now" && <em> · now</em>}
+          {it.status === "missed" && <em> · missed</em>}
+        </span>
         <div className="plan-title">{it.title}</div>
         <div className="secondary small">{it.detail}</div>
         {it.progress !== undefined && it.status !== "done" && (
           <div className="mini-bar">
-            <div style={{ width: `${it.progress * 100}%`, background: `var(${it.tint})` }} />
+            <div style={{ width: `${it.progress * 100}%` }} />
           </div>
         )}
       </div>
@@ -489,6 +569,21 @@ function PlanRow({ it, onClick }: { it: PlanItem; onClick: () => void }) {
         {it.status === "done" ? <Icon name="check" size={14} stroke={3} /> : it.status === "missed" ? "!" : ""}
       </span>
     </button>
+  );
+}
+
+function LastDays({ s, today }: { s: AppState; today: string }) {
+  const gym = new Set(gymDates(s));
+  const days = [-2, -1, 0].map((n) => addDays(today, n));
+  const label = days.map((d, i) => `${["2 days ago", "Yesterday", "Today"][i]}: ${gym.has(d) ? "gym" : "no gym"}`).join(", ");
+  return (
+    <span className="meta-dots" role="img" aria-label={label}>
+      {days.map((d) => (
+        <i key={d} className={gym.has(d) ? "on" : ""}>
+          {new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" }).slice(0, 2)}
+        </i>
+      ))}
+    </span>
   );
 }
 

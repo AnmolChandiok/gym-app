@@ -129,7 +129,7 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
       icon: "moon",
       tint: "--indigo",
       title: "Log last night's sleep",
-      detail: daily.sleepHours ? `${daily.sleepHours} h${daily.bedBy11 ? " · in bed by 11 ✓" : ""}` : "Hours slept and whether you were in bed by 11",
+      detail: daily.sleepHours ? `${daily.sleepHours} h${daily.bedBy11 ? " · in bed by 11 ✓" : ""}` : "Hours slept, and bed by 11?",
       action: { kind: "sleep" },
     },
     mins("06:00"),
@@ -145,7 +145,7 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
         icon: "scale",
         tint: "--teal",
         title: "Monday weigh-in",
-        detail: s.weigh[today] ? `${s.weigh[today].weight} kg${s.weigh[today].waist ? ` · waist ${s.weigh[today].waist} cm` : ""}` : "After the toilet, before food or water",
+        detail: s.weigh[today] ? `${s.weigh[today].weight} kg${s.weigh[today].waist ? ` · waist ${s.weigh[today].waist} cm` : ""}` : "Before food or water",
         action: { kind: "weigh" },
       },
       mins("06:00"),
@@ -155,9 +155,9 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
   }
 
   const meals: [string, string, string, number, number][] = [
-    ["breakfast", "07:30", "Protein breakfast", 40, mins("11:00")],
-    ["lunch", "13:30", "Protein lunch", 85, mins("16:00")],
-    ["dinner", "20:30", "Finish protein", st.proteinTarget, mins("22:30")],
+    ["breakfast", "07:30", "Breakfast protein", 40, mins("11:00")],
+    ["lunch", "13:30", "Lunch protein", 85, mins("16:00")],
+    ["dinner", "20:30", "Dinner protein", st.proteinTarget, mins("22:30")],
   ];
   for (const [id, time, title, goal, due] of meals) {
     const short = Math.max(0, goal - protein);
@@ -168,11 +168,11 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
         time,
         icon: "fork",
         tint: "--orange",
-        title: `${title} — reach ${goal} g`,
+        title: `${title}: ${goal} g`,
         detail:
           short <= 0
             ? `${protein} g so far ✓`
-            : `${protein}/${goal} g · try ${fix.map((f) => f.name.toLowerCase()).join(" + ")}`,
+            : `${protein}/${goal} g · try ${fix.map((f) => f.label.toLowerCase()).join(" + ")}`,
         action: { kind: "food" },
         progress: Math.min(1, protein / goal),
       },
@@ -211,12 +211,8 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
         time: st.gymTime,
         icon: "dumbbell",
         tint: "--green",
-        title: `Gym · Day ${plan.day} ${PROGRAM[plan.day].title}`,
-        detail: logged
-          ? "Session logged ✓"
-          : checkedIn
-            ? "Checked in — log your sets before you leave"
-            : `${plan.mode === "full" ? "3" : "2"} sets each · ${gd.why}`,
+        title: `Gym · Day ${plan.day}`,
+        detail: logged ? "Session logged ✓" : checkedIn ? "Checked in — log your sets before you leave" : `${plan.mode === "full" ? "3" : "2"} sets each`,
         action: { kind: "workout" },
       },
       mins(st.gymTime) - 120,
@@ -247,7 +243,7 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
       icon: "walk",
       tint: "--green",
       title: `${st.stepsTarget.toLocaleString("en-IN")} steps`,
-      detail: steps ? `${steps.toLocaleString("en-IN")} so far` : "Log from the Health app, or let the Shortcut do it",
+      detail: steps ? `${steps.toLocaleString("en-IN")} so far` : "From the Health app",
       action: { kind: "steps" },
       progress: Math.min(1, steps / st.stepsTarget),
     },
@@ -271,7 +267,7 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
             : daily.clean
               ? `Clean day ✓ · ${cs} in a row`
               : "Marked not clean"
-          : "Check food is logged, then mark the day clean or not",
+          : "Mark the day clean or not",
       action: { kind: "clean" },
     },
     mins("21:30"),
@@ -286,16 +282,18 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
       icon: "bed",
       tint: "--indigo",
       title: "Lights out by 11",
-      detail: "Phone away at 10:45. Sleep is when the fat loss happens",
+      detail: "Phone away at 10:45",
     },
     mins("22:30"),
     mins("23:59"),
     false,
   );
 
+  // Someone with no history yet hasn't "missed" anything — don't open their first day with warnings.
+  const hasHistory = gymDates(s).length > 0 || Object.keys(s.weigh).length > 0 || Object.keys(s.food).some((d) => d < today);
   return raw
     .map(({ item, at, due, done }) => {
-      const status: Status = done ? "done" : now > due ? "missed" : now >= at ? "now" : "upcoming";
+      const status: Status = done ? "done" : now > due ? (hasHistory ? "missed" : "upcoming") : now >= at ? "now" : "upcoming";
       return { ...item, status, due };
     })
     .sort((a, b) => mins(a.time) - mins(b.time));

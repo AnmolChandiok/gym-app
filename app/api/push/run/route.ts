@@ -1,0 +1,30 @@
+import { authorized } from "@/lib/auth";
+import { claimReminders, loadState } from "@/lib/db";
+import { todayIST } from "@/lib/dates";
+import { pushConfigured, sendToAll } from "@/lib/push";
+import { dueReminders } from "@/lib/reminders";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Called by the Vercel schedule every 15 minutes (see vercel.json).
+ * Vercel sends `Authorization: Bearer $CRON_SECRET`. Also accepts the app key, for testing.
+ */
+export async function GET(req: Request) {
+  const cron = process.env.CRON_SECRET;
+  const fromScheduler = !!cron && req.headers.get("authorization") === `Bearer ${cron}`;
+  if (!fromScheduler && !(process.env.APP_KEY && authorized(req))) return new Response("Unauthorized", { status: 401 });
+
+  const s = await loadState();
+  if (!s.settings.reminders) return Response.json({ skipped: "reminders off" });
+  if (!pushConfigured) return Response.json({ skipped: "push keys not set" });
+
+  const date = todayIST();
+  const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  const [h, m] = t.split(":").map(Number);
+  const due = dueReminders(s, date, h * 60 + m);
+  const fresh = await claimReminders(date, due.map((r) => r.id));
+  const results = [];
+  for (const r of due.filter((x) => fresh.includes(x.id))) results.push({ id: r.id, ...(await sendToAll({ ...r, tag: r.id })) });
+  return Response.json({ date, time: t, due: due.map((r) => r.id), sent: results });
+}
