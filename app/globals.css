@@ -1078,3 +1078,20 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   .cal-day { aspect-ratio: auto; height: 44px; width: 44px; justify-self: center; }
   .cal { gap: 6px 4px; }
 }
+
+/* Dashboard: phones list, clearer disabled button */
+.phone-ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); flex-shrink: 0; }
+.btn-tinted.danger { background: var(--red); color: #fff; }
+.btn-filled:disabled, :root[data-theme="dark"] .btn-filled:disabled { opacity: 1; background: var(--fill-2); color: var(--secondary); filter: none; cursor: default; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-filled:disabled { opacity: 1; background: var(--fill-2); color: var(--secondary); } }
+
+/* Dates read the same everywhere: "Mon, 30 Nov 2026" */
+.date-field { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; color: var(--label); }
+.date-field.grow { flex: 1; }
+.date-field svg { color: var(--secondary); flex-shrink: 0; }
+.date-field .date-text { flex: 1; }
+.field .date-field { justify-content: flex-end; color: var(--secondary); font-weight: 500; }
+.field .date-field .date-text { flex: none; }
+.date-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; padding: 0; font-size: 16px; }
+.date-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.date-field:focus-within { outline: 2.5px solid var(--focus); outline-offset: 3px; border-radius: 8px; }

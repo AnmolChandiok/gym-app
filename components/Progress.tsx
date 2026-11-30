@@ -26,7 +26,7 @@ import { BLOCK_RULES } from "@/lib/program";
 import type { AppState, PlanUpdate, Settings } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { RangeBars, Section, Tile } from "./ui";
+import { DateField, RangeBars, Section, Tile } from "./ui";
 
 export default function Progress({
   s,
@@ -344,11 +344,11 @@ function SettingsSection({ settings, save }: { settings: Settings; save: Save })
         <>
           <label className="row field">
             <span className="grow">Block start (week 1)</span>
-            <input type="date" defaultValue={settings.programStart} onBlur={(e) => e.target.value && save({ type: "settings", value: { programStart: e.target.value } })} />
+            <DateField label="Block start" value={settings.programStart} onChange={(v) => save({ type: "settings", value: { programStart: v } })} />
           </label>
           <label className="row field">
             <span className="grow">Goal date</span>
-            <input type="date" defaultValue={settings.goalDate} onBlur={(e) => e.target.value && save({ type: "settings", value: { goalDate: e.target.value } })} />
+            <DateField label="Goal date" value={settings.goalDate} onChange={(v) => save({ type: "settings", value: { goalDate: v } })} />
           </label>
           <label className="row field">
             <span className="grow">Gym time</span>

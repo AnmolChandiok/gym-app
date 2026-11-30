@@ -258,3 +258,32 @@ export function useSheetDrag(onClose: () => void) {
   );
   return { ref, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp } };
 }
+
+/**
+ * A date that reads "Mon, 30 Nov 2026" in every browser, with the phone's or browser's own date
+ * picker underneath (the real <input type="date"> covers it, invisible, so a tap opens it).
+ */
+export function DateField({
+  value,
+  onChange,
+  max,
+  label,
+  className = "",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  max?: string;
+  label: string;
+  className?: string;
+}) {
+  const d = value ? new Date(`${value}T00:00:00Z`) : null;
+  const part = (o: Intl.DateTimeFormatOptions) => d!.toLocaleDateString("en-IN", { ...o, timeZone: "UTC" });
+  const text = d ? `${part({ weekday: "short" })}, ${part({ day: "numeric" })} ${part({ month: "short" })} ${part({ year: "numeric" })}` : "Choose a date";
+  return (
+    <span className={`date-field ${className}`}>
+      <span className="date-text">{text}</span>
+      <Icon name="calendar" size={16} stroke={2.2} />
+      <input type="date" aria-label={label} value={value} max={max} onChange={(e) => e.target.value && onChange(e.target.value)} />
+    </span>
+  );
+}

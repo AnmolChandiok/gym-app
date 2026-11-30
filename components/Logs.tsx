@@ -8,7 +8,7 @@ import { PAIN_LABELS, PROGRAM } from "@/lib/program";
 import type { AppState, DailyLog, PainKey } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { Pill, Section, Switch } from "./ui";
+import { DateField, Pill, Section, Switch } from "./ui";
 import WorkoutEditor from "./WorkoutEditor";
 
 type Tab = "gym" | "workouts" | "food" | "weigh" | "sleep";
@@ -117,7 +117,7 @@ function Workouts({ s, save, today }: P) {
     <>
       <Section title="Log a past session">
         <div className="row">
-          <input className="date-input grow" type="date" max={today} value={newDate} onChange={(e) => setNewDate(e.target.value)} />
+          <DateField className="grow" label="Session date" max={today} value={newDate} onChange={setNewDate} />
           <button className="btn-tinted" onClick={() => setEditDate(newDate)}>
             Open
           </button>
@@ -186,7 +186,7 @@ function Food({ s, save, today }: P) {
     <>
       <Section>
         <div className="row">
-          <input className="date-input grow" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value || today)} />
+          <DateField className="grow" label="Day" max={today} value={date} onChange={setDate} />
         </div>
         <div className="row totals">
           <div>
@@ -257,7 +257,7 @@ function Weigh({ s, save, today }: P) {
     <>
       <Section title="Weekly check-in" footer={`Every Monday, after the toilet and before food.${isMonday(today) ? " Today is Monday." : ""}`}>
         <div className="row">
-          <input className="date-input grow" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value || today)} />
+          <DateField className="grow" label="Day" max={today} value={date} onChange={setDate} />
         </div>
         <label className="row field">
           <span className="grow">Weight</span>
