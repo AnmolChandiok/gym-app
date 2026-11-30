@@ -22,16 +22,17 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  const url = new URL(event.notification.data?.url || "/", self.location.origin);
+  const go = url.searchParams.get("go");
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if ("focus" in c) {
-          c.navigate?.(url);
-          return c.focus();
-        }
+      const c = list.find((x) => "focus" in x);
+      if (c) {
+        // The app is already open: tell it where to go instead of navigating.
+        if (go) c.postMessage({ type: "go", go });
+        return c.focus();
       }
-      return self.clients.openWindow(url);
+      return self.clients.openWindow(url.href);
     }),
   );
 });

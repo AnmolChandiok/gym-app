@@ -39,31 +39,32 @@ export interface PushSub {
 export const HASHES = ["food", "workout", "weigh", "daily"] as const;
 export type HashName = (typeof HASHES)[number];
 
-let db: Db | null = null;
+// File mode only: one in-process copy of the file (Node runs one request's sync code at a time).
+let fileDb: Db | null = null;
 const empty = (): Db => ({ gym: [], food: {}, workout: {}, weigh: {}, daily: {}, settings: {} });
 
-/** Load the data set. Redis is re-read on every request so all devices stay in sync. */
+/**
+ * Load the data set. With Redis every call gets its own fresh copy, so concurrent
+ * requests never share (and overwrite) one object; pass that copy back to write().
+ */
 async function load(): Promise<Db> {
-  if (redis) {
-    db = { ...empty(), ...((await redis.get<Db>(KEY)) ?? {}) };
-    return db;
-  }
+  if (redis) return { ...empty(), ...((await redis.get<Db>(KEY)) ?? {}) };
   return read();
 }
 
-async function write() {
+async function write(d: Db) {
   if (redis) {
-    await redis.set(KEY, db);
+    await redis.set(KEY, d);
     return;
   }
   if (storageMissing) throw new Error("No database connected on Vercel");
-  writeFile();
+  writeFile(d);
 }
 
 function read(): Db {
-  if (db) return db;
+  if (fileDb) return fileDb;
   try {
-    db = { ...empty(), ...JSON.parse(fs.readFileSync(FILE, "utf8")) };
+    fileDb = { ...empty(), ...JSON.parse(fs.readFileSync(FILE, "utf8")) };
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") {
       // Keep a copy of an unreadable file rather than overwriting it.
@@ -72,25 +73,27 @@ function read(): Db {
       } catch {}
       console.error("Could not read", FILE, e);
     }
-    db = empty();
+    fileDb = empty();
   }
-  return db!;
+  return fileDb!;
 }
 
-function writeFile() {
+function writeFile(d: Db) {
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
-  fs.writeFileSync(`${FILE}.tmp`, JSON.stringify(db, null, 1));
+  fs.writeFileSync(`${FILE}.tmp`, JSON.stringify(d, null, 1));
   fs.renameSync(`${FILE}.tmp`, FILE);
 }
 
 export async function hset(name: HashName, field: string, value: unknown) {
-  ((await load())[name] as Record<string, unknown>)[field] = value;
-  await write();
+  const d = await load();
+  (d[name] as Record<string, unknown>)[field] = value;
+  await write(d);
 }
 
 export async function hdel(name: HashName, field: string) {
-  delete ((await load())[name] as Record<string, unknown>)[field];
-  await write();
+  const d = await load();
+  delete (d[name] as Record<string, unknown>)[field];
+  await write(d);
 }
 
 export async function setGym(date: string, on: boolean) {
@@ -99,7 +102,7 @@ export async function setGym(date: string, on: boolean) {
   if (on) s.add(date);
   else s.delete(date);
   d.gym = [...s].sort();
-  await write();
+  await write(d);
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -109,8 +112,8 @@ export async function getSettings(): Promise<Settings> {
 export async function saveSettings(s: Partial<Settings>) {
   const d = await load();
   d.settings = { ...d.settings, ...s };
-  await write();
-  return getSettings();
+  await write(d);
+  return { ...DEFAULT_SETTINGS, ...d.settings };
 }
 
 export async function loadState(): Promise<AppState> {
@@ -121,7 +124,7 @@ export async function loadState(): Promise<AppState> {
     workout: d.workout,
     weigh: d.weigh,
     daily: d.daily,
-    settings: await getSettings(),
+    settings: { ...DEFAULT_SETTINGS, ...d.settings },
   };
 }
 
@@ -130,34 +133,56 @@ export async function hget<T>(name: HashName, field: string): Promise<T | null> 
 }
 
 // ---------- Push subscriptions (not sent to the browser) ----------
+// On Redis these live in their own keys, so the reminder job never rewrites your data.
+
+const PUSH_KEY = "gym:push"; // hash: endpoint -> subscription
+const SENT_PREFIX = "gym:sent:"; // gym:sent:<date>:<id>, expires after 3 days
 
 export async function listPush(): Promise<PushSub[]> {
-  return [...((await load()).push ?? [])];
+  if (redis) return Object.values((await redis.hgetall<Record<string, PushSub>>(PUSH_KEY)) ?? {});
+  return [...(read().push ?? [])];
 }
 
 export async function addPush(sub: PushSub) {
-  const d = await load();
+  if (redis) {
+    await redis.hset(PUSH_KEY, { [sub.endpoint]: sub });
+    return;
+  }
+  const d = read();
   d.push = [...(d.push ?? []).filter((x) => x.endpoint !== sub.endpoint), sub].slice(-10);
-  await write();
+  await write(d);
 }
 
 export async function removePush(endpoint: string) {
-  const d = await load();
+  if (redis) {
+    await redis.hdel(PUSH_KEY, endpoint);
+    return;
+  }
+  const d = read();
   d.push = (d.push ?? []).filter((x) => x.endpoint !== endpoint);
-  await write();
+  await write(d);
 }
 
-/** Record reminders sent today; keeps only the last 3 days. Returns ids that were not yet sent. */
-export async function claimReminders(date: string, ids: string[]): Promise<string[]> {
-  const d = await load();
+/** Atomically claim one reminder for a date. Only the first caller gets true. */
+export async function claimReminder(date: string, id: string): Promise<boolean> {
+  if (redis) return (await redis.set(`${SENT_PREFIX}${date}:${id}`, 1, { nx: true, ex: 3 * 86400 })) === "OK";
+  const d = read();
   const log = d.pushLog ?? {};
-  const done = new Set(log[date] ?? []);
-  const fresh = ids.filter((id) => !done.has(id));
-  if (fresh.length) {
-    log[date] = [...done, ...fresh];
-    for (const k of Object.keys(log).sort().slice(0, -3)) delete log[k];
-    d.pushLog = log;
-    await write();
+  if ((log[date] ?? []).includes(id)) return false;
+  log[date] = [...(log[date] ?? []), id];
+  for (const k of Object.keys(log).sort().slice(0, -3)) delete log[k];
+  d.pushLog = log;
+  await write(d);
+  return true;
+}
+
+/** Undo a claim when nothing was delivered, so the next run retries it. */
+export async function releaseReminder(date: string, id: string) {
+  if (redis) {
+    await redis.del(`${SENT_PREFIX}${date}:${id}`);
+    return;
   }
-  return fresh;
+  const d = read();
+  if (d.pushLog?.[date]) d.pushLog[date] = d.pushLog[date].filter((x) => x !== id);
+  await write(d);
 }

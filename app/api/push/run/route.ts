@@ -1,5 +1,5 @@
 import { authorized } from "@/lib/auth";
-import { claimReminders, loadState } from "@/lib/db";
+import { claimReminder, loadState, releaseReminder } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueReminders } from "@/lib/reminders";
@@ -23,8 +23,12 @@ export async function GET(req: Request) {
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const [h, m] = t.split(":").map(Number);
   const due = dueReminders(s, date, h * 60 + m);
-  const fresh = await claimReminders(date, due.map((r) => r.id));
   const results = [];
-  for (const r of due.filter((x) => fresh.includes(x.id))) results.push({ id: r.id, ...(await sendToAll({ ...r, tag: r.id })) });
+  for (const r of due) {
+    if (!(await claimReminder(date, r.id))) continue; // already sent (or another run is sending it)
+    const res = await sendToAll({ ...r, tag: r.id });
+    if (!res.sent) await releaseReminder(date, r.id); // nothing delivered: let the next run retry
+    results.push({ id: r.id, ...res });
+  }
   return Response.json({ date, time: t, due: due.map((r) => r.id), sent: results });
 }

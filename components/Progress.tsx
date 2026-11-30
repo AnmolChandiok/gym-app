@@ -392,9 +392,8 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
 
   const turnOffPush = async () => {
     setBusy("push");
-    await disablePush(appKey);
+    await disablePush(appKey); // only this phone; other phones keep their reminders
     setSubscribed(false);
-    await save({ type: "settings", value: { reminders: false } });
     setBusy(null);
   };
 

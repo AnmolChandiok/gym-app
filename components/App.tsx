@@ -60,6 +60,8 @@ type Tab = "today" | "logs" | "progress";
 
 export default function App() {
   const [key, setKey] = useState<string | null>(null);
+  const keyRef = useRef<string | null>(null);
+  keyRef.current = key;
   const [needKey, setNeedKey] = useState(false);
   const [storageMissing, setStorageMissing] = useState(false);
   const [state, setState] = useState<AppState | null>(null);
@@ -90,7 +92,7 @@ export default function App() {
       // No signal or the server didn't answer: show the last data we had, if any.
       clearTimeout(timer);
       setOffline(true);
-      setState((cur) => cur ?? readCache());
+      setState((cur) => cur ?? (k ? readCache() : null));
       return;
     }
     clearTimeout(timer);
@@ -105,7 +107,15 @@ export default function App() {
       setError("Couldn't load your data. Check your connection.");
       return;
     }
-    const j = await res.json();
+    let j: { state: AppState; storageMissing?: boolean };
+    try {
+      j = await res.json();
+    } catch {
+      // A 200 that isn't JSON (e.g. a wifi login page): treat it as offline.
+      setOffline(true);
+      setState((cur) => cur ?? (k ? readCache() : null));
+      return;
+    }
     setState(j.state);
     writeCache(j.state);
     setStorageMissing(Boolean(j.storageMissing));
@@ -124,29 +134,43 @@ export default function App() {
       setGo(p);
       history.replaceState(null, "", "/");
     }
-    const online = () => load(k);
+    const online = () => load(keyRef.current ?? readKey());
     window.addEventListener("online", online);
-    return () => window.removeEventListener("online", online);
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === "go" && typeof e.data.go === "string") {
+        setTab("today");
+        setGo(e.data.go);
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    return () => {
+      window.removeEventListener("online", online);
+      navigator.serviceWorker?.removeEventListener("message", onMsg);
+    };
   }, [load]);
 
   // Location check-in: when the app opens near the saved gym spot, mark today as a gym day.
   const checkedRef = useRef<string | null>(null);
+  const checkingRef = useRef(false);
   useEffect(() => {
     if (!state || key === null) return;
     const st = state.settings;
-    if (!st.autoCheckin || !st.gymLat || state.gym.includes(today) || checkedRef.current === today) return;
-    checkedRef.current = today;
+    if (!st.autoCheckin || !st.gymLat || state.gym.includes(today) || checkedRef.current === today || checkingRef.current) return;
+    checkingRef.current = true;
     (async () => {
-      if ((await locationPermission()) !== "granted") return; // never prompt on open; only from Settings
       try {
+        if ((await locationPermission()) !== "granted") return; // never prompt on open; only from Settings
         const pos = await currentPosition(15000);
         const d = distanceM(pos.coords.latitude, pos.coords.longitude, st.gymLat, st.gymLng);
         if (d <= st.gymRadius + Math.min(pos.coords.accuracy, 100)) {
           await saveRef.current?.({ type: "gym", date: today, on: true });
           setNotice("📍 You're at the gym — today is logged as a gym day.");
         }
+        checkedRef.current = today; // a completed check (in range or not); failures retry next time
       } catch {
-        // No fix: silently skip; the manual button still works.
+        // No fix: skip for now; it retries the next time the app comes back to the foreground.
+      } finally {
+        checkingRef.current = false;
       }
     })();
   }, [state, key, today]);
@@ -281,6 +305,7 @@ export default function App() {
                 ? () => {
                     try {
                       localStorage.removeItem(KEY_STORAGE);
+                      localStorage.removeItem(CACHE_STORAGE);
                     } catch {}
                     setState(null);
                     setKey("");
