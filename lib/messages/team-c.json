@@ -1,0 +1,1162 @@
+{
+ "gym": [
+  {
+   "t": "Bag. Shoes. Bottle. Go 🎒",
+   "b": "{name}, Day {day} is {dayTitle} at {gymTime}. Pack it in 3 minutes and you're already halfway to Cult."
+  },
+  {
+   "t": "The hardest rep is the door",
+   "b": "Not the last set. Not the cable row. Walking into Cult is the heavy one. Lift it by {gymTime}."
+  },
+  {
+   "t": "Traffic excuse: pre-denied",
+   "b": "Rajouri Garden traffic is bad, yes. Leave now and it's just one podcast episode. {dayTitle} is waiting."
+  },
+  {
+   "t": "Tired? Good. Come anyway",
+   "b": "Tired walks in, energy walks out. That's the deal every single time. Day {day}, {gymTime}, bhai."
+  },
+  {
+   "t": "Breaking: Cult asks about you 📰",
+   "b": "Sources at the front desk say the cable machine keeps asking where {name} is. Show up at {gymTime}."
+  },
+  {
+   "t": "Days since last session: {since}",
+   "b": "Let's not let that number grow up. Shoes on, Day {day} at {gymTime}."
+  },
+  {
+   "t": "Future you sent a voice note",
+   "b": "He says: \"Thanks for going on that boring weekday.\" Don't make him delete it. {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "And he's off the sofa!",
+   "b": "Commentators can't believe it: {name} laces up with 30 to spare. Can he reach Cult before {gymTime}?"
+  },
+  {
+   "t": "30-minute warning ⏰",
+   "b": "{gymTime} is close. Fill the bottle, grab the towel, stop scrolling, seriously. This alert expires when you stand up."
+  },
+  {
+   "t": "Raining? You're not made of sugar",
+   "b": "Umbrellas exist. Autos exist. Cult has a roof. Day {day} happens rain or shine, yaar."
+  },
+  {
+   "t": "Work ran late? Still go",
+   "b": "Work will be there tomorrow. Your {dayTitle} session won't wait around. Close the laptop, chal."
+  },
+  {
+   "t": "Dare of the day",
+   "b": "I dare you to be at the front desk before {gymTime}. Loser buys chai. You're the only player, so win it."
+  },
+  {
+   "t": "Checklist, bhai:",
+   "b": "1. Shoes 2. Towel 3. Water 4. Headphones 5. Leave. Step 5 is the only one that actually counts."
+  },
+  {
+   "t": "Plot twist: you actually go",
+   "b": "The couch had a whole plan for tonight. Ruin it. Day {day} at {gymTime}."
+  },
+  {
+   "t": "Your knees are on board",
+   "b": "Machines and cables, nothing crazy. Your joints like this plan. Your brain just needs to sign off. {dayTitle} awaits."
+  },
+  {
+   "t": "Cult misses you, man",
+   "b": "The leg press has been lonely. The lat pulldown wrote poetry. Come back at {gymTime} and cheer them up."
+  },
+  {
+   "t": "Today's menu: {dayTitle}",
+   "b": "Served fresh at Cult Rajouri Garden, {gymTime}. Chef recommends you arrive on time."
+  },
+  {
+   "t": "Don't negotiate with the sofa",
+   "b": "It wins every damn argument if you start one. Just stand up. Bag. Door. Day {day}."
+  },
+  {
+   "t": "Scoreboard check",
+   "b": "Days since your last session: {since}. Walking in today resets it to zero. Easiest win on the table."
+  },
+  {
+   "t": "Pre-game: one song, then go 🎧",
+   "b": "Pick your hype track, hit play, and be out the door before it ends. {gymTime} is calling."
+  },
+  {
+   "t": "Just the warm-up. Promise.",
+   "b": "Tell yourself you'll only do the warm-up. You won't stop there. Nobody ever does. Day {day}."
+  },
+  {
+   "t": "Delhi traffic vs you: round 1",
+   "b": "Leave now and you win by 10 minutes. Leave at {gymTime} and traffic wins. Don't let traffic win."
+  },
+  {
+   "t": "Hell yes, it's a gym day",
+   "b": "Day {day}. {dayTitle}. {gymTime}. Three facts, zero excuses. Go do the badass thing."
+  },
+  {
+   "t": "Mummy would say go",
+   "b": "And she'd pack you a banana for the road. Be your own mummy today: bag packed, out by {gymTime}."
+  },
+  {
+   "t": "Last over, need 6 runs 🏏",
+   "b": "Match on the line and the batsman is you. Single to the door, boundary at the gym. Day {day}, {gymTime}."
+  },
+  {
+   "t": "You promised Monday-you",
+   "b": "Remember telling yourself you'd go all 3 days? This is one of them. {dayTitle}, {gymTime}."
+  },
+  {
+   "t": "Gym bag still in the corner?",
+   "b": "It's been watching you. Make eye contact, pick it up, walk out. That's the workout before the workout."
+  },
+  {
+   "t": "No mood? Mood is overrated",
+   "b": "Mood shows up 10 minutes after you start, never before. Get to Cult and wait for it there."
+  },
+  {
+   "t": "Quick math",
+   "b": "One hour at Cult is about 4% of your day, for a stronger {name}. Ekdum sasta deal."
+  },
+  {
+   "t": "Bell's ringing 🔔",
+   "b": "Day {day} is in the ring. You don't need a knockout, just show up for every round. {gymTime}."
+  },
+  {
+   "t": "Message from December 2027",
+   "b": "\"Bhai, this was the day. The random weekday you went anyway. Thanks.\" Signed, you. {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "Excuse buffet is closed",
+   "b": "Too tired, too hot, too late, too busy: all sold out. Only one item left: {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "Shoes first, thoughts later",
+   "b": "Don't think about the whole session. Just put your shoes on. The rest follows. Day {day}."
+  },
+  {
+   "t": "Your date with the cable machine",
+   "b": "It's ready at {gymTime}. It doesn't care what you wear. Just don't ghost it."
+  },
+  {
+   "t": "Ghosting the gym? Not today",
+   "b": "Days since you two last talked: {since}. Text back with a visit. Cult Rajouri Garden, {gymTime}."
+  },
+  {
+   "t": "Countdown: T-minus 30",
+   "b": "29 minutes to get ready, 1 minute to doubt yourself. Skip the doubt part. {dayTitle} starts at {gymTime}."
+  },
+  {
+   "t": "Fill the bottle first",
+   "b": "Fill your water bottle right now. Once it's full, you're committed. That's the rule. Day {day}."
+  },
+  {
+   "t": "Cricket called. You're opening",
+   "b": "Openers don't wait for the perfect pitch. Pad up, walk out, face the first ball at {gymTime}."
+  },
+  {
+   "t": "Small ask, big payoff",
+   "b": "One hour. Machines you already know. A shower after that feels like a reward. {dayTitle}, chalo."
+  },
+  {
+   "t": "Laptop closed yet?",
+   "b": "Emails can sit. Meetings can run late without you. {gymTime} is yours, {name}. Take it."
+  },
+  {
+   "t": "Tonight's headline",
+   "b": "\"Local legend skips nothing, hits {dayTitle} right on schedule.\" Make it true by {gymTime}."
+  },
+  {
+   "t": "Don't be a damn statistic",
+   "b": "Loads of people quit by week 6. You're not loads of people. Day {day} at {gymTime}, bhai."
+  },
+  {
+   "t": "It's a {dayTitle} kind of day",
+   "b": "The kind where you walk in a little stiff and walk out a little taller. {gymTime}, Cult. Be there."
+  },
+  {
+   "t": "Remember how good after feels?",
+   "b": "That post-workout drive home, buzzing. It's about 90 minutes away. Start the clock now."
+  },
+  {
+   "t": "Walking in = 80% of it",
+   "b": "The other 20% is sets. You've done the sets a hundred times. Just do the walking in. Day {day}."
+  },
+  {
+   "t": "Two choices, {name}",
+   "b": "Regret on the couch or relief on the drive home. Same evening either way. {gymTime}."
+  },
+  {
+   "t": "Snack check 🍌",
+   "b": "Hungry? Have a banana now, then go. Don't let an empty stomach become the excuse. {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "Your playlist is getting dusty",
+   "b": "Those gym songs miss you. Give them a reason to play tonight. Out the door by {gymTime}."
+  },
+  {
+   "t": "The weights won't lift themselves",
+   "b": "They just sit there until someone shows up. Be the someone. Day {day}."
+  },
+  {
+   "t": "Breaking: excuse factory shuts down",
+   "b": "Workers report zero excuses left in stock. {name} has nothing to say except \"on my way\". {gymTime}."
+  },
+  {
+   "t": "Step 1: stand up",
+   "b": "Step 2: shoes. Step 3: keys. Step 4: you're at Cult wondering why you ever hesitated. {gymTime}."
+  },
+  {
+   "t": "Hot take",
+   "b": "The gym is the only meeting that always makes your day better. Don't decline it. {dayTitle}, {gymTime}."
+  },
+  {
+   "t": "Weather report 🌦️",
+   "b": "Forecast for Rajouri Garden: 100% chance of {name} at Cult by {gymTime}. Don't make the forecaster look bad."
+  },
+  {
+   "t": "Do it for the chai after",
+   "b": "Workout first, chai second. Chai tastes better when it's earned. Day {day} at {gymTime}."
+  },
+  {
+   "t": "Zero to one",
+   "b": "You don't need a great session. You need a session. One beats zero every damn time. {dayTitle}."
+  },
+  {
+   "t": "Who's driving tonight? You.",
+   "b": "Not your mood, not your tiredness. You. Steer yourself to Cult by {gymTime}."
+  },
+  {
+   "t": "Pack the bag like you mean it",
+   "b": "Fresh tee, towel, shaker with a whey scoop, earphones. Ready bag means no escape route. Day {day}."
+  },
+  {
+   "t": "Wedding season energy 💃",
+   "b": "Those baraat dance moves need legs and lungs. Training builds both. {dayTitle} at {gymTime}, bhai."
+  },
+  {
+   "t": "Raise your hand if you're going",
+   "b": "Nobody's watching, raise it anyway. Now use that same hand to grab your keys. {gymTime}."
+  },
+  {
+   "t": "Your streak wants a word",
+   "b": "It's nervous. It heard you're thinking about skipping. Calm it down: check in at Cult today."
+  },
+  {
+   "t": "Tired is a feeling, not a plan",
+   "b": "Feelings pass in 10 minutes. Plans hold for months. Stick to the plan: Day {day} at {gymTime}."
+  },
+  {
+   "t": "Nobody regrets this hour",
+   "b": "Nobody in history has said \"I wish I'd skipped the gym that day.\" Don't be the first. {dayTitle}."
+  },
+  {
+   "t": "Mini-challenge 🎯",
+   "b": "Add one rep to your first exercise. Just one. That's the whole mission for {dayTitle} tonight."
+  },
+  {
+   "t": "Uber, metro, scooter, whatever",
+   "b": "Pick the vehicle, skip the debate. Cult Rajouri Garden, {gymTime}. Arriving is the only goal."
+  },
+  {
+   "t": "Damn right it's gym time",
+   "b": "Day {day}. You planned this. Past you booked it, present you delivers. Go."
+  },
+  {
+   "t": "Little reminder from me",
+   "b": "You've stopped before. Every session you show up for is how this time is different. {gymTime}, yaar."
+  },
+  {
+   "t": "Show up messy",
+   "b": "Bad sleep, messy day, low energy? Show up anyway. Messy sessions still count in full. Day {day}."
+  },
+  {
+   "t": "Your back will thank you",
+   "b": "Core and cable work keeps that lower back happy. Skipping keeps it grumpy. {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "Imagine the check-in ping",
+   "b": "That little +1 you get after 15 minutes at Cult? Feels great. Go earn it by {gymTime}."
+  },
+  {
+   "t": "Kya scene hai tonight?",
+   "b": "Scene is simple: you, Cult, {dayTitle}, {gymTime}. Everything else can wait an hour."
+  },
+  {
+   "t": "If it's raining, even better",
+   "b": "Rainy evenings mean fewer people at the gym. All the machines, no waiting. Day {day}."
+  },
+  {
+   "t": "Stiff from last time?",
+   "b": "Warm up slow and see how it feels. Most days it feels better 10 minutes in. {dayTitle}, {gymTime}."
+  },
+  {
+   "t": "This is your sign",
+   "b": "Asked the universe for a sign? Here it is, sent by your own app. Day {day} at {gymTime}."
+  },
+  {
+   "t": "Live from your living room",
+   "b": "\"He's eyeing the remote... no! He grabs the gym bag! What a turnaround!\" Make it real by {gymTime}."
+  },
+  {
+   "t": "One hour. That's it.",
+   "b": "No lifestyle overhaul tonight. Just one hour of {dayTitle}. Then dinner. Then sleep. Easy."
+  },
+  {
+   "t": "Discipline > motivation",
+   "b": "Motivation clocks out early. Discipline works the night shift. Send discipline to Cult at {gymTime}."
+  },
+  {
+   "t": "Lazy? Hell no, not today",
+   "b": "Lazy is allowed on rest days. Today is Day {day}. Different rules. Out the door, {name}."
+  },
+  {
+   "t": "Leave 10 minutes early",
+   "b": "Beat the signal chaos. Early start, calm warm-up, better session. {gymTime} sharp."
+  },
+  {
+   "t": "Your excuses called in sick",
+   "b": "All of them, at once. Weird as hell. Guess there's no reason not to go. {gymTime}."
+  },
+  {
+   "t": "Press start 🎮",
+   "b": "Like a video game, the hardest part is pressing start. After that it's just levels. Level 1: the door."
+  },
+  {
+   "t": "Gym clothes on = 50% done",
+   "b": "Change now, even if you haven't decided. Clothes on almost always means you go. {gymTime}."
+  },
+  {
+   "t": "Fun fact",
+   "b": "The best mood of your week usually shows up right after a session. Go collect it. {dayTitle}."
+  },
+  {
+   "t": "Not a request. A dare. 😤",
+   "b": "Make it to Cult before {gymTime} and I'll stop sending these for tonight. Deal?"
+  },
+  {
+   "t": "Maggi can wait",
+   "b": "Two-minute noodles, sixty-minute workout. Do the long one first, then eat something better. Day {day}."
+  },
+  {
+   "t": "Somebody's gotta use the cables",
+   "b": "Might as well be a badass like you. They're free at {gymTime}, probably. Go find out."
+  },
+  {
+   "t": "Think of it as therapy",
+   "b": "Bad day? Leave it on the cable stack. Good day? Make it better. Either way: {dayTitle}."
+  },
+  {
+   "t": "Bas, enough scrolling",
+   "b": "That reel will still be funny in an hour. The gym window won't. Phone down, bag up."
+  },
+  {
+   "t": "The streak is a team sport",
+   "b": "You, your coach and this annoying app. We all showed up. Your turn: Day {day} at {gymTime}."
+  },
+  {
+   "t": "Don't chase perfect",
+   "b": "Light weights, good form, done in an hour. A boring session still moves you forward. {dayTitle}."
+  },
+  {
+   "t": "Quick question",
+   "b": "Are you going to Cult tonight? Answer with your feet. Deadline: {gymTime}."
+  },
+  {
+   "t": "This one's a free hit",
+   "b": "Cricket fans know: free hit means no risk, all reward. Tonight's {dayTitle} is exactly that."
+  },
+  {
+   "t": "Gym in 30. You in?",
+   "b": "Reply by walking out the door. No \"maybe\", no \"in a bit\". {gymTime}, Day {day}."
+  },
+  {
+   "t": "Respect the rotation",
+   "b": "A, B, C. Today it's {day}. Miss it and the whole rhythm limps. Keep it rolling, bhai."
+  },
+  {
+   "t": "Shit, is it that time already?",
+   "b": "Yep. {gymTime} is close. Grab the bag, you can wake up properly during the warm-up."
+  },
+  {
+   "t": "Pre-answered excuse",
+   "b": "Whatever excuse pops up in the next 10 minutes has already been answered: go anyway. Day {day}."
+  },
+  {
+   "t": "Earn the dinner",
+   "b": "Rajma chawal tastes like a trophy after a workout. Go win it first. {dayTitle} at {gymTime}."
+  },
+  {
+   "t": "One promise kept",
+   "b": "Each session is a promise you kept to yourself. Rack up another one tonight, {name}."
+  },
+  {
+   "t": "Chal, uth ja bhai",
+   "b": "Seriously, up. 30 minutes to {gymTime}. You can complain on the way, I'll allow it."
+  },
+  {
+   "t": "Your coach is checking the log",
+   "b": "Make the log say something good tonight. Check in at Cult for {dayTitle}."
+  },
+  {
+   "t": "Stairs, then sets",
+   "b": "Take the stairs at Cult as your warm-up. Then let {dayTitle} handle the rest."
+  }
+ ],
+ "rest": [
+  {
+   "t": "Rest day, not rust day",
+   "b": "Muscles grow while you recover. Help them out: a 30-minute walk, some stretching, protein. {next} is coming."
+  },
+  {
+   "t": "Steps so far: {steps}",
+   "b": "A 35-minute walk this evening gets you close to 8,000. Shoes on, podcast in, go."
+  },
+  {
+   "t": "Recovery is part of the plan",
+   "b": "Today's workout is rest. Do it properly: walk, stretch, protein, in bed by 11. {next} will feel it."
+  },
+  {
+   "t": "Not a cheat day, bhai",
+   "b": "Rest day means rest for muscles, not for discipline. Same clean food, same 160 g protein, {name}."
+  },
+  {
+   "t": "Breaking: muscles under construction 🚧",
+   "b": "Crews report heavy repairs from your last session. Supply them protein and sleep. They'll be ready for {next}."
+  },
+  {
+   "t": "Hips feeling tight?",
+   "b": "10 minutes on the floor: hip flexor stretch, figure-4, child's pose. Your left hip will send a thank-you note."
+  },
+  {
+   "t": "Foam roller is calling",
+   "b": "Roll the upper back and glutes for 5 minutes. Slow, easy, no heroics. Cheaper than a massage."
+  },
+  {
+   "t": "Walk after dinner tonight",
+   "b": "20 minutes walking after rajma chawal beats 20 minutes on the sofa. Digestion and step count both win."
+  },
+  {
+   "t": "Coming up: {next}",
+   "b": "Today's job is to arrive there fresh. Walk, stretch, hydrate, sleep. Recovery is the warm-up."
+  },
+  {
+   "t": "Chai walk, anyone? ☕",
+   "b": "Walk to get chai, walk back the long way. Easy 30 minutes, and the chai tastes earned."
+  },
+  {
+   "t": "Rest is not a reward",
+   "b": "It's a tool. Use it right: move gently, eat protein, sleep 7+ hours. Then {next} gets the best version of you."
+  },
+  {
+   "t": "The 6 clean days rule",
+   "b": "Rest days count toward your clean streak. Don't break it on a lazy evening. Cheat meal after 6 clean days, and just one."
+  },
+  {
+   "t": "Lazy evening alert",
+   "b": "Sofa + phone + snacks = a damn danger zone. Swap one: phone for shoes. Walk 30 minutes, then relax for real."
+  },
+  {
+   "t": "{steps} steps and counting",
+   "b": "Wherever that number is, add a 30-40 minute walk. Easy pace, earbuds in, Delhi evening air."
+  },
+  {
+   "t": "Protein check, rest edition",
+   "b": "Muscles rebuild on rest days, so 160 g still matters. Paneer, dahi, soya, eggs. Pick two tonight."
+  },
+  {
+   "t": "Recovery mode: ON 🔋",
+   "b": "Charge levels rising. Help them: water, stretching, early bed. You'll walk into {next} at full battery."
+  },
+  {
+   "t": "Today's training: chill (properly)",
+   "b": "Not Netflix chill. Walk 30 minutes, stretch 10, protein dinner, phone down by 10:30. That's the session."
+  },
+  {
+   "t": "Lower back love",
+   "b": "Cat-cow, knees-to-chest, gentle twists. 5 minutes. Your lower back works hard for you. Return the favour."
+  },
+  {
+   "t": "Quiet days do the heavy lifting",
+   "b": "The lifting broke the muscle down. Today builds it back. Don't skip the rebuilding part, {name}."
+  },
+  {
+   "t": "Don't let rest become a gap",
+   "b": "One rest day is training. Three in a row is a habit. You rest today and you're back for {next}. Locked."
+  },
+  {
+   "t": "Evening walk dare",
+   "b": "Walk until a podcast episode ends. No checking the time. Bet it's 35 minutes and you won't even notice."
+  },
+  {
+   "t": "Sleep is free gains",
+   "b": "Bed by 11 tonight. No membership needed, works every single time. {next} needs that sleep."
+  },
+  {
+   "t": "Mummy-approved rest day",
+   "b": "Ghar ka khana, a walk around the colony, early sleep. Honestly, she's been right about this all along."
+  },
+  {
+   "t": "What's for dinner?",
+   "b": "Make it protein-first: dal, paneer bhurji or chole with roti, dahi on the side. Rest day, same rules."
+  },
+  {
+   "t": "Pro tip for tomorrow-you",
+   "b": "Stretch tonight and you'll feel looser next session. Hamstrings, hips, chest. 10 minutes, done."
+  },
+  {
+   "t": "Rest day checklist",
+   "b": "1. Walk 30-40 min 2. Stretch 10 min 3. Hit protein 4. 4 L water 5. Bed by 11. Five ticks, full credit."
+  },
+  {
+   "t": "Hell yeah, rest day",
+   "b": "Enjoy it. Just enjoy it like an athlete: walk, stretch, eat right. Not like a guy at a wedding buffet."
+  },
+  {
+   "t": "Scoreboard: {steps} steps",
+   "b": "Rest day still has a step goal. 8,000 is the target and the evening walk is the closer. Bring it home."
+  },
+  {
+   "t": "Your body's doing paperwork",
+   "b": "All the repair forms from your last session are being processed. Help it along with sleep and protein."
+  },
+  {
+   "t": "No gym? No problem",
+   "b": "The gym is off for you today, but the park isn't. 30-minute walk, easy pace. That's active recovery."
+  },
+  {
+   "t": "Mithai box spotted? 👀",
+   "b": "Rest day isn't a free pass to the sweet box. That's what the cheat meal after 6 clean days is for. Not tonight."
+  },
+  {
+   "t": "Stretch while you watch",
+   "b": "TV on? Floor, not sofa. Hip and hamstring stretches for one episode. Multitasking king."
+  },
+  {
+   "t": "The secret ingredient is rest",
+   "b": "Everyone loves the workout. The pros love the recovery. Be a pro tonight, {name}."
+  },
+  {
+   "t": "Rest day ≠ day off",
+   "b": "Day off from the weights, not from yourself. Walk, eat clean, sleep on time. That's the deal, {name}."
+  },
+  {
+   "t": "Water check 💧",
+   "b": "How close are you to 4 L? Finish it early in the evening so you're not up at 3 AM for the bathroom."
+  },
+  {
+   "t": "Recovery report",
+   "b": "Muscles: rebuilding. Joints: resting. Steps: {steps}. Missing: your evening walk. Fix that last one."
+  },
+  {
+   "t": "Walk it out",
+   "b": "30 to 40 minutes, any pace that still lets you talk. Call a friend while you walk. Two tasks, one walk."
+  },
+  {
+   "t": "Lowkey the most important day",
+   "b": "Your next session is only as good as today's damn rest. Sleep by 11, eat your protein, walk a bit."
+  },
+  {
+   "t": "Couch has rules today",
+   "b": "You can sit on it AFTER the walk. That's the law of rest day. Shoes first, sofa second."
+  },
+  {
+   "t": "Gains are cooking 🍲",
+   "b": "Lifting put the dish on the stove. Rest day is the slow cook. Don't open the lid with junk food."
+  },
+  {
+   "t": "Dear left hip,",
+   "b": "Today we stretch you gently and walk you easy. Nothing heavy. Signed, {name}, who needs you happy for {next}."
+  },
+  {
+   "t": "Soya chunks for the win",
+   "b": "50 g gives you 26 g of protein. Rest day muscles want it. Throw it in a pulao or sabzi tonight."
+  },
+  {
+   "t": "Shit, did you sit all day?",
+   "b": "Happens to everyone. Fix it with a 30-minute walk before dinner. Your back will loosen right up."
+  },
+  {
+   "t": "Recovery is a skill",
+   "b": "Anyone can go hard. Few people rest well. Practise the rare skill tonight: walk, stretch, sleep early."
+  },
+  {
+   "t": "Message from {next}",
+   "b": "\"Please show up rested. Walk today, stretch, sleep by 11. I've got heavy plans for you.\""
+  },
+  {
+   "t": "Don't skip the boring shit",
+   "b": "Walking and stretching aren't exciting. They're why your knees and back stay happy. Do the boring stuff."
+  },
+  {
+   "t": "Rest days have missions too",
+   "b": "Mission: 30-minute walk. Bonus mission: 10 minutes of stretching. Secret mission: no late-night Maggi."
+  },
+  {
+   "t": "Quiet flex",
+   "b": "Resting properly when you could slack off is a flex nobody sees. You'll feel it at {next} though."
+  },
+  {
+   "t": "Evening air, Delhi style",
+   "b": "Check the AQI first. If it's okay, walk 30 minutes outside. If not, pace the house or a mall. Steps are steps."
+  },
+  {
+   "t": "Damn, look at you resting",
+   "b": "Like a pro athlete. Now finish the job: protein dinner, 10-minute stretch, phone away by 10:30."
+  },
+  {
+   "t": "Plot twist: rest is training",
+   "b": "Muscles don't grow in the gym. They grow tonight while you sleep. Get to bed by 11, {name}."
+  },
+  {
+   "t": "No weights, still work",
+   "b": "Light walk, deep breathing, slow stretches. It's a workout for the recovery side of your body."
+  },
+  {
+   "t": "Rest-day food rules",
+   "b": "Same as always: protein first, roti in control, no fried snack \"because it's rest day\". That logic is a trap."
+  },
+  {
+   "t": "Hips, back, hamstrings",
+   "b": "The holy trinity of tight. Give each one 3 minutes on the floor tonight. Total: 9 minutes. You can spare 9."
+  },
+  {
+   "t": "Recharge, don't rot",
+   "b": "There's a difference between resting and melting into the couch. Walk 30, then rest guilt-free."
+  },
+  {
+   "t": "How's {steps} looking?",
+   "b": "Good start or not, an after-dinner walk fixes it. Roll it up to 8,000 and sleep easy."
+  },
+  {
+   "t": "Fake news: rest day = cheat day",
+   "b": "Our fact-checkers rate this FALSE. Cheat meal comes after 6 clean days. Today stays clean."
+  },
+  {
+   "t": "One easy walk, that's it",
+   "b": "Not a hike. Not a run. A 30-minute walk at chatting pace. The easiest win you'll get all week."
+  },
+  {
+   "t": "Your next date: {next}",
+   "b": "Be the guy who turns up rested and ready. Bed by 11 tonight, and eat the protein."
+  },
+  {
+   "t": "Treat your body like a phone",
+   "b": "Plug it in tonight. Sleep is the charger, protein is the fast-charge. Don't show up to {next} at 20%."
+  },
+  {
+   "t": "Gentle is the word today",
+   "b": "Gentle walk, gentle stretch, gentle on the oil. Save the intensity for {next}."
+  },
+  {
+   "t": "Roast incoming 🔥",
+   "b": "If your step count is lower than your screen time in minutes, that's a sign. Currently: {steps} steps. Walk 30, bhai."
+  },
+  {
+   "t": "Cricket tea break 🏏",
+   "b": "Even Test players get tea breaks. That's today. Drink it, rest, then walk back out for {next}."
+  },
+  {
+   "t": "Recovery is not optional",
+   "b": "Skip rest and the body sends you a hell of an invoice later. Pay it now: sleep, protein, a bit of walking."
+  },
+  {
+   "t": "Weekly plan check",
+   "b": "3 sessions a week means rest days are scheduled, not stolen. You're right on plan. Next up: {next}."
+  },
+  {
+   "t": "Bonus: walk with family",
+   "b": "Take mummy or a friend for an evening walk. Gossip burns nothing, but the walking does."
+  },
+  {
+   "t": "Hell of a week so far",
+   "b": "You've been showing up. Today, show up for recovery the same way. Walk, stretch, early sleep."
+  },
+  {
+   "t": "Body says thanks",
+   "b": "For the rest, the water and the protein. It also says: please walk a little, I get stiff."
+  },
+  {
+   "t": "Dahi bowl o'clock",
+   "b": "Rest day snack upgrade: dahi with some fruit, or a whey shake. Protein in, cravings out."
+  },
+  {
+   "t": "Low effort, high reward",
+   "b": "A walk, some stretches, an early bed. Three things, zero sweat, big impact on {next}."
+  },
+  {
+   "t": "Stiff back? Move it gently",
+   "b": "An easy walk and a few knees-to-chest stretches. Keep it comfortable, nothing forced. {name}, 15 minutes."
+  },
+  {
+   "t": "The 10:30 phone curfew",
+   "b": "Phone on charge in another room by 10:30, lights out by 11. Best recovery tool you own, and it's free."
+  },
+  {
+   "t": "Stop. Stretch. Breathe.",
+   "b": "Two minutes right now: reach overhead, fold forward, slow breaths. Good start. Do 10 more after your walk."
+  },
+  {
+   "t": "Recovery bingo",
+   "b": "Walk 30 min. Stretch. 160 g protein. 4 L water. Bed by 11. Get all five tonight and you win bingo, {name}."
+  },
+  {
+   "t": "Steps at 6 PM: {steps}",
+   "b": "The evening is where 8,000 gets made. A walk after chai and another after dinner. Split it, easy."
+  },
+  {
+   "t": "Not lazy. Strategic.",
+   "b": "Resting today is a strategy, as long as it comes with a walk and clean food. Lazy has no damn plan. You do."
+  },
+  {
+   "t": "Rest day dare 🎯",
+   "b": "Touch your toes, or get closer than last time. 5 minutes of hamstring stretching. Report back to yourself."
+  },
+  {
+   "t": "Don't undo the hard work",
+   "b": "One junk dinner won't ruin you, but it's not in the plan either. Stick to clean, it's one evening."
+  },
+  {
+   "t": "Bas, aaj aaram",
+   "b": "Aaram with discipline though. 30-minute walk, protein dinner, early bed. Aaram, athlete style."
+  },
+  {
+   "t": "Muscle repair shop is open",
+   "b": "Hours: tonight while you sleep. Payment: protein and 7+ hours in bed. Book your slot by 11 PM."
+  },
+  {
+   "t": "Countdown to {next}",
+   "b": "Every hour until then counts as recovery if you eat well and sleep. Make them count, {name}."
+  },
+  {
+   "t": "Rest day, still a winner",
+   "b": "Winners rest on purpose, then come back sharper. You're doing both this week, {name}."
+  },
+  {
+   "t": "Sweet tooth attack?",
+   "b": "Try a protein fix: dahi with a little honey, or a whey shake. Save the real sweets for the cheat meal."
+  },
+  {
+   "t": "Breaking: sofa files complaint 📰",
+   "b": "Sofa says {name} left for a 30-minute walk and it felt abandoned. This newsroom sides with {name}."
+  },
+  {
+   "t": "Hydration station",
+   "b": "Recovering muscles need water. Get your 4 L in before late evening so your sleep stays smooth."
+  },
+  {
+   "t": "Pro move: prep for {next}",
+   "b": "Lay out gym clothes and pack the bag tonight. Future you walks out the door with zero friction."
+  },
+  {
+   "t": "Small things, big days",
+   "b": "What you do today makes the big days possible. Walk, stretch, sleep. Repeat every rest day."
+  },
+  {
+   "t": "Yaar, just walk a bit",
+   "b": "No pressure, no sweat. Just 30 minutes of strolling. Hips, knees and step count all get happier."
+  },
+  {
+   "t": "Rest isn't weakness",
+   "b": "The strongest badasses in any gym are the ones who rest smart. Join the club tonight."
+  },
+  {
+   "t": "Parking far is cardio",
+   "b": "Doing errands? Park far, take the stairs, walk to the shop. Sneaky steps add up fast on rest days."
+  },
+  {
+   "t": "One clean day closer",
+   "b": "Every clean rest day adds to the 6-day count for your cheat meal. Don't reset it tonight."
+  },
+  {
+   "t": "Zero-weight workout",
+   "b": "Shoulder rolls, hip circles, neck stretches. 5 minutes, zero equipment. Your joints love this stuff."
+  },
+  {
+   "t": "Recovery is the long game",
+   "b": "December 2027 gets built on nights like this. Walk, eat right, sleep. Boring and powerful."
+  },
+  {
+   "t": "No Maggi at midnight",
+   "b": "Hungry at 11 PM? Glass of milk or some paneer, then lights out. Maggi will survive without you."
+  },
+  {
+   "t": "Netflix and stretch",
+   "b": "One episode, on the floor, stretching the whole time. Hips, back, hamstrings. Best combo in the house."
+  },
+  {
+   "t": "Your joints are clapping 👏",
+   "b": "Knees, hip, lower back: all on a day off from loading. Keep them moving gently with a walk."
+  },
+  {
+   "t": "Rest like it's your job",
+   "b": "Because it kind of is. The gym is the interview, recovery is the actual work. Clock in tonight."
+  },
+  {
+   "t": "Muscles grow in silence",
+   "b": "No noise, no sweat, just protein, water and sleep. Let them grow tonight, {name}."
+  },
+  {
+   "t": "Badass recovery plan",
+   "b": "Step 1: walk 35 min. Step 2: stretch 10. Step 3: protein dinner. Step 4: bed by 11. Badass, but quiet."
+  },
+  {
+   "t": "Dinner walk, round two",
+   "b": "Finished dinner? Get up and walk 15 minutes now. Easy on the stomach, great for the step count."
+  },
+  {
+   "t": "Real talk, rest edition",
+   "b": "Rest days are where people slip. Not you. Walk, eat clean, sleep. Show up to {next} like clockwork."
+  }
+ ],
+ "plusone": [
+  {
+   "t": "+1. Logged. Legend. 🏆",
+   "b": "That's {week}/{weekTarget} this week and {month} this month. The gap pattern just lost another round."
+  },
+  {
+   "t": "Scoreboard update",
+   "b": "This week: {week}/{weekTarget}. This month: {month}. Weekly streak: {streak}. Numbers going the right way, bhai."
+  },
+  {
+   "t": "BREAKING: He showed up 📰",
+   "b": "Eyewitnesses at Cult Rajouri Garden confirm the check-in. Gym days this month: {month}. Crowd goes wild."
+  },
+  {
+   "t": "Plus one, minus excuses",
+   "b": "Another session in the bank. That's {week} of {weekTarget} this week. Keep stacking."
+  },
+  {
+   "t": "And the trophy goes to... 🥇",
+   "b": "You. Category: Showing Up When It Counted. This week's tally: {week}/{weekTarget}."
+  },
+  {
+   "t": "Check-in confirmed ✅",
+   "b": "The app saw it. Your coach will see it. Most importantly, you did it. Month count: {month}."
+  },
+  {
+   "t": "That's how it's done",
+   "b": "No drama, no excuses, you just walked in. {week}/{weekTarget} this week. Now enjoy the session."
+  },
+  {
+   "t": "Hell yes, +1",
+   "b": "You're in. The hardest part is done. Now make the next 45 minutes count. Week: {week}/{weekTarget}."
+  },
+  {
+   "t": "Six! Over the boundary 🏏",
+   "b": "Clean hit, crowd on its feet. Gym days this month: {month}, and the innings is just warming up."
+  },
+  {
+   "t": "Streak status: alive",
+   "b": "Weekly streak: {streak}. Keep feeding it and it keeps growing. Today it ate well."
+  },
+  {
+   "t": "Achievement unlocked 🎮",
+   "b": "\"Walked Through The Door\". Rarity: harder than it looks. Progress this week: {week}/{weekTarget}."
+  },
+  {
+   "t": "The gap just got punched",
+   "b": "Every check-in is a jab at the old pattern. Month total: {month}. Keep swinging."
+  },
+  {
+   "t": "Ding! Session logged 🔔",
+   "b": "Fresh in your stats: one more gym day. Tally this week: {week} out of {weekTarget}."
+  },
+  {
+   "t": "Mummy would be proud",
+   "b": "And she'd tell the whole family WhatsApp group. Gym days this month: {month}. Brag-worthy."
+  },
+  {
+   "t": "Put it on the fridge",
+   "b": "Like a school report card. Week: {week}/{weekTarget}. Month: {month}. Gold star energy."
+  },
+  {
+   "t": "Badass behaviour detected",
+   "b": "Showing up on a normal weekday when nobody's watching? That's the stuff. {week}/{weekTarget} this week."
+  },
+  {
+   "t": "We have liftoff 🚀",
+   "b": "Check-in complete, session underway. Gym days this month: {month}. Next stop: the end of this set."
+  },
+  {
+   "t": "Ek aur! Chalo!",
+   "b": "One more gym day in the books. Week: {week}/{weekTarget}. You're making this look normal, which is the whole point."
+  },
+  {
+   "t": "Plot twist: it's a habit now",
+   "b": "Look at the numbers: {month} gym days this month, weekly streak at {streak}. This isn't luck anymore."
+  },
+  {
+   "t": "Proof it's different this time",
+   "b": "The old pattern never had numbers like this. Month: {month}. Weekly streak: {streak}."
+  },
+  {
+   "t": "Fake trophy, real effort 🏆",
+   "b": "Imaginary gold cup presented for today's check-in. The effort was very real. This week: {week}/{weekTarget}."
+  },
+  {
+   "t": "Damn, look at that",
+   "b": "Another gym day logged. Now at {week} this week, target {weekTarget}. Do your sets, then go home proud."
+  },
+  {
+   "t": "Commentary box goes nuts",
+   "b": "\"He's done it again! The consistency is unreal!\" Gym days this month: {month}. Nobody can sit down."
+  },
+  {
+   "t": "That's a wrap on excuses",
+   "b": "Whatever tried to stop you today, it lost. Week tally now {week}/{weekTarget}."
+  },
+  {
+   "t": "Week progress bar",
+   "b": "[{week}/{weekTarget}] and filling up. You're the one loading it, one session at a time."
+  },
+  {
+   "t": "Hat-trick watch",
+   "b": "Target is {weekTarget} a week and you're on {week}. Every ball you bowl counts toward the hat-trick."
+  },
+  {
+   "t": "+1 pun incoming",
+   "b": "You're officially plus-one-derful. Sorry. But also: {month} this month. Not sorry about that."
+  },
+  {
+   "t": "Gym days this month: {month}",
+   "b": "Write that number down. Next month, beat it. That's the only competition that matters."
+  },
+  {
+   "t": "Clap clap clap 👏",
+   "b": "Standing ovation from the app. You made it in. Weekly streak sitting at {streak}. Keep it standing."
+  },
+  {
+   "t": "Logged and loaded",
+   "b": "Session counted. Now go load the stack. This week: {week} of {weekTarget}."
+  },
+  {
+   "t": "The streak says thanks",
+   "b": "It was nervous for a sec. Now it's chilling. Weekly streak: {streak}. Feed it again next session."
+  },
+  {
+   "t": "You vs the old pattern",
+   "b": "Today's score: You 1, Old Pattern 0. Season tally this month: {month}. Running away with it."
+  },
+  {
+   "t": "Hell of a habit you're building",
+   "b": "Month: {month}. Week: {week}/{weekTarget}. This isn't motivation anymore, it's who you are."
+  },
+  {
+   "t": "Ring the bell, bhai",
+   "b": "Gym day logged. If Cult had a bell for this, you'd be ringing it. Month: {month}."
+  },
+  {
+   "t": "Certified gym guy 📜",
+   "b": "Official certificate of attendance issued. Valid today only. Renew next session. Week: {week}/{weekTarget}."
+  },
+  {
+   "t": "Delhi traffic: 0. You: 1",
+   "b": "Made it through the roads and the excuses. Gym days this month: {month}."
+  },
+  {
+   "t": "That +1 hits different",
+   "b": "Small number, big meaning. You're at {week}/{weekTarget} this week and climbing."
+  },
+  {
+   "t": "Chai's on me (metaphorically) ☕",
+   "b": "Celebrate later with a post-workout chai, less sugar. You've earned it. Month count: {month}."
+  },
+  {
+   "t": "Ekdum solid",
+   "b": "Logged, counted, celebrated. Weekly streak: {streak}. This is what not quitting looks like."
+  },
+  {
+   "t": "Stats don't lie",
+   "b": "Week: {week}/{weekTarget}. Month: {month}. Streak: {streak}. December 2027 is built from numbers like these."
+  },
+  {
+   "t": "Rare sighting: consistency 📈",
+   "b": "Spotted at Cult Rajouri Garden. Experts say it's becoming common. Gym days this month: {month}."
+  },
+  {
+   "t": "The door rep: completed",
+   "b": "The hardest rep of the day is done. Everything after is bonus. Week: {week}/{weekTarget}."
+  },
+  {
+   "t": "Shit just got consistent",
+   "b": "Look at you, logging days like it's nothing. Month total: {month}. Keep it boring and regular."
+  },
+  {
+   "t": "Victory lap? After the sets",
+   "b": "First do the workout you came for. Then take a lap of honour. Week: {week}/{weekTarget}."
+  },
+  {
+   "t": "High five through the screen ✋",
+   "b": "Consider it delivered. Gym days this month: {month}. Next high five, next session."
+  },
+  {
+   "t": "Brick by brick",
+   "b": "Each check-in is a brick. Gym days this month: {month}. The building's getting tall."
+  },
+  {
+   "t": "Weekly streak: {streak}",
+   "b": "Every week you hit {weekTarget}, that number grows. Don't let it break this week."
+  },
+  {
+   "t": "Your coach just smiled",
+   "b": "Probably. Logged sessions make coaches happy. This week: {week} out of {weekTarget}."
+  },
+  {
+   "t": "Bas, that's the spirit",
+   "b": "Showed up, checked in, no fuss. Gym days this month: {month}. Now go enjoy the pump."
+  },
+  {
+   "t": "Party in the app 🎉",
+   "b": "Confetti for one more session. Week: {week}/{weekTarget}. Month: {month}. Dance later, lift now."
+  },
+  {
+   "t": "Bonus point unlocked",
+   "b": "For showing up when skipping was easier. +1 discipline. This week: {week}/{weekTarget}."
+  }
+ ],
+ "gap": [
+  {
+   "t": "Day {since}. Today breaks it.",
+   "b": "{name}, the gap is the enemy, not you. One session today, even 30 minutes, and the gap is over."
+  },
+  {
+   "t": "{since} days. Let's end it.",
+   "b": "No guilt, no lecture. Just a plan: Cult today, 30 minutes, any machines you like. Gap closed."
+  },
+  {
+   "t": "Real talk, bhai",
+   "b": "It's been {since} days. You know this pattern and how it ends if we let it run. Today we don't let it."
+  },
+  {
+   "t": "The gap is getting comfy",
+   "b": "{since} days and it's put its feet up on your sofa. Kick it out tonight with a short session."
+  },
+  {
+   "t": "30 minutes counts. Fully.",
+   "b": "No need for a perfect comeback. Walk in, do 3 machines, walk out. That's a restart, and it counts."
+  },
+  {
+   "t": "No guilt. Just go.",
+   "b": "Days off happen. Staying off is a choice. Choose a 30-minute session today, {name}."
+  },
+  {
+   "t": "This is the danger line",
+   "b": "4 days is where the old pattern used to swallow whole months. You're at {since}. Draw the line today."
+  },
+  {
+   "t": "Breaking: gap to end tonight 📰",
+   "b": "Reports say {name} will hit Cult this evening, ending a {since}-day break. Make the news true."
+  },
+  {
+   "t": "Hey. I'm not mad.",
+   "b": "Just here to say the gym door still opens. It's been {since} days. 30 minutes tonight resets everything."
+  },
+  {
+   "t": "Restart > perfect start",
+   "b": "Don't wait for Monday or for motivation. A short, easy session today beats a perfect plan next week."
+  },
+  {
+   "t": "Damn, {since} days, yaar",
+   "b": "Okay. It happened. Now it ends. Pack the bag this morning so tonight is automatic."
+  },
+  {
+   "t": "The comeback starts small",
+   "b": "Not a 90-minute warrior session. 30 minutes, light weights. Just break the run of missing, {name}."
+  },
+  {
+   "t": "Morning plan, {name}",
+   "b": "10 AM: read this. Lunch: protein. Evening: Cult for 30 minutes. Night: sleep proud. Gap over."
+  },
+  {
+   "t": "You've beaten this before",
+   "b": "Every session you've logged was a gap you closed. {since} days is just one more to close. Tonight."
+  },
+  {
+   "t": "Don't let it hit a week",
+   "b": "{since} days now. The longer the gap runs, the louder the excuses get. Quiet them today."
+  },
+  {
+   "t": "Today matters most",
+   "b": "Day {since} feels heavier than day 1 ever did. That's exactly why today counts. Short session, big win."
+  },
+  {
+   "t": "Pack the bag at 10 AM",
+   "b": "Right now, while you're reading this. Bag by the door means the decision's made. Gym this evening."
+  },
+  {
+   "t": "Your coach hasn't given up",
+   "b": "Neither has this app. Neither should you, {name}. {since} days off, one session to fix it."
+  },
+  {
+   "t": "Shit happens. Gaps end.",
+   "b": "Work, tiredness, life. Fine. Now it ends with one walk into Cult today, even a 30-minute one."
+  },
+  {
+   "t": "Old pattern alert 🚨",
+   "b": "This is how the long breaks always started. You can see it now, and that's the difference. Go today, {name}."
+  },
+  {
+   "t": "Lower the bar, then step over it",
+   "b": "Forget the full workout. Commit to 20 minutes on the machines. You'll probably stay longer. Either way, it counts."
+  },
+  {
+   "t": "The gym didn't go anywhere",
+   "b": "Same machines, same front desk, same spot. It's been {since} days. Walk back in like you never left."
+  },
+  {
+   "t": "Restart menu 📋",
+   "b": "5 minutes on the treadmill, 3 machines, 2 sets each, a stretch, leave. 30 minutes. That's today's whole job."
+  },
+  {
+   "t": "No shame. Only next steps.",
+   "b": "{since} days doesn't define you. What you do this evening does. Cult, today, any length."
+  },
+  {
+   "t": "Gap killer mission 🎯",
+   "b": "Objective: one check-in at Cult before midnight. Difficulty: just the door. Reward: gap destroyed."
+  },
+  {
+   "t": "Momentum is waiting",
+   "b": "It's not gone. It's waiting for one push. One session tonight and it starts rolling again, {name}."
+  },
+  {
+   "t": "Text from your future self",
+   "b": "\"Thanks for going on day {since}. That's when it really changed.\" Make him right."
+  },
+  {
+   "t": "Let's make today boring",
+   "b": "Boring in the best way: work, gym for 30, dinner, sleep. Boring days are what end gaps."
+  },
+  {
+   "t": "Be honest for 10 seconds",
+   "b": "Is there a real reason not to go today? If not, you already know the answer. Tonight, Cult."
+  },
+  {
+   "t": "Hell no, not another day",
+   "b": "{since} days is enough. Tomorrow is not the plan. Today is. 30 minutes counts, {name}."
+  },
+  {
+   "t": "Same goal, fresh start",
+   "b": "December 2027 is still the target and still very doable. Break the gap today and keep walking."
+  },
+  {
+   "t": "One session flips the story",
+   "b": "Not a week of perfection. One session turns \"stopped again\" into \"came back fast\". Today."
+  },
+  {
+   "t": "Kya hua, bhai?",
+   "b": "Whatever it was, it's okay. It's been {since} days. Do a small session tonight and call it a comeback."
+  },
+  {
+   "t": "Comeback auditions tonight",
+   "b": "At Cult Rajouri Garden this evening. Only requirement: show up. The role is yours if you walk in."
+  },
+  {
+   "t": "The gap is lying to you",
+   "b": "It says you've lost it. You haven't. Your body remembers. Give it 30 minutes today and see, {name}."
+  },
+  {
+   "t": "Tonight counts double",
+   "b": "Breaking a {since}-day gap is worth more than a regular session. Biggest win of the month is on the table."
+  }
+ ]
+}
