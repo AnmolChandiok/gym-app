@@ -104,3 +104,108 @@ export function Rings({ rings, size = 132, stroke = 15 }: { rings: Ring[]; size?
 export function Pill({ mode }: { mode: string }) {
   return <span className={`pill pill-${mode}`}>{mode}</span>;
 }
+
+/** Round dark button with a diagonal arrow, used on cards. */
+export function ArrowBtn({ onClick, label, light }: { onClick?: () => void; label: string; light?: boolean }) {
+  return (
+    <button className={`arrow-btn ${light ? "light" : ""}`} onClick={onClick} aria-label={label}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </button>
+  );
+}
+
+/** Progress bar whose unfilled part is hatched. */
+export function HatchBar({ value, className = "" }: { value: number; className?: string }) {
+  return (
+    <div className={`hbar ${className}`}>
+      <div className="hbar-fill" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+      <div className="hbar-rest" />
+    </div>
+  );
+}
+
+/** Small circular progress ring. */
+export function MiniRing({ value, size = 44, stroke = 6 }: { value: number; size?: number; stroke?: number }) {
+  const r = size / 2 - stroke / 2;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="mini-ring">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth={stroke} />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="var(--lime)"
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        strokeDasharray={`${c * v} ${c}`}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dasharray .6s" }}
+      />
+    </svg>
+  );
+}
+
+/** Vertical rounded bars with hatched target columns behind them. */
+export function BarChart({
+  bars,
+  max,
+  target,
+  labels,
+}: {
+  bars: { value: number; highlight?: boolean; future?: boolean }[];
+  max: number;
+  target?: number;
+  labels: [string, string];
+}) {
+  const H = 140;
+  return (
+    <div className="barchart">
+      <div className="barchart-y">
+        <span>{Math.round(max)}</span>
+        {target !== undefined && <span style={{ bottom: `${(target / max) * 100}%` }}>{Math.round(target)}</span>}
+        <span style={{ bottom: 0 }}>0</span>
+      </div>
+      <div className="barchart-plot" style={{ height: H }}>
+        {target !== undefined && <div className="barchart-target" style={{ bottom: `${(target / max) * 100}%` }} />}
+        {bars.map((b, i) => (
+          <div key={i} className="barchart-col">
+            <div className="barchart-bg" />
+            <div
+              className={`barchart-bar ${b.highlight ? "hi" : ""} ${b.future ? "future" : ""}`}
+              style={{ height: `${Math.max(b.value > 0 ? 8 : 0, Math.min(1, b.value / max) * 100)}%` }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="barchart-x">
+        <span>{labels[0]}</span>
+        <span className="barchart-dash" />
+        <span>{labels[1]}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Horizontal "range" bars: a solid pill for the value, hatched for the rest of the target. */
+export function RangeBars({ rows }: { rows: { label: string; sub: string; value: number; color: string }[] }) {
+  return (
+    <div className="ranges">
+      {rows.map((r) => (
+        <div key={r.label} className="range-row">
+          <div className="range-track">
+            <div className="range-fill" style={{ width: `${Math.max(0.08, Math.min(1, r.value)) * 100}%`, background: `var(${r.color})` }} />
+          </div>
+          <div className="range-label">
+            <span>{r.label}</span>
+            <small>{r.sub}</small>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

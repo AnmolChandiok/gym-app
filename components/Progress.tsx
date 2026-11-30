@@ -7,7 +7,7 @@ import { BLOCK_RULES } from "@/lib/program";
 import type { AppState, Settings } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { Section, Tile } from "./ui";
+import { RangeBars, Section, Tile } from "./ui";
 
 export default function Progress({
   s,
@@ -37,51 +37,95 @@ export default function Progress({
 
   return (
     <>
-      <header className="large-title">
-        <h1>Progress</h1>
-      </header>
-
-      <Section>
-        <div className="weight-hero">
-          <span className="secondary small">{w.date ? `Last weigh-in · ${prettyDate(w.date)}` : "Starting weight · add a weigh-in"}</span>
-          <div className="weight-big">
-            {w.weight}
-            <span> kg</span>
+      <div className="journey">
+        <h1 className="display light-text">
+          Weight
+          <br />
+          Journey
+        </h1>
+        <div className="legend-chips">
+          <span>
+            <i className="lp white" /> Actual
+          </span>
+          <span>
+            <i className="lp lime" /> Forecast to {new Date(`${st.goalDate}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}
+          </span>
+        </div>
+        <div className="journey-num">
+          <div>
+            <span className="dim small">Now</span>
+            <b>
+              {w.weight}
+              <small>kg</small>
+            </b>
           </div>
-          <div className="weight-sub">
-            <span className="green">
-              <b>{lost >= 0 ? `−${lost}` : `+${-lost}`} kg</b> since {st.startWeight}
-            </span>
-            <span className="secondary">
-              {toGo > 0 ? `${toGo} kg to ${st.goalWeight}` : "Goal reached 🎉"}
-            </span>
+          <div>
+            <span className="dim small">Lost</span>
+            <b>
+              {lost >= 0 ? lost : `+${-lost}`}
+              <small>kg</small>
+            </b>
           </div>
-          <div className="progress-track">
-            <div style={{ width: `${pct}%` }} />
-          </div>
-          <div className="secondary small spread">
-            <span>{st.startWeight}</span>
-            <span>{Math.round(pct)}% of the way</span>
-            <span>{st.goalWeight}</span>
+          <div>
+            <span className="dim small">To go</span>
+            <b>
+              {Math.max(0, toGo)}
+              <small>kg</small>
+            </b>
           </div>
         </div>
         <WeightChart s={s} today={today} />
-      </Section>
+        <div className="journey-bar">
+          <div style={{ width: `${pct}%` }} />
+        </div>
+        <div className="dim small spread">
+          <span>{st.startWeight} kg</span>
+          <span>{Math.round(pct)}% there</span>
+          <span>{st.goalWeight} kg</span>
+        </div>
+      </div>
 
-      <div className="stat-grid two">
-        <BigStat
-          icon="trend"
-          tint="--teal"
-          label="Pace"
-          value={tr ? `${tr.perWeek <= 0 ? "−" : "+"}${Math.abs(tr.perWeek).toFixed(2)}` : "—"}
-          unit="kg/week"
-          sub={toGo > 0 ? `Need −${needPerWeek.toFixed(2)} for ${new Date(`${st.goalDate}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}` : ""}
+      <div className="tile-grid">
+        <div className="stile light">
+          <div className="stile-head">
+            <span>
+              <Icon name="trend" size={16} stroke={2.2} /> Pace
+            </span>
+          </div>
+          <div className="stile-big">
+            {tr ? `${tr.perWeek <= 0 ? "−" : "+"}${Math.abs(tr.perWeek).toFixed(2)}` : "—"}
+            <small>kg/wk</small>
+          </div>
+          <span className="tag">{toGo > 0 ? `Need −${needPerWeek.toFixed(2)}` : "Goal reached"}</span>
+        </div>
+        <div className="stile forest">
+          <div className="stile-head">
+            <span>
+              <Icon name="dumbbell" size={16} stroke={2.2} /> Gym
+            </span>
+          </div>
+          <div className="stile-big">
+            {gym30}
+            <small>/30 days</small>
+          </div>
+          <span className="tag light">Target ≈ {Math.round((st.gymPerWeek * 30) / 7)}</span>
+        </div>
+      </div>
+
+      <div className="green-card">
+        <div className="dark-card-head">
+          <span>
+            <Icon name="chart" size={16} stroke={2.2} /> Your last 7 days vs target
+          </span>
+        </div>
+        <RangeBars
+          rows={[
+            { label: "Protein", sub: p7 ? `${Math.round(p7)} / ${st.proteinTarget} g` : "no data", value: (p7 ?? 0) / st.proteinTarget, color: "--lime" },
+            { label: "Sleep", sub: sl7 ? `${sl7.toFixed(1)} / 8 h` : "no data", value: (sl7 ?? 0) / 8, color: "--mint" },
+            { label: "Steps", sub: stp7 ? `${(stp7 / 1000).toFixed(1)}k / ${(st.stepsTarget / 1000).toFixed(0)}k` : "no data", value: (stp7 ?? 0) / st.stepsTarget, color: "--peach" },
+            { label: "Clean", sub: `${clean30} / 30 days`, value: clean30 / 30, color: "--white" },
+          ]}
         />
-        <BigStat icon="dumbbell" tint="--green" label="Gym" value={String(gym30)} unit="days / 30" sub={`Target ≈ ${Math.round((st.gymPerWeek * 30) / 7)}`} />
-        <BigStat icon="fork" tint="--orange" label="Protein" value={p7 ? String(Math.round(p7)) : "—"} unit="g avg / 7d" sub={`Target ${st.proteinTarget}`} />
-        <BigStat icon="check" tint="--pink" label="Clean" value={String(clean30)} unit="days / 30" sub="Auto + your ticks" />
-        <BigStat icon="moon" tint="--indigo" label="Sleep" value={sl7 ? sl7.toFixed(1) : "—"} unit="h avg / 7d" sub="Aim 7–8 h" />
-        <BigStat icon="walk" tint="--green" label="Steps" value={stp7 ? `${(stp7 / 1000).toFixed(1)}k` : "—"} unit="avg / 7d" sub={`Target ${(st.stepsTarget / 1000).toFixed(0)}k`} />
       </div>
 
       <GymHeatmap s={s} today={today} />
