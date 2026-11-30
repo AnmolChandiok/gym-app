@@ -26,7 +26,12 @@ type Name =
   | "refresh"
   | "sparkle"
   | "camera"
-  | "arrowUp";
+  | "arrowUp"
+  | "mic"
+  | "stop"
+  | "clockBack"
+  | "trash"
+  | "retry";
 
 // Simple line icons in the spirit of SF Symbols (24×24, stroke-based).
 const P: Record<Name, React.ReactNode> = {
@@ -127,6 +132,26 @@ const P: Record<Name, React.ReactNode> = {
     </>
   ),
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </>
+  ),
+  stop: <rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" />,
+  clockBack: (
+    <>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+      <path d="M3 4v4h4M12 7.5V12l3 2" />
+    </>
+  ),
+  trash: <path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12a1 1 0 0 0 1 1h7.4a1 1 0 0 0 1-1l.8-12M9.5 7V4.5h5V7" />,
+  retry: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+      <path d="M20 4v4.5h-4.5" />
+    </>
+  ),
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   scale: (
     <>

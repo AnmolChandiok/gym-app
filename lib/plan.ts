@@ -168,7 +168,7 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
         time,
         icon: "fork",
         tint: "--orange",
-        title: `${title}: ${goal} g`,
+        title: short > 0 ? `${title}: ${short} g to go` : `${title}: done`,
         detail:
           short <= 0
             ? `${protein} g so far ✓`

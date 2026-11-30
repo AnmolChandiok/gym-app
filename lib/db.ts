@@ -310,3 +310,33 @@ export async function listSent(limit = 200): Promise<SentLog[]> {
   if (redis) return ((await redis.lrange<SentLog>(HIST_KEY, 0, limit - 1)) ?? []) as SentLog[];
   return ((read() as Db & { hist?: SentLog[] }).hist ?? []).slice(0, limit);
 }
+
+// ---------- Small key/value store (Coach chats) ----------
+type KvDb = Db & { kv?: Record<string, unknown> };
+
+export async function kvGet<T>(key: string): Promise<T | null> {
+  if (redis) return (await redis.get<T>(key)) ?? null;
+  const v = (read() as KvDb).kv?.[key];
+  return v === undefined ? null : (structuredClone(v) as T);
+}
+
+export async function kvSet(key: string, value: unknown, exSeconds?: number) {
+  if (redis) {
+    if (exSeconds) await redis.set(key, value, { ex: exSeconds });
+    else await redis.set(key, value);
+    return;
+  }
+  const d = read() as KvDb;
+  d.kv = { ...(d.kv ?? {}), [key]: structuredClone(value) };
+  await write(d);
+}
+
+export async function kvDel(key: string) {
+  if (redis) {
+    await redis.del(key);
+    return;
+  }
+  const d = read() as KvDb;
+  if (d.kv) delete d.kv[key];
+  await write(d);
+}

@@ -1,66 +1,107 @@
+import { after } from "next/server";
 import { authorized, unauthorized } from "@/lib/auth";
-import { listPlan, loadState } from "@/lib/db";
-import { todayIST } from "@/lib/dates";
-import { ask, CoachError, models, type Turn } from "@/lib/coach/gemini";
-import { systemPrompt, videoContext } from "@/lib/coach/prompt";
-import { searchVideos } from "@/lib/coach/search";
+import { deleteChat, getChat, listChats, newId, saveChat, saveImage, validId, type Chat, type CoachMsg } from "@/lib/coach/chats";
+import { models } from "@/lib/coach/gemini";
+import { answer } from "@/lib/coach/run";
 
 export const dynamic = "force-dynamic";
+
+/** A reply still "pending" after 2 minutes was cut off (server stopped): let it be retried. */
+async function expireStale(chat: Chat) {
+  const cutoff = Date.now() - 120_000;
+  const stale = chat.messages.filter((m) => m.status === "pending" && Date.parse(m.at) < cutoff);
+  if (!stale.length) return;
+  stale.forEach((m) => Object.assign(m, { status: "error", text: "This answer got cut off. Tap Retry." }));
+  await saveChat(chat);
+}
+// The answer is written after the response returns (see after() below); give it time to finish.
 export const maxDuration = 60;
 
-/** GET: is the coach set up, and with which models. */
+/**
+ * GET                 -> {ready, models}
+ * GET ?chats=1        -> {chats: ChatMeta[]}        (history, newest first)
+ * GET ?chat=<id>      -> {chat}                     (&seen=1 marks finished replies as read)
+ */
 export async function GET(req: Request) {
   if (!authorized(req)) return unauthorized();
+  const url = new URL(req.url);
+  if (url.searchParams.get("chats")) return Response.json({ chats: await listChats() });
+  const id = url.searchParams.get("chat");
+  if (id) {
+    const chat = await getChat(id);
+    if (!chat) return Response.json({ error: "Chat not found" }, { status: 404 });
+    await expireStale(chat);
+    if (url.searchParams.get("seen")) {
+      const unseen = chat.messages.filter((m) => m.role === "coach" && m.status !== "pending" && !m.seen);
+      if (unseen.length) {
+        unseen.forEach((m) => (m.seen = true));
+        await saveChat(chat);
+      }
+    }
+    return Response.json({ chat }, { headers: { "cache-control": "no-store" } });
+  }
   return Response.json({ ready: !!process.env.GEMINI_API_KEY, models: models() });
 }
 
-interface Msg {
-  role: "user" | "coach";
-  text: string;
-  image?: string; // data URL, only on the latest message
-}
-
 /**
- * POST {"messages":[{role:"user"|"coach", text, image?}]} → {"reply","model","sources":[{id,title}]}
- * The last message is the question. Only the last ~12 turns are sent.
+ * Send:  {"chat"?: id, "text", "image"?: dataURL, "voice"?: bool}
+ * Retry: {"chat": id, "retry": coachMsgId}
+ * Returns {chat} straight away with a pending reply; the answer is generated on the server.
  */
 export async function POST(req: Request) {
   if (!authorized(req)) return unauthorized();
   const b = await req.json().catch(() => null);
-  const msgs: Msg[] = Array.isArray(b?.messages) ? b.messages : [];
-  const last = msgs.at(-1);
-  if (!last || last.role !== "user" || typeof last.text !== "string" || (!last.text.trim() && !last.image))
-    return Response.json({ error: "Send a question" }, { status: 400 });
-  if (last.text.length > 4000 || (last.image && last.image.length > 2_500_000))
-    return Response.json({ error: "Message or photo too large" }, { status: 413 });
+  if (!b) return Response.json({ error: "Bad request" }, { status: 400 });
+  const now = new Date().toISOString();
 
-  const today = todayIST();
-  const [state, plan] = await Promise.all([loadState(), listPlan()]);
+  let chat: Chat | null = validId(b.chat) ? await getChat(b.chat) : null;
+  if (chat) await expireStale(chat);
+  if (chat?.messages.some((m) => m.status === "pending"))
+    return Response.json({ error: "Coach is still answering the last message", chat }, { status: 409 });
 
-  // Find his videos on what's being asked (this question plus the previous one for follow-ups).
-  const prevUser = msgs.slice(0, -1).filter((m) => m.role === "user").at(-1)?.text ?? "";
-  let vids = searchVideos(last.text, 3);
-  if (vids.length < 2 && prevUser) vids = [...vids, ...searchVideos(prevUser, 2).filter((v) => !vids.some((x) => x.id === v.id))].slice(0, 3);
-  const system = systemPrompt(state, today, plan) + (vids.length ? `\n\n---\n\n${videoContext(vids)}` : "");
-
-  const contents: Turn[] = msgs.slice(-12).map((m, i, arr) => {
-    const parts: Turn["parts"] = [];
-    const isLast = i === arr.length - 1;
-    if (isLast && m.image) {
-      const match = /^data:(image\/[a-z+]+);base64,(.+)$/.exec(m.image);
-      if (match) parts.push({ inline_data: { mime_type: match[1], data: match[2] } });
-    }
-    parts.push({ text: (m.text || (m.image ? "Yeh photo dekho." : "")).slice(0, 4000) || "…" });
-    return { role: m.role === "coach" ? "model" : "user", parts };
-  });
-  // Gemini needs the conversation to start with the user.
-  while (contents.length && contents[0].role !== "user") contents.shift();
-
-  try {
-    const { text, model } = await ask(system, contents);
-    return Response.json({ reply: text, model, sources: vids.map((v) => ({ id: v.id, title: v.title })) });
-  } catch (e) {
-    const err = e instanceof CoachError ? e : new CoachError("Coach couldn't answer right now.", 502);
-    return Response.json({ error: err.message }, { status: err.status });
+  let pending: CoachMsg;
+  if (validId(b.retry)) {
+    if (!chat) return Response.json({ error: "Chat not found" }, { status: 404 });
+    const i = chat.messages.findIndex((m) => m.id === b.retry && m.role === "coach");
+    if (i < 0) return Response.json({ error: "Message not found" }, { status: 404 });
+    pending = { id: newId(), role: "coach", text: "", at: now, status: "pending" };
+    // Replace that answer (and anything after it) with a fresh one.
+    chat.messages = [...chat.messages.slice(0, i), pending];
+  } else {
+    const text = typeof b.text === "string" ? b.text.trim() : "";
+    const image = typeof b.image === "string" && b.image.startsWith("data:image/") ? b.image : null;
+    if (!text && !image) return Response.json({ error: "Send a question" }, { status: 400 });
+    if (text.length > 4000 || (image && image.length > 2_500_000)) return Response.json({ error: "Message or photo too large" }, { status: 413 });
+    if (!chat) chat = { id: newId(), title: (text || "Food photo").replace(/\s+/g, " ").slice(0, 60), created: now, updated: now, messages: [] };
+    const mine: CoachMsg = { id: newId(), role: "user", text, at: now, img: !!image, voice: !!b.voice };
+    if (image) await saveImage(mine.id, image);
+    pending = { id: newId(), role: "coach", text: "", at: now, status: "pending" };
+    chat.messages.push(mine, pending);
   }
+  await saveChat(chat);
+  const chatId = chat.id;
+  const pendingId = pending.id;
+  after(() => answer(chatId, pendingId));
+  return Response.json({ chat });
+}
+
+/** PATCH {"chat", "msg", "logged": true} — remember a meal was logged from this reply. */
+export async function PATCH(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const b = await req.json().catch(() => null);
+  const chat = b && validId(b.chat) ? await getChat(b.chat) : null;
+  const m = chat?.messages.find((x) => x.id === b?.msg);
+  if (!chat || !m?.log) return Response.json({ error: "Not found" }, { status: 404 });
+  m.log.done = true;
+  await saveChat(chat);
+  return Response.json({ chat });
+}
+
+/** DELETE ?chat=<id> — remove a conversation from History. */
+export async function DELETE(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const id = new URL(req.url).searchParams.get("chat");
+  if (!validId(id)) return Response.json({ error: "Bad id" }, { status: 400 });
+  await deleteChat(id);
+  return Response.json({ ok: true });
 }
