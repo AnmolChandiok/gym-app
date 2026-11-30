@@ -4,6 +4,7 @@ import { gymDaysInMonth } from "./compute";
 import { todayIST } from "./dates";
 import { sendToAll } from "./push";
 import { DWELL_MIN, type Presence } from "./types";
+import { plusOneMessage } from "./notify";
 
 const MIN = 60_000;
 const STALE = 3 * 60 * MIN; // an arrival older than this without any sign of you is forgotten
@@ -47,8 +48,15 @@ export async function handlePresence(event: PresenceEvent, now = Date.now()): Pr
     if (!s.gym.includes(today)) {
       await setGym(today, true);
       logged = true;
-      const n = gymDaysInMonth({ ...s, gym: [...s.gym, today] }, today);
-      await sendToAll({ title: "+1 gym day 💪", body: `${Math.round(stayed)} min at Cult logged. ${n} this month.`, url: "/", tag: "presence" }).catch(() => {});
+      const after = { ...s, gym: [...s.gym, today] };
+      const n = gymDaysInMonth(after, today);
+      const m = plusOneMessage(after, today);
+      await sendToAll({
+        title: m?.title ?? "+1 gym day 💪",
+        body: m?.body ?? `${Math.round(stayed)} min at Cult logged. ${n} this month.`,
+        url: "/",
+        tag: "presence",
+      }).catch(() => {});
     }
     p.loggedFor = today;
   }

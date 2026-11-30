@@ -876,3 +876,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .day-status-btns button.cheat { background: var(--peach); }
 .day-status-btns button.unlocked { color: var(--orange); }
 @media (max-width: 370px) { .day-status-label { display: none; } .day-status { padding-left: 6px; } }
+.notif-row { align-items: flex-start; }
+.notif-row.past { opacity: 0.5; }
+.notif-time { width: 64px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--secondary); padding-top: 2px; font-variant-numeric: tabular-nums; }

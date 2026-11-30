@@ -2,7 +2,7 @@ import { authorized } from "@/lib/auth";
 import { claimReminder, loadState, releaseReminder } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
-import { dueReminders } from "@/lib/reminders";
+import { dueNotifications } from "@/lib/notify";
 import { handlePresence } from "@/lib/presence";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,11 @@ export async function GET(req: Request) {
   const date = todayIST();
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const [h, m] = t.split(":").map(Number);
-  const due = dueReminders(s, date, h * 60 + m);
+  const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly });
   const results = [];
   for (const r of due) {
     if (!(await claimReminder(date, r.id))) continue; // already sent (or another run is sending it)
-    const res = await sendToAll({ ...r, tag: r.id });
+    const res = await sendToAll({ title: r.title, body: r.body, url: r.url, tag: r.id });
     if (!res.sent) await releaseReminder(date, r.id); // nothing delivered: let the next run retry
     results.push({ id: r.id, ...res });
   }

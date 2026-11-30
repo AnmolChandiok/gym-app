@@ -23,6 +23,11 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || "/", self.location.origin);
+  // Coach tips link to the YouTube video they came from.
+  if (url.origin !== self.location.origin) {
+    event.waitUntil(self.clients.openWindow(url.href));
+    return;
+  }
   const go = url.searchParams.get("go");
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
