@@ -16,6 +16,7 @@ import {
 } from "@/lib/device";
 import { Switch } from "./ui";
 import { PhotoSection } from "./Photos";
+import { SetupSection } from "./Setup";
 import { PlanUpdateRow } from "./Today";
 import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
 import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
@@ -171,6 +172,8 @@ export default function Progress({
       </Section>
 
       <PhoneAccess s={s} save={save} appKey={appKey} onNotice={onNotice} />
+
+      <SetupSection onNotice={onNotice} />
 
       <SettingsSection settings={st} save={save} />
 
@@ -425,7 +428,7 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
   return (
     <Section
       title="Phone access"
-      footer="Location is used only while the app is open: 15 minutes within the gym spot logs a gym day (+1). With the app closed, the iPhone Shortcuts automation in the README does the same. Your location is never stored. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
+      footer="Location is used only while the app is open: 15 minutes within the gym spot logs a gym day (+1). With the app closed, set up "Auto check-in at Cult" below. Your location is never stored. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
     >
       <div className="row access-row">
         <Tile icon="location" tint="--green" size={34} />

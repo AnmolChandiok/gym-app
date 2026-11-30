@@ -1,0 +1,123 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Icon from "./Icon";
+import { Section, Tile } from "./ui";
+
+/** Phase 2 setup: Scriptable widgets and iPhone Shortcuts automations, with copy buttons. */
+export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
+  const [script, setScript] = useState("");
+  const [open, setOpen] = useState<"widget" | "cult" | "health" | null>(null);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  // Fetch the script ahead of time: iPhone only allows copying inside the tap itself.
+  useEffect(() => {
+    fetch("/widget/gym-widget.js")
+      .then((r) => (r.ok ? r.text() : ""))
+      .then(setScript)
+      .catch(() => {});
+  }, []);
+
+  const copy = (value: string, what: string) => {
+    if (!value) return onNotice("Still loading — try again in a second.");
+    navigator.clipboard
+      .writeText(value)
+      .then(() => onNotice(`Copied ${what}`))
+      .catch(() => onNotice("Couldn't copy. Long-press the text to copy it instead."));
+  };
+
+  const Copy = ({ value, what, label }: { value: string; what: string; label?: string }) => (
+    <button className="copy-row" onClick={() => copy(value, what)}>
+      <code>{label ?? value}</code>
+      <span className="text-btn small-btn">Copy</span>
+    </button>
+  );
+
+  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
+    <button className="row" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
+      <Tile icon={icon} tint={tint} size={34} />
+      <div className="grow">
+        <div>{title}</div>
+        <div className="secondary small">{sub}</div>
+      </div>
+      <Icon name="chevron" size={16} className={`chev ${open === id ? "rot" : ""}`} />
+    </button>
+  );
+
+  return (
+    <Section title="Widgets & automations" footer="One-time setup on your iPhone. Your password never goes into a script or shortcut text you share; it's stored in Keychain or in the shortcut's header.">
+      <Head id="widget" icon="chart" tint="--green" title="Home & Lock Screen widgets" sub="Last gym, next session, protein, kg to go" />
+      {open === "widget" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              Install <b>Scriptable</b> (free) from the App Store.
+            </li>
+            <li>
+              Copy the widget script:
+              <button className="btn-tinted wide-btn" onClick={() => copy(script, "the widget script")}>
+                Copy widget script
+              </button>
+            </li>
+            <li>
+              In Scriptable tap <b>+</b>, paste, and name it <b>Gym</b>. Tap <b>▶</b> and enter your app password once.
+            </li>
+            <li>
+              Long-press the Home Screen → <b>+</b> → <b>Scriptable</b> → pick a size → <b>Add</b>. Long-press it → <b>Edit Widget</b> → Script: <b>Gym</b>.
+            </li>
+            <li>
+              Lock Screen: long-press it → <b>Customise</b> → add <b>Scriptable</b> → Script: <b>Gym</b>.
+            </li>
+          </ol>
+        </div>
+      )}
+
+      <Head id="cult" icon="location" tint="--orange" title="Auto check-in at Cult" sub="Works with the app closed · 15 min logs the day" />
+      {open === "cult" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              Shortcuts → <b>Automation</b> → <b>+</b> → <b>Arrive</b>. Location: search <b>Cult Rajouri Garden</b> (or J4W8+CR, Delhi). Choose <b>Run Immediately</b> → Next.
+            </li>
+            <li>
+              <b>New Blank Automation</b> → add <b>Get Contents of URL</b>. URL:
+              <Copy value={`${origin}/api/presence`} what="the URL" />
+            </li>
+            <li>
+              Tap <b>▸</b> on the action. Method <b>POST</b>. Headers: add <code>x-app-key</code> = your app password. Request Body <b>JSON</b>: add Text field <code>event</code> = <code>arrive</code>.
+            </li>
+            <li>
+              Make a second automation the same way with <b>Leave</b> and <code>event</code> = <code>leave</code>.
+            </li>
+          </ol>
+          <p className="secondary small">
+            A stay of 15+ minutes logs the gym day and sends &ldquo;+1 gym day&rdquo;. Short visits don&apos;t count.
+          </p>
+        </div>
+      )}
+
+      <Head id="health" icon="walk" tint="--teal" title="Steps & sleep from Health" sub="Sent every night at 10:15 PM" />
+      {open === "health" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              Shortcuts → <b>Automation</b> → <b>+</b> → <b>Time of Day</b> → <b>10:15 PM</b>, Daily, <b>Run Immediately</b>.
+            </li>
+            <li>
+              Add <b>Find Health Samples</b>: Type <b>Steps</b>, Start Date <b>is today</b>. Then <b>Calculate Statistics</b>: <b>Sum</b>.
+            </li>
+            <li>
+              Add <b>Get Contents of URL</b>:
+              <Copy value={`${origin}/api/health`} what="the URL" />
+              Method <b>POST</b>, header <code>x-app-key</code> = your password, Request Body <b>JSON</b>: Number field <code>steps</code> = <b>Statistics</b>.
+            </li>
+            <li>
+              Optional sleep: add <b>Find Health Samples</b> (Type <b>Sleep</b>, Value <b>Asleep</b>, Start Date in the last <b>1 day</b>), <b>Get Details of Health Sample</b> → <b>Duration</b>, <b>Calculate Statistics</b> → Sum, divide by 3600 with <b>Calculate</b>, and add it as Number field <code>sleepHours</code>.
+            </li>
+          </ol>
+          <p className="secondary small">Your &ldquo;8,000 steps&rdquo; and sleep items then tick themselves off.</p>
+        </div>
+      )}
+    </Section>
+  );
+}
