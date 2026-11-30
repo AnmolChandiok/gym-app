@@ -37,6 +37,8 @@ export interface PushSub {
   endpoint: string;
   keys: { p256dh: string; auth: string };
   added: string;
+  device?: string; // stable id from the browser, so re-subscribing replaces the old entry
+  label?: string; // e.g. "iPhone", "Chrome on Mac"
 }
 
 export const HASHES = ["food", "workout", "weigh", "daily"] as const;
@@ -147,6 +149,10 @@ export async function listPush(): Promise<PushSub[]> {
 }
 
 export async function addPush(sub: PushSub) {
+  // One entry per device: a phone that turns reminders on again replaces its old entry.
+  if (sub.device) {
+    for (const old of await listPush()) if (old.device === sub.device && old.endpoint !== sub.endpoint) await removePush(old.endpoint);
+  }
   if (redis) {
     await redis.hset(PUSH_KEY, { [sub.endpoint]: sub });
     return;

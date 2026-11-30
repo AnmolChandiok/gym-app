@@ -113,7 +113,7 @@ export async function enablePush(appKey: string): Promise<{ ok: true } | { ok: f
   const res = await fetch("/api/push/subscribe", {
     method: "POST",
     headers: { "content-type": "application/json", "x-app-key": appKey },
-    body: JSON.stringify({ subscription: sub.toJSON() }),
+    body: JSON.stringify({ subscription: sub.toJSON(), device: deviceId() }),
   });
   if (!res.ok) return { ok: false, reason: "Couldn't save this phone for reminders. Check your connection and try again." };
   return { ok: true };
@@ -136,4 +136,18 @@ export async function hasPushSubscription(): Promise<boolean> {
   if (!pushSupported()) return false;
   const reg = await navigator.serviceWorker.getRegistration();
   return !!(await reg?.pushManager.getSubscription());
+}
+
+/** A random id for this browser, so turning reminders on again replaces this device's old entry. */
+export function deviceId(): string {
+  try {
+    let id = localStorage.getItem("gym-device-id");
+    if (!id) {
+      id = (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`).toLowerCase();
+      localStorage.setItem("gym-device-id", id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
 }

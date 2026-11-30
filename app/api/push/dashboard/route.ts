@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { authorized, unauthorized } from "@/lib/auth";
-import { listPlan, listPush, listSent, loadState } from "@/lib/db";
+import { listPlan, listPush, listSent, loadState, removePush } from "@/lib/db";
 import { addDays, todayIST } from "@/lib/dates";
 import BANK from "@/lib/messages";
 import { planNotifications } from "@/lib/notify";
@@ -43,7 +44,14 @@ export async function GET(req: Request) {
     configured: pushConfigured,
     reminders: s.settings.reminders,
     essentialsOnly: s.settings.essentialsOnly,
-    phones: phones.map((p) => ({ service: new URL(p.endpoint).hostname.replace(/^.*?(push\.apple\.com|googleapis\.com|mozilla\.com|windows\.com).*$/, "$1"), added: p.added })),
+    phones: phones
+      .map((p) => ({
+        id: createHash("sha256").update(p.endpoint).digest("hex").slice(0, 16),
+        label: p.label ?? (p.endpoint.includes("push.apple.com") ? "iPhone (older entry)" : p.endpoint.includes("googleapis.com") ? "Chrome (older entry)" : "Browser (older entry)"),
+        service: new URL(p.endpoint).hostname.replace(/^.*?(push\.apple\.com|googleapis\.com|mozilla\.com|windows\.com).*$/, "$1"),
+        added: p.added,
+      }))
+      .sort((a, b) => (a.added < b.added ? 1 : -1)),
     today: planned,
     skipped: skipped.map((k) => SLOT_LABELS[k] ?? k),
     week,
@@ -55,4 +63,15 @@ export async function GET(req: Request) {
       .map(([k, v]) => ({ slot: k, label: SLOT_LABELS[k] ?? k, messages: v.length }))
       .sort((a, b) => b.messages - a.messages),
   });
+}
+
+/** Remove one phone (by the short id shown on the dashboard). */
+export async function DELETE(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const b = await req.json().catch(() => null);
+  if (typeof b?.id !== "string") return Response.json({ error: "Missing id" }, { status: 400 });
+  const match = (await listPush()).find((p) => createHash("sha256").update(p.endpoint).digest("hex").slice(0, 16) === b.id);
+  if (!match) return Response.json({ error: "Not found" }, { status: 404 });
+  await removePush(match.endpoint);
+  return Response.json({ ok: true });
 }

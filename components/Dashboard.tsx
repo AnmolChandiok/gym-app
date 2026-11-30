@@ -41,7 +41,7 @@ interface Data {
   configured: boolean;
   reminders: boolean;
   essentialsOnly: boolean;
-  phones: { service: string; added: string }[];
+  phones: { id: string; label: string; service: string; added: string }[];
   today: Planned[];
   skipped: string[];
   week: { date: string; count: number }[];
@@ -76,6 +76,15 @@ export default function Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pw, setPw] = useState("");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  const removePhone = async (id: string) => {
+    if (key === null) return;
+    setConfirmId(null);
+    const r = await fetch("/api/push/dashboard", { method: "DELETE", headers: { "content-type": "application/json", "x-app-key": key }, body: JSON.stringify({ id }) }).catch(() => null);
+    setToast(r?.ok ? "Phone removed. It won't get notifications until reminders are turned on again there." : "Couldn't remove it. Try again.");
+    load(key);
+  };
 
   const load = useCallback(async (k: string) => {
     try {
@@ -193,7 +202,7 @@ export default function Dashboard() {
           <div className="dash-stat lime">
             <span>Phones</span>
             <b>{data.phones.length}</b>
-            <small>{data.phones.length ? data.phones.map((p) => (p.service.includes("apple") ? "iPhone" : p.service)).join(", ") : "None yet"}</small>
+            <small>{data.phones.length ? data.phones.map((p) => p.label.split(" ")[0]).join(", ") : "None yet"}</small>
           </div>
           <div className="dash-stat forest">
             <span>Sent today</span>
@@ -224,12 +233,41 @@ export default function Dashboard() {
               </label>
               <div className="row dash-actions">
                 <button className="btn-filled" onClick={() => send("custom")} disabled={!title.trim() || !body.trim() || busy !== null}>
-                  {busy === "custom" ? "Sending…" : "Send"}
+                  {busy === "custom" ? "Sending…" : !title.trim() ? "Add a title" : !body.trim() ? "Add a message" : "Send"}
                 </button>
                 <button className="btn-tinted" onClick={() => send("test")} disabled={busy !== null}>
                   {busy === "test" ? "Sending…" : "Send test"}
                 </button>
               </div>
+            </Section>
+
+            <Section
+              title={`Phones · ${data.phones.length}`}
+              footer="Each phone gets every notification. If you see the same one twice, remove the older entry for that phone. Turning reminders on again replaces a phone's old entry."
+            >
+              {data.phones.length === 0 && <div className="row secondary">No phones yet. Turn on reminders in the app (Progress → Phone access).</div>}
+              {data.phones.map((ph) => (
+                <div key={ph.id} className="row">
+                  <span className="phone-ico">
+                    <Icon name="bell" size={16} stroke={2.2} />
+                  </span>
+                  <div className="grow">
+                    <div>{ph.label}</div>
+                    <div className="secondary small">
+                      Added {new Date(ph.added).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                    </div>
+                  </div>
+                  {confirmId === ph.id ? (
+                    <button className="btn-tinted danger" onClick={() => removePhone(ph.id)}>
+                      Confirm
+                    </button>
+                  ) : (
+                    <button className="text-btn red small-btn" onClick={() => setConfirmId(ph.id)}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
             </Section>
 
             <Section title={`Today · ${data.today.length} planned`} footer={data.skipped.length ? `Skipped because the job's done: ${data.skipped.join(", ")}.` : "Each one skips itself when its job is already done."}>
@@ -318,7 +356,7 @@ export default function Dashboard() {
             </Section>
 
             <Section title="History" footer="The last 100 notifications sent, newest first.">
-              {data.history.length === 0 && <div className="row secondary">Nothing sent yet.</div>}
+              {data.history.length === 0 && <div className="row secondary">Notifications you receive will show up here.</div>}
               {data.history.slice(0, 30).map((h, i) => (
                 <div key={i} className="row dash-row">
                   <span className="notif-time">
