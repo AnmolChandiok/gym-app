@@ -6,6 +6,7 @@ import type { AppState, PlanUpdate, Settings } from "@/lib/types";
 import Today, { type PresenceView } from "./Today";
 import Logs from "./Logs";
 import Progress from "./Progress";
+import Coach from "./Coach";
 import Icon from "./Icon";
 import { gymDecision, nowMinutes } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
@@ -57,7 +58,7 @@ function applyOp(s: AppState, op: SaveOp): AppState {
   return { ...s, [op.type]: coll };
 }
 
-type Tab = "today" | "logs" | "progress";
+type Tab = "today" | "logs" | "coach" | "progress";
 
 export default function App() {
   const [key, setKey] = useState<string | null>(null);
@@ -403,7 +404,7 @@ export default function App() {
         </div>
       )}
       <div className={`navbar ${compact ? "show" : ""}`} aria-hidden={!compact}>
-        <b>{tab === "today" ? "Today" : tab === "logs" ? "Logs" : "Progress"}</b>
+        <b>{tab === "today" ? "Today" : tab === "logs" ? "Logs" : tab === "coach" ? "Coach" : "Progress"}</b>
       </div>
       {plusOne > 0 && (
         <div key={plusOne} className="plus-one" aria-hidden="true">
@@ -428,6 +429,7 @@ export default function App() {
           />
         )}
         {tab === "logs" && <Logs s={state} save={save} today={today} />}
+        {tab === "coach" && <Coach s={state} save={save} today={today} appKey={key} />}
         {tab === "progress" && (
           <Progress
             s={state}
@@ -457,6 +459,7 @@ export default function App() {
           [
             ["today", "Today", "home"],
             ["logs", "Logs", "list"],
+            ["coach", "Coach", "sparkle"],
             ["progress", "Progress", "chart"],
           ] as const
         ).map(([t, label, icon]) => (
