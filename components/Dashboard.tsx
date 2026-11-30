@@ -23,7 +23,19 @@ interface Hist {
   sent: number;
   failed: number;
 }
+interface PlanU {
+  id: string;
+  date: string;
+  at?: string;
+  kind: string;
+  title: string;
+  body: string;
+  applied?: Record<string, { from: unknown; to: unknown }>;
+}
 interface Data {
+  nextRun: string;
+  plan: PlanU[];
+  settings: Record<string, string | number>;
   date: string;
   time: string;
   configured: boolean;
@@ -36,6 +48,19 @@ interface Data {
   history: Hist[];
   library: { slot: string; label: string; messages: number }[];
 }
+
+const TARGET_LABELS: Record<string, [string, string]> = {
+  proteinTarget: ["Protein", "g/day"],
+  kcalTarget: ["Calories", "kcal/day"],
+  waterTarget: ["Water", "L/day"],
+  stepsTarget: ["Steps", "/day"],
+  gymPerWeek: ["Gym days", "/week"],
+  gymTime: ["Gym time", ""],
+  goalWeight: ["Goal weight", "kg"],
+  goalDate: ["Goal date", ""],
+  startWeight: ["Start weight", "kg"],
+};
+const fmtTarget = (k: string, v: unknown) => `${typeof v === "number" ? v.toLocaleString("en-IN") : String(v)}${TARGET_LABELS[k]?.[1] ? ` ${TARGET_LABELS[k][1]}` : ""}`;
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const KEY = "gym-app-key";
@@ -147,7 +172,7 @@ export default function Dashboard() {
   const maxWeek = Math.max(1, ...data.week.map((w) => w.count));
 
   return (
-    <div className="app">
+    <div className="app no-tabbar">
       <main className="screen dash">
         <header className="nav-large">
           <div className="grow">
@@ -181,7 +206,8 @@ export default function Dashboard() {
               {next ? timeLabel(hhmm(next.at)).replace(/ (AM|PM)$/, "") : "—"}
               {next && <em>{timeLabel(hhmm(next.at)).slice(-2)}</em>}
             </b>
-            <small>{next ? `${next.label} · in ${Math.max(0, next.at - now)} min` : "Done for today"}</small>
+            <small>{next ? next.label : "Done for today"}</small>
+            {next && <small>in {Math.max(0, next.at - now) >= 60 ? `${Math.floor((next.at - now) / 60)} h ${(next.at - now) % 60} min` : `${Math.max(0, next.at - now)} min`}</small>}
           </div>
         </div>
 
@@ -222,6 +248,61 @@ export default function Dashboard() {
           </div>
 
           <div className="col">
+            <Section title="How Claude updates your plan" footer={`Notifications pick up new numbers on the next run (every 15 minutes; next ≈ ${timeLabel(data.nextRun)}).`}>
+              <ol className="flow">
+                <li>
+                  <b>We agree a change in chat</b>
+                  <span>e.g. “raise protein to 170 g” or “move gym to 7 PM”.</span>
+                </li>
+                <li>
+                  <b>Claude posts it to your app</b>
+                  <span>A plan update with a note, plus any new targets. Your password protects it.</span>
+                </li>
+                <li>
+                  <b>Targets change instantly</b>
+                  <span>Today, the tiles, Goal, Upcoming and your widgets use the new numbers at once.</span>
+                </li>
+                <li>
+                  <b>Notifications follow</b>
+                  <span>The next reminders are written with the new targets and times.</span>
+                </li>
+              </ol>
+            </Section>
+
+            <Section title="Current targets">
+              <div className="targets">
+                {Object.entries(data.settings).map(([k, v]) => (
+                  <div key={k}>
+                    <span>{TARGET_LABELS[k]?.[0] ?? k}</span>
+                    <b>{k === "gymTime" ? timeLabel(String(v)) : k === "goalDate" ? new Date(`${v}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : fmtTarget(k, v)}</b>
+                  </div>
+                ))}
+              </div>
+            </Section>
+
+            <Section title={`Plan updates · ${data.plan.length}`} footer="Newest first. Chips show exactly what each update changed.">
+              {data.plan.length === 0 && <div className="row secondary">No updates yet.</div>}
+              {data.plan.slice(0, 8).map((u) => (
+                <div key={u.id} className="row dash-row">
+                  <span className="notif-time">{new Date(`${u.date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+                  <div className="grow">
+                    <span className="plan-time">{u.kind === "goal" ? "Goal" : u.kind === "rule" ? "Rule" : "Update"}</span>
+                    <div className="plan-title">{u.title}</div>
+                    <div className="secondary small plan-body clamp">{u.body}</div>
+                    {u.applied && (
+                      <div className="applied">
+                        {Object.entries(u.applied).map(([k, c]) => (
+                          <span key={k} className="dash-chip sent">
+                            {TARGET_LABELS[k]?.[0] ?? k}: {fmtTarget(k, c.from)} → {fmtTarget(k, c.to)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </Section>
+
             <Section title="Next 7 days">
               <div className="dash-week">
                 {data.week.map((w) => (

@@ -1,5 +1,5 @@
 import { authorized, unauthorized } from "@/lib/auth";
-import { listPush, listSent, loadState } from "@/lib/db";
+import { listPlan, listPush, listSent, loadState } from "@/lib/db";
 import { addDays, todayIST } from "@/lib/dates";
 import BANK from "@/lib/messages";
 import { planNotifications } from "@/lib/notify";
@@ -22,7 +22,9 @@ export async function GET(req: Request) {
   const [h, m] = t.split(":").map(Number);
   const now = h * 60 + m;
   const opts = { essentialsOnly: s.settings.essentialsOnly };
-  const [phones, history] = await Promise.all([listPush(), listSent(200)]);
+  const [phones, history, plan] = await Promise.all([listPush(), listSent(200), listPlan()]);
+  // The 15-minute sender runs on the quarter hour (Vercel may start it up to 15 min later).
+  const nextRun = Math.ceil((now + 1) / 15) * 15;
   const sentToday = history.filter((x) => x.date === date);
   const planned = planNotifications(s, date, opts).map((n) => {
     const log = sentToday.find((x) => x.slot === n.slot);
@@ -46,6 +48,9 @@ export async function GET(req: Request) {
     skipped: skipped.map((k) => SLOT_LABELS[k] ?? k),
     week,
     history: history.slice(0, 100).map((x) => ({ ...x, label: SLOT_LABELS[x.slot] ?? x.slot })),
+    nextRun: `${String(Math.floor(nextRun / 60) % 24).padStart(2, "0")}:${String(nextRun % 60).padStart(2, "0")}`,
+    plan: plan.slice(0, 20),
+    settings: { proteinTarget: s.settings.proteinTarget, kcalTarget: s.settings.kcalTarget, waterTarget: s.settings.waterTarget, stepsTarget: s.settings.stepsTarget, gymPerWeek: s.settings.gymPerWeek, gymTime: s.settings.gymTime, goalWeight: s.settings.goalWeight, goalDate: s.settings.goalDate },
     library: Object.entries(BANK)
       .map(([k, v]) => ({ slot: k, label: SLOT_LABELS[k] ?? k, messages: v.length }))
       .sort((a, b) => b.messages - a.messages),

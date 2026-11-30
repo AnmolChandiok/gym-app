@@ -1,5 +1,5 @@
 import { authorized, unauthorized } from "@/lib/auth";
-import { listPlan, saveSettings, savePlan } from "@/lib/db";
+import { getSettings, listPlan, saveSettings, savePlan } from "@/lib/db";
 import { DATE_RE, todayIST } from "@/lib/dates";
 import { DEFAULT_SETTINGS, type PlanUpdate, type Settings } from "@/lib/types";
 
@@ -28,13 +28,19 @@ export async function POST(req: Request) {
     title: b.title.trim(),
     body: b.body.trim(),
   };
-  let applied: Partial<Settings> = {};
+  const applied: Partial<Settings> = {};
   if (b.settings && typeof b.settings === "object") {
+    const before = await getSettings();
     for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
       if (k in b.settings && typeof b.settings[k] === typeof DEFAULT_SETTINGS[k]) (applied as Record<string, unknown>)[k] = b.settings[k];
     }
-    if (Object.keys(applied).length) await saveSettings(applied);
+    if (Object.keys(applied).length) {
+      await saveSettings(applied);
+      // Remember what changed, so the app and dashboard can show "Protein 160 → 170 g".
+      u.applied = Object.fromEntries(Object.entries(applied).map(([k, v]) => [k, { from: before[k as keyof Settings], to: v }]));
+    }
   }
+  u.at = new Date().toISOString();
   await savePlan([u, ...(await listPlan())]);
   return Response.json({ ok: true, update: u, applied });
 }
