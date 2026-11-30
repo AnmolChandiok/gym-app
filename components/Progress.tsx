@@ -62,6 +62,18 @@ export default function Progress({
 
   return (
     <>
+      <header className="nav-large">
+        <div className="grow">
+          <p className="eyebrow">
+            Goal · {st.goalWeight} kg by {new Date(`${st.goalDate}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}
+          </p>
+          <h1>Progress</h1>
+          <p className="nav-sub">
+            {toGo > 0 ? `${toGo} kg to go` : "Goal reached 🎉"} · {Math.round(pct)}% of the way
+          </p>
+        </div>
+      </header>
+
       <div className="journey">
         <h1 className="display light-text">
           Weight
@@ -117,11 +129,18 @@ export default function Progress({
               <Icon name="trend" size={16} stroke={2.2} /> Pace
             </span>
           </div>
-          <div className="stile-big">
-            {tr ? `${tr.perWeek <= 0 ? "−" : "+"}${Math.abs(tr.perWeek).toFixed(2)}` : "—"}
-            <small>kg/wk</small>
-          </div>
-          <span className="tag">{toGo > 0 ? `Need −${needPerWeek.toFixed(2)}` : "Goal reached"}</span>
+          {tr ? (
+            <div className="stile-big">
+              {`${tr.perWeek <= 0 ? "−" : "+"}${Math.abs(tr.perWeek).toFixed(2)}`}
+              <small>kg/wk</small>
+            </div>
+          ) : (
+            <div className="stile-empty">
+              <b>Not enough data yet</b>
+              <span>Log 2 Monday weigh-ins to see your real pace.</span>
+            </div>
+          )}
+          <span className="tag">{toGo > 0 ? `Need −${needPerWeek.toFixed(2)} kg/wk` : "Goal reached"}</span>
         </div>
         <div className="stile forest">
           <div className="stile-head">

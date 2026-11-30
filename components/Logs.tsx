@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cleanState, dayTitle, gymDates, proteinOn } from "@/lib/compute";
+import { cleanState, dayTitle, gymDates, gymDaysInMonth, proteinOn } from "@/lib/compute";
 import { addDays, isMonday, prettyDate, weekStart } from "@/lib/dates";
 import { timeLabel } from "@/lib/plan";
 import { PAIN_LABELS, PROGRAM } from "@/lib/program";
@@ -17,8 +17,14 @@ export default function Logs({ s, save, today }: { s: AppState; save: Save; toda
   const [tab, setTab] = useState<Tab>("gym");
   return (
     <>
-      <header className="large-title">
-        <h1>Logs</h1>
+      <header className="nav-large">
+        <div className="grow">
+          <p className="eyebrow">Your history</p>
+          <h1>Logs</h1>
+          <p className="nav-sub">
+            {gymDaysInMonth(s, today)} gym days in {new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", timeZone: "UTC" })} · {Object.keys(s.workout).length} sessions logged
+          </p>
+        </div>
       </header>
       <div className="segmented sticky">
         {(
