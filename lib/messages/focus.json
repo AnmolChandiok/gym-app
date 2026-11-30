@@ -158,5 +158,87 @@
    "t": "Lock it in 🔒",
    "b": "{streak} days. Best {best}. Sleep now and wake up one day closer to {next}."
   }
+ ],
+ "focusNudge": [
+  {
+   "t": "You don't need it.",
+   "b": "Day {streak}. Close this app if it's leading there. The urge passes in 10 minutes."
+  },
+  {
+   "t": "No. Not tonight.",
+   "b": "{streak} days clean. Put the phone down and walk out of the room."
+  },
+  {
+   "t": "You're home. Stay sharp.",
+   "b": "Bored scrolling is how it starts. Day {streak}. Use the phone for something on purpose, or put it away."
+  },
+  {
+   "t": "Mind control check 🧠",
+   "b": "What did you open this for? If it's the urge: no. Day {streak}, {toNext} to {next}."
+  },
+  {
+   "t": "Not worth it.",
+   "b": "5 minutes of nothing vs {streak} days of work. You already know the answer."
+  },
+  {
+   "t": "Day {streak}. Keep it.",
+   "b": "Phone on the table, not in bed. That one rule protects the streak."
+  },
+  {
+   "t": "You've beaten it {urges} times",
+   "b": "One more. Close the app, stand up, drink a glass of water."
+  },
+  {
+   "t": "Hold the line, {name}",
+   "b": "Day {streak}. The urge lies: 'just once'. There is no just once."
+  },
+  {
+   "t": "Scrolling alone at home?",
+   "b": "That's the setup. Change it: lights on, leave the room, 20 push-ups."
+  },
+  {
+   "t": "Remember why",
+   "b": "{reasons}"
+  },
+  {
+   "t": "Day {streak} ≠ day 0",
+   "b": "Don't trade it. Close this, open the Gym app, tap SOS if you need it."
+  },
+  {
+   "t": "Stop. Breathe.",
+   "b": "4 in, 4 hold, 6 out. Twice. Then decide. You don't need it."
+  },
+  {
+   "t": "Discipline is a choice",
+   "b": "Made right now, at this screen. Day {streak}. Choose it again."
+  },
+  {
+   "t": "Ghar pe ho, focus pe raho",
+   "b": "Day {streak}. Phone se door, kaam pe dhyaan. Urge 10 minute ka hai, streak hafton ki."
+  },
+  {
+   "t": "Bhai, nahi chahiye",
+   "b": "Tujhe iski zaroorat nahi. Day {streak}. App band kar, room se bahar nikal."
+  },
+  {
+   "t": "Tu isse bada hai",
+   "b": "{streak} din ki mehnat ek click pe mat uda. Chal uth, paani pi."
+  },
+  {
+   "t": "Energy save kar",
+   "b": "Kal gym hai. Day {streak}. Phone rakh aur kuch aur kar."
+  },
+  {
+   "t": "Your future self is watching",
+   "b": "Day {streak}. Make him proud, not disappointed. Close it."
+  },
+  {
+   "t": "Urge ≠ need",
+   "b": "You feel it, you don't need it. {streak} days prove you can say no."
+  },
+  {
+   "t": "Best: {best} days",
+   "b": "You're at {streak}. Beat your record, not your progress."
+  }
  ]
 }

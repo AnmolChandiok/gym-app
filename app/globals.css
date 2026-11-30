@@ -1435,3 +1435,7 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .focus-more { font-size: 13px; letter-spacing: 1px; font-weight: 700; line-height: 1; }
 .sheet .section-foot + .section-head, .sheet .group + .section-head { margin-top: 22px; }
 .sheet .section-head:first-of-type { margin-top: 4px; }
+.nudge-gap { gap: 6px; }
+.nudge-gap .chip { min-height: 36px; padding: 6px 12px; }
+.nudge-sample { margin: 0 16px 12px; padding: 10px 14px; border-radius: 18px; background: var(--fill); }
+.nudge-sample p { margin: 2px 0 0; font-size: 15px; line-height: 1.35; }

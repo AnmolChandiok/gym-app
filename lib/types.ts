@@ -71,6 +71,10 @@ export interface Settings {
   homeLat: number; // 0,0 = not set
   homeLng: number;
   homeRadius: number; // metres
+  /** Pop-ups when you open chosen apps while at home (iPhone Shortcuts "App is opened"). */
+  focusNudges: boolean;
+  focusNudgeGap: number; // minutes between pop-ups
+  focusNudgeAfterOnly: boolean; // only after focusFrom (otherwise the whole time you're home)
 }
 
 /** A to-do that comes from an imported plan (or anything else you add). */
@@ -150,6 +154,9 @@ export const DEFAULT_SETTINGS: Settings = {
   homeLat: 0,
   homeLng: 0,
   homeRadius: 120,
+  focusNudges: true,
+  focusNudgeGap: 5,
+  focusNudgeAfterOnly: false,
 };
 
 export interface PlanUpdate {

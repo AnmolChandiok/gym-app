@@ -209,6 +209,8 @@ function FocusSettings({
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
+  const [showNudge, setShowNudge] = useState(false);
+  const [sample, setSample] = useState<string | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const saved = useRef(false);
 
@@ -329,6 +331,77 @@ function FocusSettings({
         <p className="section-foot">
           Notifications stay discreet on your lock screen: they talk about &ldquo;the urge&rdquo; and &ldquo;the streak&rdquo;, never anything explicit. Gemini writes them fresh if that&rsquo;s on.
         </p>
+
+        <div className="section-head">Pop-ups while I&rsquo;m home</div>
+        <div className="group">
+          <label className="row">
+            <div className="grow">
+              <div>Remind me when I open apps</div>
+              <div className="secondary small">Instagram, YouTube, Safari… you choose the apps</div>
+            </div>
+            <input type="checkbox" role="switch" className="switch" checked={st.focusNudges} onChange={(e) => save({ type: "settings", value: { focusNudges: e.target.checked } })} />
+          </label>
+          <div className="row nudge-gap" role="radiogroup" aria-label="How often">
+            <span className="grow">At most every</span>
+            {[1, 5, 15].map((g) => (
+              <button key={g} role="radio" aria-checked={st.focusNudgeGap === g} className={`chip ${st.focusNudgeGap === g ? "on" : ""}`} onClick={() => save({ type: "settings", value: { focusNudgeGap: g } })}>
+                {g} min
+              </button>
+            ))}
+          </div>
+          <label className="row">
+            <span className="grow">Only after {timeLabel(st.focusFrom)}</span>
+            <input type="checkbox" role="switch" className="switch" checked={st.focusNudgeAfterOnly} onChange={(e) => save({ type: "settings", value: { focusNudgeAfterOnly: e.target.checked } })} />
+          </label>
+          <button
+            className="row"
+            onClick={async () => {
+              const r = await fetch("/api/focus/nudge?test=1", { headers: { "x-app-key": appKey }, cache: "no-store" }).catch(() => null);
+              setSample(r?.ok ? await r.text() : "Couldn't load a sample.");
+            }}
+          >
+            <span className="grow">Show me a sample pop-up</span>
+            <Icon name="chevron" size={16} />
+          </button>
+          {sample && (
+            <div className="nudge-sample">
+              <span className="ai-notif-app">SHORTCUTS · now</span>
+              <p>{sample}</p>
+            </div>
+          )}
+          <button className="row" onClick={() => setShowNudge(!showNudge)} aria-expanded={showNudge}>
+            <span className="grow">Set it up on iPhone (2 minutes)</span>
+            <Icon name="chevron" size={16} className={`chev ${showNudge ? "rot" : ""}`} />
+          </button>
+          {showNudge && (
+            <div className="setup-steps">
+              <ol>
+                <li>
+                  Shortcuts → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> the apps where it starts (Instagram, YouTube, Safari, Chrome, X, Reddit, Snapchat, Telegram…) → <b>Is Opened</b> →{" "}
+                  <b>Run Immediately</b> → Next → <b>New Blank Automation</b>.
+                </li>
+                <li>
+                  Add <b>Get Contents of URL</b> and paste this. Tap the arrow, add Header <b>x-app-key</b> = your app password:
+                  <button className="copy-row" onClick={() => copy(`${origin}/api/focus/nudge`)}>
+                    <code>{origin}/api/focus/nudge</code>
+                    <span className="text-btn small-btn">Copy</span>
+                  </button>
+                </li>
+                <li>
+                  Add <b>If</b> → <b>Contents of URL</b> → <b>has any value</b>.
+                </li>
+                <li>
+                  Inside the If, add <b>Show Notification</b> with <b>Contents of URL</b> as the text. Done.
+                </li>
+              </ol>
+              <p className="secondary small">
+                It only pops up while the app knows you&rsquo;re home, so also set up the Arrive/Leave home automations above. Want a pop-up you must tap to close? Use <b>Show Alert</b> instead of Show
+                Notification. To test: add <code>?test=1</code> to the link, run the automation once, then remove it.
+              </p>
+            </div>
+          )}
+        </div>
+        <p className="section-foot">An iPhone doesn&rsquo;t let any app watch what you do on the phone; Shortcuts can run something when an app opens, so that&rsquo;s the trigger. The messages stay discreet.</p>
 
         <div className="section-head">Why you&rsquo;re doing this</div>
         <div className="group">
