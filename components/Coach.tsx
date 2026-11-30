@@ -28,7 +28,9 @@ const SUGGESTIONS = [
 
 /** Pull the hidden <<log {...}>> line out of a reply. */
 function splitLog(text: string): { text: string; log?: Msg["log"] } {
-  const m = /<<log\s*(\{[\s\S]*?\})\s*>>/.exec(text);
+  const m0 = /<<log\s*(\{[\s\S]*?\})\s*>>/.exec(text);
+  text = text.replace(/ ?\[[\w-]{11}\]/g, "");
+  const m = m0;
   if (!m) return { text };
   try {
     const j = JSON.parse(m[1]);
