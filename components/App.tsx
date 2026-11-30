@@ -157,7 +157,7 @@ export default function App() {
         </div>
       )}
       <main>
-        {tab === "today" && <Today s={state} save={save} today={today} now={now} />}
+        {tab === "today" && <Today s={state} save={save} today={today} now={now} onProgress={() => setTab("progress")} />}
         {tab === "logs" && <Logs s={state} save={save} today={today} />}
         {tab === "progress" && (
           <Progress
@@ -189,6 +189,8 @@ export default function App() {
         ).map(([t, label, icon]) => (
           <button
             key={t}
+            aria-label={label}
+            aria-current={tab === t ? "page" : undefined}
             className={tab === t ? "active" : ""}
             onClick={() => {
               setTab(t);
