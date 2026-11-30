@@ -46,6 +46,40 @@ const clock = () => {
 };
 
 type SheetKind = "weigh" | "sleep" | "steps" | "clean" | null;
+type CustomKind = "food" | "water" | null;
+
+/** Hold for half a second to open a custom amount; a normal tap still does the quick action. */
+function useLongPress(onLong: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fired = useRef(false);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  return {
+    onPointerDown: () => {
+      fired.current = false;
+      clear();
+      timer.current = setTimeout(() => {
+        fired.current = true;
+        navigator.vibrate?.(10);
+        onLong();
+      }, 480);
+    },
+    onPointerUp: clear,
+    onPointerLeave: clear,
+    onPointerCancel: clear,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    // Swallow the click that follows a long press.
+    onClickCapture: (e: React.MouseEvent) => {
+      if (fired.current) {
+        e.stopPropagation();
+        e.preventDefault();
+        fired.current = false;
+      }
+    },
+  };
+}
 
 export interface PresenceView {
   atGym: boolean;
@@ -82,6 +116,10 @@ export default function Today({
 }) {
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<SheetKind>(null);
+  const [custom, setCustom] = useState<CustomKind>(null);
+  const holdFood = useLongPress(() => setCustom("food"));
+  const holdWater = useLongPress(() => setCustom("water"));
+  const holdSteps = useLongPress(() => setSheet("steps"));
   const [showDone, setShowDone] = useState(false);
   const [allNotes, setAllNotes] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -200,7 +238,12 @@ export default function Today({
       <div className="glance">
         <div className="gtile lime">
           <div className="gtile-head">
-            <span>Protein</span>
+            <span>
+              Protein
+              <button className="more-btn" aria-label="Custom food or amount" onClick={() => setCustom("food")}>
+                •••
+              </button>
+            </span>
             <b>
               {protein}
               <small>/{st.proteinTarget}g</small>
@@ -208,10 +251,10 @@ export default function Today({
           </div>
           <HatchBar value={protein / st.proteinTarget} />
           <div className="gtile-actions">
-            <button className="pill-btn" onClick={() => addFood(byName("Whey scoop"))} aria-label="Add a whey scoop, 24 grams">
+            <button className="pill-btn" {...holdFood} onClick={() => addFood(byName("Whey scoop"))} aria-label="Add a whey scoop, 24 grams. Hold for a custom amount">
               + Whey
             </button>
-            <button className="pill-btn" onClick={() => addFood(byName("3 eggs"))} aria-label="Add 3 eggs, 18 grams">
+            <button className="pill-btn" {...holdFood} onClick={() => addFood(byName("3 eggs"))} aria-label="Add 3 eggs, 18 grams. Hold for a custom amount">
               + Eggs
             </button>
           </div>
@@ -240,7 +283,12 @@ export default function Today({
         </div>
         <div className="gtile mint">
           <div className="gtile-head">
-            <span>Water</span>
+            <span>
+              Water
+              <button className="more-btn" aria-label="Custom water amount" onClick={() => setCustom("water")}>
+                •••
+              </button>
+            </span>
             <b>
               {water}
               <small>/{st.waterTarget}L</small>
@@ -248,7 +296,7 @@ export default function Today({
           </div>
           <HatchBar value={water / st.waterTarget} />
           <div className="gtile-actions">
-            <button className="pill-btn" onClick={() => setDaily({ water: water + 0.5 })}>
+            <button className="pill-btn" {...holdWater} onClick={() => setDaily({ water: water + 0.5 })} aria-label="Add half a litre. Hold for a custom amount">
               + 0.5 L
             </button>
             <button className="pill-btn ghost" onClick={() => setDaily({ water: Math.max(0, water - 0.5) })} aria-label="Remove half a litre">
@@ -258,7 +306,12 @@ export default function Today({
         </div>
         <div className="gtile peach">
           <div className="gtile-head">
-            <span>Steps</span>
+            <span>
+              Steps
+              <button className="more-btn" aria-label="Set exact steps" onClick={() => setSheet("steps")}>
+                •••
+              </button>
+            </span>
             <b>
               {steps >= 1000 ? `${(steps / 1000).toFixed(1)}k` : steps}
               <small>/{st.stepsTarget / 1000}k</small>
@@ -266,7 +319,7 @@ export default function Today({
           </div>
           <HatchBar value={steps / st.stepsTarget} />
           <div className="gtile-actions">
-            <button className="pill-btn" onClick={() => setSheet("steps")}>
+            <button className="pill-btn" {...holdSteps} onClick={() => setSheet("steps")}>
               Log steps
             </button>
           </div>
@@ -628,7 +681,98 @@ export default function Today({
 
       {editing && <WorkoutEditor s={s} save={save} date={today} onClose={() => setEditing(false)} />}
       {sheet && <QuickSheet kind={sheet} s={s} save={save} today={today} onClose={() => setSheet(null)} />}
+      {custom && (
+        <CustomSheet
+          kind={custom}
+          water={water}
+          onAddFood={(f) => addFood(f)}
+          onSetWater={(v) => setDaily({ water: v })}
+          onClose={() => setCustom(null)}
+        />
+      )}
     </>
+  );
+}
+
+/** Custom numbers: any food with its protein and calories, or any amount of water. */
+function CustomSheet({
+  kind,
+  water,
+  onAddFood,
+  onSetWater,
+  onClose,
+}: {
+  kind: "food" | "water";
+  water: number;
+  onAddFood: (f: Omit<FoodEntry, "id">) => void;
+  onSetWater: (litres: number) => void;
+  onClose: () => void;
+}) {
+  const drag = useSheetDrag(onClose);
+  const [name, setName] = useState("");
+  const [g, setG] = useState("");
+  const [kcal, setKcal] = useState("");
+  const [ml, setMl] = useState("");
+  const done = () => {
+    if (kind === "food") {
+      const p = parseFloat(g);
+      if (!Number.isFinite(p) || p < 0) return;
+      onAddFood({ name: name.trim() || `Custom · ${p} g protein`, protein: Math.round(p), kcal: Math.round(parseFloat(kcal) || 0) });
+    } else {
+      const l = parseFloat(ml);
+      if (!Number.isFinite(l)) return;
+      onSetWater(Math.max(0, Math.round((water + l) * 100) / 100));
+    }
+    onClose();
+  };
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet small-sheet" ref={drag.ref} onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" {...drag.handle} />
+        <div className="sheet-nav" {...drag.handle}>
+          <button className="text-btn" onClick={onClose}>
+            Cancel
+          </button>
+          <b>{kind === "food" ? "Custom food" : "Custom water"}</b>
+          <button className="text-btn strong" onClick={done}>
+            Add
+          </button>
+        </div>
+        {kind === "food" ? (
+          <div className="group">
+            <label className="row field">
+              <span className="grow">Food</span>
+              <input autoFocus placeholder="e.g. Chicken 150 g" value={name} onChange={(e) => setName(e.target.value)} enterKeyHint="next" />
+            </label>
+            <label className="row field">
+              <span className="grow">Protein</span>
+              <input inputMode="decimal" placeholder="g" value={g} onChange={(e) => setG(e.target.value)} />
+            </label>
+            <label className="row field">
+              <span className="grow">Calories</span>
+              <input inputMode="numeric" placeholder="kcal (optional)" value={kcal} onChange={(e) => setKcal(e.target.value)} onKeyDown={(e) => e.key === "Enter" && done()} />
+            </label>
+          </div>
+        ) : (
+          <>
+            <div className="group">
+              <label className="row field">
+                <span className="grow">Add</span>
+                <input autoFocus inputMode="decimal" placeholder="litres, e.g. 0.75 (−0.25 to remove)" value={ml} onChange={(e) => setMl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && done()} />
+              </label>
+            </div>
+            <div className="preset-row">
+              {[0.25, 0.75, 1].map((v) => (
+                <button key={v} className="pill-btn" onClick={() => setMl(String(v))}>
+                  +{v} L
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <p className="section-foot">{kind === "food" ? "Anything not in the quick list. Saved under today's food." : `Now ${water} L today.`}</p>
+      </div>
+    </div>
   );
 }
 
@@ -661,7 +805,7 @@ function PermissionCard({ appKey, save, onNotice }: { appKey: string; save: Save
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => {
-    locationPermission().then(setLoc);
+    locationPermission().then((p) => setLoc(p === "granted" || localStorage.getItem("loc-ok") === "1" ? "granted" : p));
     setNotif(notificationPermission());
     hasPushSubscription().then(setSubbed);
     try {
@@ -692,6 +836,9 @@ function PermissionCard({ appKey, save, onNotice }: { appKey: string; save: Save
     try {
       await currentPosition();
       setLoc("granted");
+      try {
+        localStorage.setItem("loc-ok", "1");
+      } catch {}
       await save({ type: "settings", value: { autoCheckin: true } });
       onNotice("📍 Location on. Stay 15 min at Cult and your gym day logs itself.");
     } catch (e) {

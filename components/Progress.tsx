@@ -18,6 +18,7 @@ import { Switch } from "./ui";
 import { PhotoSection } from "./Photos";
 import { SetupSection } from "./Setup";
 import { NotifySection } from "./Notify";
+import { AppearanceSection } from "./Appearance";
 import { PlanUpdateRow } from "./Today";
 import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
 import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
@@ -177,6 +178,8 @@ export default function Progress({
       <NotifySection s={s} save={save} appKey={appKey} />
 
       <SetupSection onNotice={onNotice} />
+
+      <AppearanceSection />
 
       <SettingsSection settings={st} save={save} />
 
@@ -377,6 +380,9 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
     setMsg(null);
     try {
       const pos = await currentPosition();
+      try {
+        localStorage.setItem("loc-ok", "1");
+      } catch {}
       await save({
         type: "settings",
         value: { gymLat: Math.round(pos.coords.latitude * 1e6) / 1e6, gymLng: Math.round(pos.coords.longitude * 1e6) / 1e6, autoCheckin: true },
