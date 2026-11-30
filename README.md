@@ -66,6 +66,13 @@ Your gym spot is preset to Cult Rajouri Garden (Plus Code J4W8+CR, Delhi).
 
 Changes you and Claude agree on in chat are posted to the app (Today → Plan updates, Progress → Plan updates). If they change a target, such as protein or the goal date, the new value applies automatically.
 
+## Phase 2: widgets and automations
+
+Everything is in the app under **Progress → Widgets & automations**, with copy buttons:
+- **Widgets** (free Scriptable app): small, medium and large Home Screen widgets, plus Lock Screen ring, line and inline styles. The script is at `/widget/gym-widget.js` and holds no password; it's stored in Keychain.
+- **Auto check-in at Cult:** Shortcuts Arrive/Leave automations posting to `/api/presence`.
+- **Steps & sleep:** a 10:15 PM Shortcuts automation posting to `/api/health`.
+
 ## Your data
 
 Everything is in **`.data\db.json`** inside the app folder.

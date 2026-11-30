@@ -841,3 +841,14 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .plus-one { display: none; } }
 .grabber { position: relative; }
 .grabber::after { content: ""; position: absolute; inset: -14px -80px -10px; }
+
+/* ---------- Widgets & automations setup ---------- */
+.setup-steps { padding: 4px 18px 14px 64px; font-size: 14px; line-height: 1.45; animation: rise 0.35s var(--ease-out) backwards; }
+.setup-steps ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.setup-steps li::marker { color: var(--secondary); font-weight: 600; }
+.setup-steps p { margin-top: 10px; }
+.setup-steps .wide-btn { margin-top: 8px; }
+.setup-steps code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; background: var(--fill); padding: 1px 6px; border-radius: 6px; -webkit-user-select: all; user-select: all; }
+.copy-row { display: flex; align-items: center; gap: 8px; width: 100%; margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: var(--fill); min-height: 44px; }
+.copy-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; padding: 0; }
+@media (max-width: 400px) { .setup-steps { padding-left: 18px; } }
