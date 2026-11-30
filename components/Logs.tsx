@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cleanState, dayTitle, gymDates, gymDaysInMonth, proteinOn } from "@/lib/compute";
 import { addDays, isMonday, prettyDate, weekStart } from "@/lib/dates";
 import { timeLabel } from "@/lib/plan";
-import { PAIN_LABELS, PROGRAM } from "@/lib/program";
+import { PAIN_LABELS, dayOf } from "@/lib/program";
 import type { AppState, DailyLog, PainKey } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
@@ -139,7 +139,7 @@ function Workouts({ s, save, today }: P) {
               </div>
               <Icon name="chevron" size={16} className="chev" />
             </button>
-            {PROGRAM[w.day].exercises
+            {dayOf(w.day).exercises
               .filter((ex) => w.sets[ex.id]?.length)
               .map((ex) => (
                 <div key={ex.id} className="row">

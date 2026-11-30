@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { sessionPlan, suggest } from "@/lib/compute";
 import { prettyDate } from "@/lib/dates";
-import { DAY_ORDER, PAIN_LABELS, PROGRAM } from "@/lib/program";
+import { DAY_ORDER, PAIN_LABELS, dayOf } from "@/lib/program";
 import type { AppState, DayKey, PainKey, SetLog, WorkoutLog } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
@@ -12,7 +12,7 @@ import { Pill, useSheetDrag } from "./ui";
 function initialSets(s: AppState, date: string, day: DayKey): Record<string, SetLog[]> {
   const plan = sessionPlan(s, date, day);
   const out: Record<string, SetLog[]> = {};
-  for (const ex of PROGRAM[day].exercises) {
+  for (const ex of dayOf(day).exercises) {
     const sug = suggest(s, ex, plan, date);
     if (ex.kind === "cardio") out[ex.id] = [{ kg: 0, reps: plan.mode === "full" ? ex.reps[1] : ex.reps[0] }];
     else out[ex.id] = Array.from({ length: plan.sets }, () => ({ kg: sug.kg, reps: ex.reps[0] }));
@@ -91,10 +91,10 @@ export default function WorkoutEditor({
           ))}
         </div>
         <p className="section-foot center">
-          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {doneSets ? `${doneSets} of ${totalSets} sets done` : `${totalSets} sets · tap a circle as you finish a set · 0 reps skips it`}
+          {dayOf(day).title} · <Pill mode={plan.mode} /> · {doneSets ? `${doneSets} of ${totalSets} sets done` : `${totalSets} sets · tap a circle as you finish a set · 0 reps skips it`}
         </p>
 
-        {PROGRAM[day].exercises.map((ex) => {
+        {dayOf(day).exercises.map((ex) => {
           const sug = suggest(s, ex, plan, date);
           return (
             <section key={ex.id} className="section">

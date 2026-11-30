@@ -10,6 +10,7 @@ import Coach from "./Coach";
 import Icon from "./Icon";
 import { gymDecision, nowMinutes } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
+import { applyProgram } from "@/lib/program";
 import { distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
 
 export type SaveOp =
@@ -362,6 +363,9 @@ export default function App() {
       />
     );
   }
+
+  // An imported program replaces Day A/B/C everywhere (no-op when it hasn't changed).
+  if (state) applyProgram(state.program);
 
   if (!state)
     return offline || error ? (

@@ -1,5 +1,5 @@
 import { addDays, daysBetween, weekStart } from "./dates";
-import { DAY_ORDER, PROGRAM, type Exercise } from "./program";
+import { DAY_ORDER, dayOf, type Exercise } from "./program";
 import type { AppState, DayKey, Mode, SetLog, WorkoutLog } from "./types";
 
 /** All gym dates: explicit check-ins plus any day with a logged workout. */
@@ -218,5 +218,5 @@ export function latestWeight(s: AppState): { date: string | null; weight: number
 }
 
 export function dayTitle(day: DayKey) {
-  return `Day ${day} · ${PROGRAM[day].title}`;
+  return `Day ${day} · ${dayOf(day).title}`;
 }

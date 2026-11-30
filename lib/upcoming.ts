@@ -1,7 +1,7 @@
 import { blockWeek, cleanStreak, latestWeight, sessionPlan, weightTrend } from "./compute";
 import { addDays, daysBetween, isMonday } from "./dates";
 import { gymDecision, type IconName } from "./plan";
-import { PROGRAM } from "./program";
+import { DAY_ORDER, dayOf } from "./program";
 import type { AppState } from "./types";
 
 export interface UpcomingItem {
@@ -29,9 +29,8 @@ export function upcoming(s: AppState, today: string): UpcomingItem[] {
       if (label) out.push({ date: d, icon: "bolt", tint: "--orange", title: label, detail: `Week ${wk} of 8` });
     }
     if (gymDecision(sim, d).gym) {
-      const order = ["A", "B", "C"] as const;
-      const next = order[(order.indexOf(lastDay) + 1) % 3];
-      out.push({ date: d, icon: "dumbbell", tint: "--green", title: `Gym · Day ${next}`, detail: PROGRAM[next].title });
+      const next = DAY_ORDER[(DAY_ORDER.indexOf(lastDay) + 1) % DAY_ORDER.length];
+      out.push({ date: d, icon: "dumbbell", tint: "--green", title: `Gym · Day ${next}`, detail: dayOf(next).title });
       lastDay = next;
       sim = { ...sim, gym: [...sim.gym, d].sort() };
     }

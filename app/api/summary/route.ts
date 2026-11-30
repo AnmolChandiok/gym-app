@@ -13,7 +13,7 @@ import {
   weekStreak,
 } from "@/lib/compute";
 import { dailyPlan, gymDecision, timeLabel, upNext } from "@/lib/plan";
-import { PROGRAM } from "@/lib/program";
+import { dayOf } from "@/lib/program";
 import { goalView, upcoming } from "@/lib/upcoming";
 import { DWELL_MIN } from "@/lib/types";
 
@@ -49,7 +49,7 @@ export async function GET(req: Request) {
     gymDayToday: gd.gym,
     daysSinceGym: daysSinceGym(s, today),
     nextDay: plan.day,
-    nextDayTitle: PROGRAM[plan.day].title,
+    nextDayTitle: dayOf(plan.day).title,
     mode: plan.mode,
     nextGym: nextGym ? { date: nextGym.date, title: nextGym.title } : null,
     gymDaysThisWeek: gymDaysThisWeek(s, today),

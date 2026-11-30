@@ -1,4 +1,5 @@
-export type DayKey = "A" | "B" | "C";
+/** Workout day id: "A", "B", "C" by default; an imported program can have more (up to "G"). */
+export type DayKey = string;
 export type PainKey = "knee" | "hip" | "back" | "grip";
 export type Mode = "restart" | "full" | "deload";
 
@@ -38,6 +39,7 @@ export interface DailyLog {
   bedBy11?: boolean;
   clean?: boolean; // ate clean all day
   cheat?: boolean; // used the cheat meal today
+  tasks?: string[]; // custom task ids ticked off today
 }
 
 export interface Settings {
@@ -60,6 +62,28 @@ export interface Settings {
   reminders: boolean;
   essentialsOnly: boolean; // only the must-know reminders instead of ~10 a day
   name: string; // used in some messages
+  aiNotify: boolean; // Gemini rewrites each notification with today's numbers
+  aiSpice: number; // 1 = firm, 2 = brutal, 3 = savage
+}
+
+/** A to-do that comes from an imported plan (or anything else you add). */
+export interface CustomTask {
+  id: string;
+  title: string;
+  detail?: string;
+  time?: string; // "HH:MM"; default 09:00
+  days?: number[]; // 0 = Sunday … 6 = Saturday; empty/missing = every day
+  gymDaysOnly?: boolean; // only on days you train
+  from?: string; // YYYY-MM-DD
+  until?: string; // YYYY-MM-DD
+}
+
+/** A workout program that replaces the built-in Day A/B/C (from Dashboard → Import a plan). */
+export interface ProgramDoc {
+  days: Record<string, { title: string; exercises: import("./program").Exercise[] }>;
+  order: string[];
+  source?: string; // e.g. "ChatGPT plan, 30 Nov"
+  updatedAt?: string;
 }
 
 export interface AppState {
@@ -69,6 +93,8 @@ export interface AppState {
   weigh: Record<string, WeighIn>;
   daily: Record<string, DailyLog>;
   settings: Settings;
+  program?: ProgramDoc | null;
+  tasks?: CustomTask[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -91,6 +117,8 @@ export const DEFAULT_SETTINGS: Settings = {
   reminders: false,
   essentialsOnly: false,
   name: "Anmol",
+  aiNotify: true,
+  aiSpice: 2,
 };
 
 export interface PlanUpdate {

@@ -30,7 +30,7 @@ import {
 } from "@/lib/device";
 import { QUICK_FOODS } from "@/lib/foods";
 import { dailyPlan, gymDecision, insights, timeLabel, upNext, type Action, type PlanItem } from "@/lib/plan";
-import { PROGRAM } from "@/lib/program";
+import { dayOf } from "@/lib/program";
 import { fmtMonth, goalView, upcoming } from "@/lib/upcoming";
 import type { AppState, DailyLog, FoodEntry, PlanUpdate } from "@/lib/types";
 import type { Save } from "./App";
@@ -144,7 +144,7 @@ export default function Today({
   const water = daily.water ?? 0;
   const steps = daily.steps ?? 0;
   const exDone = logged ? Object.keys(logged.sets).length : 0;
-  const exTotal = PROGRAM[plan.day].exercises.length;
+  const exTotal = dayOf(plan.day).exercises.length;
   const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
   const goal = goalView(s, today);
   const soon = upcoming(s, today);
@@ -161,6 +161,12 @@ export default function Today({
     else if (a.kind === "water") setDaily({ water: water + 0.5 });
     else if (a.kind === "food") document.getElementById("protein")?.scrollIntoView({ behavior: "smooth", block: "start" });
     else if (a.kind === "checkin") save({ type: "gym", date: today, on: true });
+    else if (a.kind === "task") {
+      const done = new Set(daily.tasks ?? []);
+      if (done.has(a.id)) done.delete(a.id);
+      else done.add(a.id);
+      setDaily({ tasks: [...done] });
+    }
     else setSheet(a.kind);
   };
 
@@ -569,7 +575,7 @@ export default function Today({
               </div>
               <ArrowBtn label="Open workout" onClick={() => setEditing(true)} />
             </div>
-            {PROGRAM[plan.day].exercises.map((ex) => {
+            {dayOf(plan.day).exercises.map((ex) => {
               const sug = suggest(s, ex, plan, today);
               const done = logged?.sets[ex.id];
               const up = sug.last && sug.kg > Math.max(...sug.last.map((x) => x.kg));

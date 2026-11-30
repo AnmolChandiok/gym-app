@@ -4,8 +4,11 @@ import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueNotifications } from "@/lib/notify";
 import { handlePresence } from "@/lib/presence";
+import { aiRewrite } from "@/lib/notify-ai";
+import { listSent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Called by the Vercel schedule every 15 minutes (see vercel.json).
@@ -28,11 +31,16 @@ export async function GET(req: Request) {
   const [h, m] = t.split(":").map(Number);
   const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly });
   const results = [];
+  const recent = s.settings.aiNotify ? (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`) : [];
   for (const r of due) {
     if (!(await claimReminder(date, r.id))) continue; // already sent (or another run is sending it)
-    const res = await sendToAll({ title: r.title, body: r.body, url: r.url, tag: r.id });
+    // Gemini writes a fresh version with today's numbers; the library message is the fallback.
+    const ai = s.settings.aiNotify ? await aiRewrite(r.slot, r, s, date, { recent }) : null;
+    const msg = ai ?? r;
+    const res = await sendToAll({ title: msg.title, body: msg.body, url: r.url, tag: r.id });
     if (!res.sent) await releaseReminder(date, r.id); // nothing delivered: let the next run retry
-    results.push({ id: r.id, ...res });
+    if (ai) recent.unshift(`${ai.title} — ${ai.body}`);
+    results.push({ id: r.id, ai: ai?.model ?? null, ...res });
   }
   return Response.json({ date, time: t, presence, due: due.map((r) => r.id), sent: results });
 }

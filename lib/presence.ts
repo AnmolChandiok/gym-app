@@ -5,6 +5,7 @@ import { todayIST } from "./dates";
 import { sendToAll } from "./push";
 import { DWELL_MIN, type Presence } from "./types";
 import { plusOneMessage } from "./notify";
+import { aiRewrite } from "./notify-ai";
 
 const MIN = 60_000;
 const STALE = 3 * 60 * MIN; // an arrival older than this without any sign of you is forgotten
@@ -50,10 +51,12 @@ export async function handlePresence(event: PresenceEvent, now = Date.now()): Pr
       logged = true;
       const after = { ...s, gym: [...s.gym, today] };
       const n = gymDaysInMonth(after, today);
-      const m = plusOneMessage(after, today);
+      const lib = plusOneMessage(after, today);
+      const base = { title: lib?.title ?? "+1 gym day 💪", body: lib?.body ?? `${Math.round(stayed)} min at Cult logged. ${n} this month.` };
+      const m = (after.settings.aiNotify && (await aiRewrite("plusone", base, after, today, { extra: { gymDaysThisMonth: n, minutesAtGym: Math.round(stayed) } }))) || base;
       await sendToAll({
-        title: m?.title ?? "+1 gym day 💪",
-        body: m?.body ?? `${Math.round(stayed)} min at Cult logged. ${n} this month.`,
+        title: m.title,
+        body: m.body,
         url: "/",
         tag: "presence",
       }).catch(() => {});
