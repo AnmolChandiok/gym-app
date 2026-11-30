@@ -7,7 +7,8 @@ import Today, { type PresenceView } from "./Today";
 import Logs from "./Logs";
 import Progress from "./Progress";
 import Icon from "./Icon";
-import { nowMinutes } from "@/lib/plan";
+import { gymDecision, nowMinutes } from "@/lib/plan";
+import { applyTheme, getTheme } from "@/lib/theme";
 import { distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
 
 export type SaveOp =
@@ -188,6 +189,7 @@ export default function App() {
     setKey(k);
     load(k);
     registerServiceWorker();
+    applyTheme(getTheme());
     // A tapped notification opens /?go=food etc.
     const p = new URLSearchParams(location.search).get("go");
     if (p) {
@@ -215,8 +217,24 @@ export default function App() {
   const insideRef = useRef(false);
   const gymCountRef = useRef<number | null>(null);
   const st = state?.settings;
+  // Only look for the gym when it matters: on gym days around your gym time (from 90 min before
+  // to 4 hours after), or while a stay is already being counted. iPhone Home Screen apps can't
+  // keep location permission between launches, so asking any other time just means a pop-up.
+  const gymWindow = (() => {
+    if (!state || !st) return false;
+    if (presence?.atGym) return true;
+    if (state.gym.includes(today) || !gymDecision(state, today).gym) return false;
+    const [h, m] = st.gymTime.split(":").map(Number);
+    const t = h * 60 + m;
+    return now >= t - 90 && now <= t + 240;
+  })();
   useEffect(() => {
-    if (!st?.autoCheckin || !st.gymLat || key === null) return;
+    if (!st?.autoCheckin || !st.gymLat || key === null || !gymWindow) return;
+    let ok = false;
+    try {
+      ok = localStorage.getItem("loc-ok") === "1";
+    } catch {}
+    if (!ok) return; // you haven't allowed location in the app yet — never prompt on our own
     let watch: number | null = null;
     let stopped = false;
     const ping = async (event: "here" | "leave") => {
@@ -252,7 +270,7 @@ export default function App() {
       } else if (!inside) setPresence((p) => (p?.atGym ? p : { atGym: false }));
     };
     const startWatch = async () => {
-      if ((await locationPermission()) !== "granted" || stopped || document.visibilityState !== "visible") return;
+      if ((await locationPermission()) === "denied" || stopped || document.visibilityState !== "visible") return;
       watch = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy: true, maximumAge: 30_000, timeout: 30_000 });
     };
     const onVis = () => {
@@ -270,7 +288,7 @@ export default function App() {
       document.removeEventListener("visibilitychange", onVis);
       if (watch !== null) navigator.geolocation.clearWatch(watch);
     };
-  }, [st?.autoCheckin, st?.gymLat, st?.gymLng, st?.gymRadius, key, load]);
+  }, [st?.autoCheckin, st?.gymLat, st?.gymLng, st?.gymRadius, key, load, gymWindow]);
 
   // Celebrate whenever the gym-day count goes up (check-in, automation or a logged workout).
   useEffect(() => {
