@@ -8,3 +8,4 @@ next-env.d.ts
 .data
 gym-app.zip
 previews
+demo/dist
