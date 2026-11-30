@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getTheme, setTheme } from "@/lib/theme";
 import Icon, { type IconKey } from "./Icon";
 
 /** iOS grouped section: small header, rounded inset card, optional footer. */
@@ -285,5 +286,27 @@ export function DateField({
       <Icon name="calendar" size={16} stroke={2.2} />
       <input type="date" aria-label={label} value={value} max={max} onChange={(e) => e.target.value && onChange(e.target.value)} />
     </span>
+  );
+}
+
+/** One-tap Light/Dark switch for the header. Auto (follow the phone) stays in Progress → Appearance. */
+export function ThemeToggle() {
+  const [dark, setDark] = useState<boolean | null>(null);
+  useEffect(() => {
+    const t = getTheme();
+    setDark(t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches));
+  }, []);
+  if (dark === null) return <span className="theme-toggle" aria-hidden="true" />;
+  const flip = () => {
+    const root = document.documentElement;
+    root.classList.add("theme-anim");
+    setTheme(dark ? "light" : "dark");
+    setDark(!dark);
+    window.setTimeout(() => root.classList.remove("theme-anim"), 450);
+  };
+  return (
+    <button className="theme-toggle" onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
+      <Icon name={dark ? "sun" : "moon"} size={19} stroke={2.2} />
+    </button>
   );
 }

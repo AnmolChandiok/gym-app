@@ -8,7 +8,7 @@ import { PAIN_LABELS, PROGRAM } from "@/lib/program";
 import type { AppState, DailyLog, PainKey } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { DateField, Pill, Section, Switch } from "./ui";
+import { DateField, Pill, Section, Switch, ThemeToggle } from "./ui";
 import WorkoutEditor from "./WorkoutEditor";
 
 type Tab = "gym" | "workouts" | "food" | "weigh" | "sleep";
@@ -25,6 +25,7 @@ export default function Logs({ s, save, today }: { s: AppState; save: Save; toda
             {gymDaysInMonth(s, today)} gym days in {new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", timeZone: "UTC" })} · {Object.keys(s.workout).length} sessions logged
           </p>
         </div>
+        <ThemeToggle />
       </header>
       <div className="segmented sticky">
         {(

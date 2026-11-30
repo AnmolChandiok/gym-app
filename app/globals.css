@@ -1095,3 +1095,19 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .date-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; padding: 0; font-size: 16px; }
 .date-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .date-field:focus-within { outline: 2.5px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
+/* One-tap Light/Dark switch */
+.theme-toggle {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; margin-bottom: 8px;
+  background: var(--card); color: var(--label); box-shadow: 0 0 0 1px var(--separator); position: relative;
+}
+.theme-toggle::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.theme-toggle svg { transition: transform 0.45s var(--ease-spring); }
+.theme-toggle:active svg { transform: rotate(-40deg) scale(0.85); }
+.nav-large { align-items: flex-end; gap: 10px; }
+.dash .nav-large .theme-toggle { margin-bottom: 6px; }
+/* Colours cross-fade when switching */
+html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
+@media (prefers-reduced-motion: reduce) { html.theme-anim * { transition: none !important; } }

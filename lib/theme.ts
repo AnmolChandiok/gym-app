@@ -19,6 +19,7 @@ export function setTheme(t: Theme) {
     else localStorage.setItem(KEY, t);
   } catch {}
   applyTheme(t);
+  window.dispatchEvent(new Event("gym-theme"));
 }
 
 export function applyTheme(t: Theme) {

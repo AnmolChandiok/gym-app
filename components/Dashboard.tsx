@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { timeLabel } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
 import Icon from "./Icon";
-import { Section } from "./ui";
+import { Section, ThemeToggle } from "./ui";
 
 interface Planned {
   slot: string;
@@ -191,6 +191,7 @@ export default function Dashboard() {
               {new Date(`${data.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })} · {timeLabel(data.time)} IST
             </p>
           </div>
+          <ThemeToggle />
           <a className="arrow-btn light" href="/" aria-label="Back to the app">
             <Icon name="home" size={18} stroke={2.2} />
           </a>

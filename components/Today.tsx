@@ -36,7 +36,7 @@ import type { AppState, DailyLog, FoodEntry, PlanUpdate } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
 import { uploadPhoto } from "./Photos";
-import { ArrowBtn, BarChart, HatchBar, MiniRing, Pill, Section, Switch, Tile, useSheetDrag } from "./ui";
+import { ArrowBtn, BarChart, HatchBar, MiniRing, Pill, Section, Switch, ThemeToggle, Tile, useSheetDrag } from "./ui";
 import WorkoutEditor from "./WorkoutEditor";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -201,6 +201,7 @@ export default function Today({
           <h1>Today</h1>
           <p className="nav-sub">{subtitle}</p>
         </div>
+        <ThemeToggle />
         <button className="goal-ring-btn" onClick={onProgress} aria-label={`Progress: ${Math.round(goalPct * 100)}% of the way to ${goal.goal} kg`}>
           <MiniRing value={goalPct} size={48} stroke={6} />
           <span>{Math.round(goalPct * 100)}%</span>
