@@ -9,3 +9,4 @@ next-env.d.ts
 gym-app.zip
 previews
 demo/dist
+.env*
