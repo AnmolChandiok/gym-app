@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 const SLOT_LABELS: Record<string, string> = {
   morning: "Wake-up", weigh: "Monday weigh-in", cheat: "Cheat meal unlocked", breakfast: "Breakfast protein", water: "Water",
   gap: "Gym gap warning", coach: "Coach lesson", lunch: "Lunch protein", walk: "Walk", gym: "Gym day", rest: "Recovery day",
-  dinner: "Dinner protein", close: "Close the day", sleep: "Sleep", plusone: "+1 gym day", presence: "+1 gym day", test: "Test", custom: "Custom",
+  dinner: "Dinner protein", close: "Close the day", sleep: "Sleep",
+  focusArrive: "Focus · got home", focusEvening: "Focus · evening (home only)", focusLate: "Focus · late (home only)", focusNight: "Focus · night (home only)", plusone: "+1 gym day", presence: "+1 gym day", test: "Test", custom: "Custom",
 };
 
 /** Everything the notifications dashboard shows. */
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const [h, m] = t.split(":").map(Number);
   const now = h * 60 + m;
-  const opts = { essentialsOnly: s.settings.essentialsOnly };
+  const opts = { essentialsOnly: s.settings.essentialsOnly, home: true };
   const [phones, history, plan] = await Promise.all([listPush(), listSent(200), listPlan()]);
   // The 15-minute sender runs on the quarter hour (Vercel may start it up to 15 min later).
   const nextRun = Math.ceil((now + 1) / 15) * 15;

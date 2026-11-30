@@ -1384,3 +1384,54 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
    display, so iOS always lays the bar out the same way. */
 .app main { min-height: calc(100vh + 1px); }
 @supports (height: 100lvh) { .app main { min-height: calc(100lvh + 1px); } }
+
+/* ---------- Focus (mind control streak) ---------- */
+.focus-card {
+  position: relative; margin: 0 0 14px; padding: 16px 16px 12px; border-radius: var(--r-card); overflow: hidden;
+  background: radial-gradient(120% 140% at 100% 0%, #2c3a33 0%, #161c19 55%); color: #f1f4f1;
+  animation: rise 0.5s var(--ease-out) both;
+}
+.focus-top { display: flex; align-items: flex-start; gap: 10px; }
+.focus-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--lime); }
+.focus-days { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.focus-days b { font-family: var(--font-round); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.focus-days span { font-size: 17px; font-weight: 600; color: rgba(241, 244, 241, 0.7); }
+.focus-line { margin: 6px 0 0; font-size: 14px; color: rgba(241, 244, 241, 0.72); }
+.focus-gear { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #f1f4f1; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.focus-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); margin: 14px 0 8px; overflow: hidden; }
+.focus-bar div { height: 100%; border-radius: inherit; background: var(--lime); transition: width 0.7s var(--ease-out); }
+.focus-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; color: rgba(241, 244, 241, 0.62); }
+.focus-meta span:first-child { color: #f1f4f1; }
+.focus-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 14px; }
+.focus-sos, .focus-beat {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; transition: transform 0.3s var(--ease-spring);
+}
+.focus-sos { background: var(--lime); color: #121614; }
+.focus-beat { background: rgba(255, 255, 255, 0.1); color: #f1f4f1; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.focus-sos:active, .focus-beat:active, .focus-gear:active { transform: scale(0.95); }
+.focus-home { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12.5px; color: rgba(241, 244, 241, 0.62); min-height: 28px; }
+.focus-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.focus-dot.on { background: var(--lime); box-shadow: 0 0 0 4px rgba(212, 242, 106, 0.2); }
+.focus-reasons { width: 100%; border: 0; background: transparent; color: var(--label); font: inherit; font-size: 16px; padding: 12px 16px; resize: vertical; outline: 0; box-sizing: border-box; }
+.focus-reset { gap: 10px; }
+.red { color: var(--red); }
+
+.sos-sheet { text-align: center; }
+.sos-ring { position: relative; width: 180px; height: 180px; margin: 8px auto 4px; color: var(--label); }
+.sos-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform 4s ease-in-out; }
+.sos-center.in { transform: scale(1.12); }
+.sos-center.hold { transform: scale(1.12); }
+.sos-center.out { transform: scale(0.92); transition-duration: 6s; }
+.sos-center b { font-family: var(--font-round); font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sos-center span { font-size: 14px; color: var(--secondary); font-weight: 600; }
+.sos-truth { font-size: 15px; line-height: 1.45; color: var(--secondary); margin: 8px 8px 14px; }
+.sos-idea { background: var(--card); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.sos-idea span, .sos-reasons span { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondary); }
+.sos-idea b { font-size: 19px; line-height: 1.3; }
+.sos-reasons { margin-top: 10px; background: var(--card); border-radius: 20px; padding: 12px 16px; }
+.sos-reasons p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+.sos-sheet .btn-filled { margin-top: 14px; }
+.focus-more { font-size: 13px; letter-spacing: 1px; font-weight: 700; line-height: 1; }
+.sheet .section-foot + .section-head, .sheet .group + .section-head { margin-top: 22px; }
+.sheet .section-head:first-of-type { margin-top: 4px; }

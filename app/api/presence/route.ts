@@ -14,6 +14,12 @@ export async function POST(req: Request) {
   const url = new URL(req.url);
   const ev = String(body?.event ?? url.searchParams.get("event") ?? "");
   if (!["arrive", "here", "leave"].includes(ev)) return Response.json({ error: "event must be arrive, here or leave" }, { status: 400 });
+  if ((body?.place ?? url.searchParams.get("place")) === "home") {
+    const { handleHome } = await import("@/lib/home");
+    const via = (body?.via ?? url.searchParams.get("via")) === "app" ? "app" : "shortcut";
+    const h = await handleHome(ev as "arrive" | "here" | "leave", via);
+    return Response.json({ ...h, message: h.atHome ? (h.sent ? "Home. Focus reminder sent 🔒" : "Home ✓") : "Left home" });
+  }
   const r = await handlePresence(ev as PresenceEvent);
   const message = r.logged
     ? `+1 gym day 💪 ${r.gymDaysThisMonth ?? ""} this month`

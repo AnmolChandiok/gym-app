@@ -5,6 +5,7 @@ import { gymDecision, timeLabel } from "./plan";
 import { DAY_ORDER, dayOf } from "./program";
 import { upcoming } from "./upcoming";
 import type { AppState } from "./types";
+import { nextMilestone, streakDays } from "./focus";
 
 export interface Notification {
   id: string; // unique per day (used to send each one only once)
@@ -86,7 +87,42 @@ function hhmmLabel(hhmm: string) {
 }
 
 /** Every notification planned for a day, with live numbers, in time order. */
-export function planNotifications(s: AppState, date: string, opts: { essentialsOnly?: boolean } = {}): Notification[] {
+function focusVars(s: AppState) {
+  const f = s.focus;
+  const days = streakDays(f);
+  const m = nextMilestone(days);
+  return { name: s.settings.name || "champ", streak: days, best: Math.max(f?.best ?? 0, days), urges: f?.urges ?? 0, next: m.next, toNext: m.toNext };
+}
+
+/** A focus (no-fap streak) message from the library, for the "you just got home" reminder. */
+export function focusMessage(s: AppState, slot: string) {
+  return pick(slot, daysBetween(EPOCH, new Date().toISOString().slice(0, 10)), focusVars(s));
+}
+
+/**
+ * Focus reminders: only when the planner is told you're at home (opts.home), and only after
+ * settings.focusFrom (8 PM by default). The 15-minute sender checks home presence each run.
+ */
+function focusNotifications(s: AppState, date: string, day: number): Notification[] {
+  const st = s.settings;
+  if (!st.focusOn || !st.focusNotify) return [];
+  const from = mins(st.focusFrom);
+  const out: Notification[] = [];
+  const slots: [string, number][] = [
+    ["focusArrive", from], // already home at focus time (getting home later sends it on arrival)
+    ["focusEvening", Math.max(from + 30, mins("20:30"))],
+    ["focusLate", Math.max(from + 60, mins("22:15"))],
+    ["focusNight", Math.max(from + 90, mins("23:30"))],
+  ];
+  for (const [slot, at] of slots) {
+    if (at > mins("23:50")) continue;
+    const m = pick(slot, day, focusVars(s));
+    if (m) out.push({ id: slot, slot, at, index: m.index, title: m.title, body: m.body, url: "/?go=focus" });
+  }
+  return out;
+}
+
+export function planNotifications(s: AppState, date: string, opts: { essentialsOnly?: boolean; home?: boolean } = {}): Notification[] {
   const st = s.settings;
   const day = daysBetween(EPOCH, date);
   const { protein } = proteinOn(s, date);
@@ -154,12 +190,13 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
   if (protein < st.proteinTarget) add("dinner", mins("20:00"), "/?go=food");
   if (typeof d.clean !== "boolean" && !d.cheat) add("close", mins("22:00"), "/?go=close", {}, day, true);
   add("sleep", mins("22:45"), "/");
+  if (opts.home) out.push(...focusNotifications(s, date, day));
 
   return out.sort((a, b) => a.at - b.at);
 }
 
 /** Notifications due now: started within the last 90 minutes. */
-export function dueNotifications(s: AppState, date: string, now: number, opts: { essentialsOnly?: boolean } = {}) {
+export function dueNotifications(s: AppState, date: string, now: number, opts: { essentialsOnly?: boolean; home?: boolean } = {}) {
   return planNotifications(s, date, opts).filter((n) => now >= n.at && now < n.at + 90);
 }
 

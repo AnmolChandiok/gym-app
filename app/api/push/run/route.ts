@@ -1,5 +1,5 @@
 import { authorized } from "@/lib/auth";
-import { claimReminder, loadState, releaseReminder } from "@/lib/db";
+import { claimReminder, getHome, loadState, releaseReminder, setHome } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueNotifications } from "@/lib/notify";
@@ -29,10 +29,16 @@ export async function GET(req: Request) {
   const date = todayIST();
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const [h, m] = t.split(":").map(Number);
-  const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly });
+  // Focus reminders only go out while you're at home (s.home comes from the home geofence).
+  const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly, home: !!s.home?.atHome });
   const results = [];
   const recent = s.settings.aiNotify ? (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`) : [];
+  const home = await getHome();
+  let focusSent = false;
   for (const r of due) {
+    // Focus reminders: one per run, and at least 45 minutes after the last one.
+    const isFocus = r.slot.startsWith("focus");
+    if (isFocus && (focusSent || (home.lastFocusAt && Date.now() - home.lastFocusAt < 45 * 60_000))) continue;
     if (!(await claimReminder(date, r.id))) continue; // already sent (or another run is sending it)
     // Gemini writes a fresh version with today's numbers; the library message is the fallback.
     const ai = s.settings.aiNotify ? await aiRewrite(r.slot, r, s, date, { recent }) : null;
@@ -40,7 +46,11 @@ export async function GET(req: Request) {
     const res = await sendToAll({ title: msg.title, body: msg.body, url: r.url, tag: r.id });
     if (!res.sent) await releaseReminder(date, r.id); // nothing delivered: let the next run retry
     if (ai) recent.unshift(`${ai.title} — ${ai.body}`);
+    if (isFocus && res.sent) {
+      focusSent = true;
+      await setHome({ ...(await getHome()), lastFocusAt: Date.now() });
+    }
     results.push({ id: r.id, ai: ai?.model ?? null, ...res });
   }
-  return Response.json({ date, time: t, presence, due: due.map((r) => r.id), sent: results });
+  return Response.json({ date, time: t, presence, home: !!s.home?.atHome, due: due.map((r) => r.id), sent: results });
 }

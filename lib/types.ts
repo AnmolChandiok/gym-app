@@ -64,6 +64,13 @@ export interface Settings {
   name: string; // used in some messages
   aiNotify: boolean; // Gemini rewrites each notification with today's numbers
   aiSpice: number; // 1 = firm, 2 = brutal, 3 = savage
+  /** Focus (no-fap streak): reminders only after focusFrom and only while at home. */
+  focusOn: boolean;
+  focusNotify: boolean;
+  focusFrom: string; // "HH:MM"
+  homeLat: number; // 0,0 = not set
+  homeLng: number;
+  homeRadius: number; // metres
 }
 
 /** A to-do that comes from an imported plan (or anything else you add). */
@@ -95,6 +102,24 @@ export interface AppState {
   settings: Settings;
   program?: ProgramDoc | null;
   tasks?: CustomTask[];
+  focus?: FocusData;
+  home?: HomeView;
+}
+
+/** The focus streak. Kept separately from the day logs. */
+export interface FocusData {
+  start: string; // ISO time the current streak began
+  best: number; // best streak, days
+  urges: number; // urges beaten, all time
+  urgesOn?: Record<string, number>; // date -> urges beaten that day (last 60 days)
+  slips: string[]; // dates of resets, newest first (last 50)
+  reasons?: string; // why you're doing this, in your words
+}
+
+export interface HomeView {
+  atHome: boolean;
+  since?: number;
+  via?: "shortcut" | "app";
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -119,6 +144,12 @@ export const DEFAULT_SETTINGS: Settings = {
   name: "Anmol",
   aiNotify: true,
   aiSpice: 2,
+  focusOn: true,
+  focusNotify: true,
+  focusFrom: "20:00",
+  homeLat: 0,
+  homeLng: 0,
+  homeRadius: 120,
 };
 
 export interface PlanUpdate {
