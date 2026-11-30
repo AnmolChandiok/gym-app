@@ -44,6 +44,7 @@ export async function GET(req: Request) {
     configured: pushConfigured,
     reminders: s.settings.reminders,
     essentialsOnly: s.settings.essentialsOnly,
+    ai: { on: s.settings.aiNotify, spice: s.settings.aiSpice, ready: !!process.env.GEMINI_API_KEY },
     phones: phones
       .map((p) => ({
         id: createHash("sha256").update(p.endpoint).digest("hex").slice(0, 16),

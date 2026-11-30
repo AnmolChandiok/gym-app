@@ -1,4 +1,4 @@
-import type { DayKey, PainKey } from "./types";
+import type { DayKey, PainKey, ProgramDoc } from "./types";
 
 export interface Exercise {
   id: string;
@@ -20,7 +20,7 @@ export interface Exercise {
  * lower back stay out of trouble. Edit freely — ids are what logs are keyed by,
  * so keep an id the same if you only rename an exercise.
  */
-export const PROGRAM: Record<DayKey, { title: string; exercises: Exercise[] }> = {
+export const DEFAULT_PROGRAM: Record<DayKey, { title: string; exercises: Exercise[] }> = {
   A: {
     title: "Push + Legs",
     exercises: [
@@ -56,7 +56,30 @@ export const PROGRAM: Record<DayKey, { title: string; exercises: Exercise[] }> =
   },
 };
 
-export const DAY_ORDER: DayKey[] = ["A", "B", "C"];
+export const DEFAULT_ORDER: DayKey[] = ["A", "B", "C"];
+
+/**
+ * The program in use. Starts as the built-in one; an imported program (Dashboard → Import a plan)
+ * replaces it in place, so every screen that reads PROGRAM / DAY_ORDER follows along.
+ */
+export const PROGRAM: Record<DayKey, { title: string; exercises: Exercise[] }> = { ...DEFAULT_PROGRAM };
+export const DAY_ORDER: DayKey[] = [...DEFAULT_ORDER];
+let applied: ProgramDoc | null | undefined;
+
+export function applyProgram(doc: ProgramDoc | null | undefined) {
+  if (doc === applied) return;
+  applied = doc;
+  const days = doc && doc.order.length ? doc.days : DEFAULT_PROGRAM;
+  const order = doc && doc.order.length ? doc.order : DEFAULT_ORDER;
+  for (const k of Object.keys(PROGRAM)) delete PROGRAM[k];
+  Object.assign(PROGRAM, days);
+  DAY_ORDER.splice(0, DAY_ORDER.length, ...order.filter((k) => days[k]));
+}
+
+/** A day of the program; old logs may name a day the current program no longer has. */
+export function dayOf(k: DayKey): { title: string; exercises: Exercise[] } {
+  return PROGRAM[k] ?? DEFAULT_PROGRAM[k] ?? { title: `Day ${k}`, exercises: [] };
+}
 
 export const PAIN_LABELS: Record<PainKey, string> = {
   knee: "Knee",

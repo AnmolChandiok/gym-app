@@ -30,15 +30,27 @@ export class CoachError extends Error {
   }
 }
 
+export interface AskOpts {
+  /** JSON Schema (OpenAPI subset): Gemini replies with JSON matching it. */
+  schema?: object;
+  models?: string[];
+  temperature?: number;
+  maxTokens?: number;
+  perModelMs?: number;
+}
+
+/** Quick models first: for short jobs like notifications, where speed matters more than depth. */
+export const FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-flash-latest"];
+
 /** Ask Gemini, falling through the model list. Returns the reply and which model gave it. */
-export async function ask(system: string, contents: Turn[], budgetMs = 52_000): Promise<{ text: string; model: string }> {
+export async function ask(system: string, contents: Turn[], budgetMs = 52_000, opts: AskOpts = {}): Promise<{ text: string; model: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new CoachError("Coach isn't set up yet: add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.", 503);
   let lastErr = "";
   let allLimited = true;
   // Vercel stops the function at 60 s; give each model at most 14 s and stop trying at ~52 s.
   const deadline = Date.now() + budgetMs;
-  const all = models();
+  const all = opts.models ?? models();
   const fresh = all.filter((m) => (busyUntil.get(m) ?? 0) < Date.now());
   for (const model of fresh.length ? fresh : all) {
     const left = deadline - Date.now();
@@ -51,9 +63,13 @@ export async function ask(system: string, contents: Turn[], budgetMs = 52_000): 
         body: JSON.stringify({
           system_instruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 1500 },
+          generationConfig: {
+            temperature: opts.temperature ?? 0.7,
+            maxOutputTokens: opts.maxTokens ?? 1500,
+            ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
+          },
         }),
-        signal: AbortSignal.timeout(Math.min(14_000, left)),
+        signal: AbortSignal.timeout(Math.min(opts.perModelMs ?? 14_000, left)),
       });
     } catch (e) {
       lastErr = `${model}: ${(e as Error).message}`;

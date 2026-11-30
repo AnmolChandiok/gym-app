@@ -5,6 +5,8 @@ import { timeLabel } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
 import Icon from "./Icon";
 import { Section, ThemeToggle } from "./ui";
+import ImportPlan from "./ImportPlan";
+import AiNotify from "./AiNotify";
 
 interface Planned {
   slot: string;
@@ -41,6 +43,7 @@ interface Data {
   configured: boolean;
   reminders: boolean;
   essentialsOnly: boolean;
+  ai?: { on: boolean; spice: number; ready: boolean };
   phones: { id: string; label: string; service: string; added: string }[];
   today: Planned[];
   skipped: string[];
@@ -223,6 +226,10 @@ export default function Dashboard() {
 
         <div className="cols">
           <div className="col">
+            <ImportPlan appKey={key ?? ""} settings={data.settings} onToast={setToast} onChanged={() => load(key ?? "")} />
+
+            <AiNotify appKey={key ?? ""} on={!!data.ai?.on} spice={data.ai?.spice ?? 2} ready={!!data.ai?.ready} onToast={setToast} onChanged={() => load(key ?? "")} />
+
             <Section title="Send now" footer="Goes to every phone with reminders on. Max 60 characters for the title, 200 for the message.">
               <label className="row field">
                 <span className="grow">Title</span>

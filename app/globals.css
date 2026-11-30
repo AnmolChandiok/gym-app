@@ -1331,3 +1331,50 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .history-open small { font-size: 13px; color: var(--secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .history-when { font-size: 12px; color: var(--tertiary); flex-shrink: 0; align-self: flex-start; padding-top: 6px; }
 .bubble-col > .typing { height: 42px; min-height: 0; flex: none; align-items: center; align-self: flex-start; padding: 0 16px; }
+
+/* ---------- Dashboard: Import a plan ---------- */
+.import-box { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.import-source, .import-text {
+  width: 100%; border: 0; border-radius: 14px; background: var(--fill); color: var(--label); font: inherit; font-size: 16px;
+  padding: 11px 14px; outline: 0; box-sizing: border-box;
+}
+.import-text { resize: vertical; min-height: 150px; line-height: 1.45; font-size: 15px; }
+.import-source:focus, .import-text:focus { box-shadow: inset 0 0 0 1.5px var(--lg-tint); }
+.import-box .btn-filled { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.import-err { color: var(--red); font-size: 14px; margin: 0; }
+.import-preview { padding: 4px 16px 14px; border-top: 0.5px solid var(--separator); display: flex; flex-direction: column; gap: 10px; animation: rise 0.35s var(--ease-out) both; }
+.import-summary { font-size: 16px; font-weight: 600; margin: 10px 0 0; line-height: 1.4; }
+.import-warn { background: color-mix(in srgb, var(--red) 12%, transparent); border-radius: 14px; padding: 10px 14px; font-size: 14px; }
+.import-warn ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
+.import-part { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--fill); cursor: pointer; }
+.import-part input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--forest); flex-shrink: 0; }
+.import-part b { display: block; font-size: 15px; margin-bottom: 6px; }
+.import-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.import-day { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.import-day-key { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: var(--lime); color: #121614; font-size: 12px; font-weight: 700; }
+.import-day-title { font-size: 14px; font-weight: 600; }
+.import-task { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; }
+.import-notes { font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.import-current { border-top: 0.5px solid var(--separator); }
+
+/* ---------- Dashboard: Gemini notifications ---------- */
+.ai-spice { gap: 8px; }
+.ai-spice-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px;
+  background: var(--fill); color: var(--label); font-size: 13px; font-weight: 600; transition: transform 0.3s var(--ease-spring), background 0.2s;
+}
+.ai-spice-btn b { font-size: 15px; letter-spacing: -2px; }
+.ai-spice-btn.on { background: var(--lg-tint); color: #121614; }
+:root:not([data-theme="dark"]) .ai-spice-btn.on { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ai-spice-btn.on { color: #121614; } }
+.ai-spice-btn:active { transform: scale(0.95); }
+.ai-try { gap: 10px; }
+.ai-try select { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 0; background: var(--fill); color: var(--label); font: inherit; font-size: 15px; }
+.ai-preview { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; animation: rise 0.35s var(--ease-out) both; }
+.ai-notif {
+  padding: 12px 14px; border-radius: 20px; background: var(--lg-bg-strong); backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: inset 0 1px 0 var(--lg-edge), inset 0 0 0 0.5px var(--lg-rim), var(--lg-shadow); display: flex; flex-direction: column; gap: 2px;
+}
+.ai-notif-app { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--secondary); letter-spacing: 0.02em; margin-bottom: 4px; }
+.ai-notif b { font-size: 15px; }
+.ai-notif p { margin: 0; font-size: 15px; line-height: 1.35; }

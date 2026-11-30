@@ -2,7 +2,7 @@ import { cleanStreak, daysSinceGym, gymDates, gymDaysInMonth, gymDaysThisWeek, l
 import { addDays, daysBetween, isMonday } from "./dates";
 import BANK, { type Msg } from "./messages";
 import { gymDecision, timeLabel } from "./plan";
-import { PROGRAM } from "./program";
+import { DAY_ORDER, dayOf } from "./program";
 import { upcoming } from "./upcoming";
 import type { AppState } from "./types";
 
@@ -107,7 +107,7 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
 
   const vars = {
     name: st.name || "champ",
-    dayPlan: gd.gym ? `Day ${plan.day} · ${PROGRAM[plan.day].title}` : "Recovery day",
+    dayPlan: gd.gym ? `Day ${plan.day} · ${dayOf(plan.day).title}` : "Recovery day",
     since: since ?? null,
     toGo: Math.max(0, Math.round((w.weight - st.goalWeight) * 10) / 10),
     streak: weekStreak(s, date, st.gymPerWeek),
@@ -120,7 +120,7 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
     steps: steps.toLocaleString("en-IN"),
     stepsLeft: Math.max(0, st.stepsTarget - steps).toLocaleString("en-IN"),
     day: plan.day,
-    dayTitle: PROGRAM[plan.day].title,
+    dayTitle: dayOf(plan.day).title,
     gymTime: hhmmLabel(st.gymTime),
     next: nextLabel,
     month: gymDaysInMonth(s, date),
@@ -128,7 +128,7 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
     weekTarget: st.gymPerWeek,
     clean: cs,
     toUnlock: Math.max(0, 6 - cs),
-    tomorrow: tomorrowGym ? `Day ${plan.day === "A" ? "B" : plan.day === "B" ? "C" : "A"}` : "rest day",
+    tomorrow: tomorrowGym ? `Day ${DAY_ORDER[(DAY_ORDER.indexOf(plan.day) + 1) % DAY_ORDER.length]}` : "rest day",
     last: w.weight,
   };
 

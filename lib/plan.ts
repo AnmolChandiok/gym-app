@@ -11,7 +11,7 @@ import {
 } from "./compute";
 import { addDays, daysBetween, isMonday, weekStart } from "./dates";
 import { QUICK_FOODS, type QuickFood } from "./foods";
-import { PROGRAM } from "./program";
+import { dayOf } from "./program";
 import type { AppState } from "./types";
 
 export type IconName =
@@ -41,7 +41,8 @@ export type Action =
   | { kind: "steps" }
   | { kind: "workout" }
   | { kind: "checkin" }
-  | { kind: "clean" };
+  | { kind: "clean" }
+  | { kind: "task"; id: string };
 
 export type Status = "done" | "now" | "upcoming" | "missed";
 
@@ -289,6 +290,21 @@ export function dailyPlan(s: AppState, today: string, now: number): PlanItem[] {
     false,
   );
 
+  // Tasks from an imported plan (Dashboard → Import a plan).
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
+  for (const t of s.tasks ?? []) {
+    if (t.days?.length && !t.days.includes(dow)) continue;
+    if (t.gymDaysOnly && !gd.gym) continue;
+    if ((t.from && today < t.from) || (t.until && today > t.until)) continue;
+    const time = t.time && /^\d{2}:\d{2}$/.test(t.time) ? t.time : "09:00";
+    add(
+      { id: `task-${t.id}`, time, icon: "check", tint: "--teal", title: t.title, detail: t.detail ?? "From your plan · tap to tick off", action: { kind: "task", id: t.id } },
+      mins(time) - 30,
+      Math.min(mins("23:59"), mins(time) + 180),
+      !!daily.tasks?.includes(t.id),
+    );
+  }
+
   // Someone with no history yet hasn't "missed" anything — don't open their first day with warnings.
   const hasHistory = gymDates(s).length > 0 || Object.keys(s.weigh).length > 0 || Object.keys(s.food).some((d) => d < today);
   return raw
@@ -334,7 +350,7 @@ export function insights(s: AppState, today: string, now: number): Insight[] {
 
   if (gd.gym && !s.workout[today]) {
     const plan = sessionPlan(s, today);
-    const ups = PROGRAM[plan.day].exercises
+    const ups = dayOf(plan.day).exercises
       .filter((ex) => ex.kind === "weight")
       .map((ex) => ({ ex, sug: suggest(s, ex, plan, today) }))
       .filter(({ sug }) => sug.last && sug.kg > Math.max(...sug.last.map((x) => x.kg)));

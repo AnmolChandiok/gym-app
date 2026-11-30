@@ -2,7 +2,8 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
-import { DEFAULT_SETTINGS, type AppState, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
+import { applyProgram } from "./program";
+import { DEFAULT_SETTINGS, type AppState, type CustomTask, type ProgramDoc, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
 
 /**
  * Where data lives:
@@ -122,8 +123,11 @@ export async function saveSettings(s: Partial<Settings>) {
 }
 
 export async function loadState(): Promise<AppState> {
-  const d = await load();
+  const [d, program, tasks] = await Promise.all([load(), getProgram(), getTasks()]);
+  applyProgram(program);
   return {
+    program,
+    tasks,
     gym: [...d.gym],
     food: d.food,
     workout: d.workout,
@@ -339,4 +343,23 @@ export async function kvDel(key: string) {
   const d = read() as KvDb;
   if (d.kv) delete d.kv[key];
   await write(d);
+}
+
+// ---------- Imported program and tasks (Dashboard → Import a plan) ----------
+const PROGRAM_KEY = "gym:program";
+const TASKS_KEY = "gym:tasks";
+
+export async function getProgram(): Promise<ProgramDoc | null> {
+  return kvGet<ProgramDoc>(PROGRAM_KEY);
+}
+export async function saveProgram(p: ProgramDoc | null) {
+  if (p) await kvSet(PROGRAM_KEY, p);
+  else await kvDel(PROGRAM_KEY);
+  applyProgram(p);
+}
+export async function getTasks(): Promise<CustomTask[]> {
+  return (await kvGet<CustomTask[]>(TASKS_KEY)) ?? [];
+}
+export async function saveTasks(t: CustomTask[]) {
+  await kvSet(TASKS_KEY, t.slice(0, 60));
 }
