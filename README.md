@@ -52,6 +52,17 @@ Everything is in **`.data\db.json`** inside the app folder.
 Copy that file to Google Drive or a pen drive now and then. It is your whole history.
 To move to a new PC, copy the whole folder including `.data`.
 
+## Optional: host it on Vercel (works anywhere, free)
+
+1. On vercel.com, sign up with GitHub. Click **Add New → Project**, pick **gym-app**, then **Import**.
+2. Before deploying, open **Environment Variables** and add `APP_KEY` with a long password. This is required, because the Vercel link is public.
+3. Click **Deploy**.
+4. In the project, open **Storage → Create Database → Upstash for Redis**, choose the free plan, and **Connect** it to the project.
+5. Go to **Deployments**, open the **⋯** menu on the newest one, and choose **Redeploy**.
+6. Open the `.vercel.app` link in Safari on the iPhone, then **Share → Add to Home Screen**. Enter your password once.
+
+The Vercel copy has its own data. It doesn't share data with the copy on your PC.
+
 ## Optional: a password
 
 Anyone on your Wi-Fi can open the app. To require a password:
