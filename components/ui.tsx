@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useRef } from "react";
 import Icon, { type IconKey } from "./Icon";
 
 /** iOS grouped section: small header, rounded inset card, optional footer. */
@@ -208,4 +209,40 @@ export function RangeBars({ rows }: { rows: { label: string; sub: string; value:
       ))}
     </div>
   );
+}
+
+/**
+ * iOS-style swipe-down-to-close for bottom sheets. Spread `handle` on the grabber/header,
+ * put `ref` on the sheet. Drags past 120 px (or a quick flick) close it.
+ */
+export function useSheetDrag(onClose: () => void) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const start = useRef<{ y: number; t: number } | null>(null);
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("button, input, select, textarea")) return;
+    start.current = { y: e.clientY, t: performance.now() };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    if (ref.current) ref.current.style.transition = "none";
+  }, []);
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!start.current || !ref.current) return;
+    const dy = Math.max(0, e.clientY - start.current.y);
+    ref.current.style.transform = `translateY(${dy}px)`;
+  }, []);
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (!start.current || !ref.current) return;
+      const dy = Math.max(0, e.clientY - start.current.y);
+      const v = dy / Math.max(1, performance.now() - start.current.t);
+      start.current = null;
+      const el = ref.current;
+      el.style.transition = "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
+      if (dy > 120 || v > 0.6) {
+        el.style.transform = "translateY(100%)";
+        setTimeout(onClose, 220);
+      } else el.style.transform = "";
+    },
+    [onClose],
+  );
+  return { ref, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp } };
 }

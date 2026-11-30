@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isoDate } from "@/lib/dates";
-import type { AppState, Settings } from "@/lib/types";
-import Today from "./Today";
+import type { AppState, PlanUpdate, Settings } from "@/lib/types";
+import Today, { type PresenceView } from "./Today";
 import Logs from "./Logs";
 import Progress from "./Progress";
 import Icon from "./Icon";
 import { nowMinutes } from "@/lib/plan";
-import { currentPosition, distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
+import { distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
 
 export type SaveOp =
   | { type: "gym"; date: string; on: boolean }
@@ -70,6 +70,17 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("today");
   const [go, setGo] = useState<string | null>(null);
+  const [plan, setPlan] = useState<PlanUpdate[]>([]);
+  const [presence, setPresence] = useState<PresenceView | null>(null);
+  const [plusOne, setPlusOne] = useState(0);
+  const [compact, setCompact] = useState(false);
+
+  // iOS-style large title: a compact bar fades in once the big title scrolls away.
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 64);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [today, setToday] = useState(() => isoDate());
   const [now, setNow] = useState(() => nowMinutes());
 
@@ -118,6 +129,10 @@ export default function App() {
     }
     setState(j.state);
     writeCache(j.state);
+    fetch("/api/plan", { headers: { "x-app-key": k } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => p && setPlan(p.updates))
+      .catch(() => {});
     setStorageMissing(Boolean(j.storageMissing));
     setNeedKey(false);
     setError(null);
@@ -149,31 +164,76 @@ export default function App() {
     };
   }, [load]);
 
-  // Location check-in: when the app opens near the saved gym spot, mark today as a gym day.
-  const checkedRef = useRef<string | null>(null);
-  const checkingRef = useRef(false);
+  // Gym presence: while the app is open and location is allowed, tell the server you're at
+  // the gym. After 15 minutes there, the server logs the gym day (+1). Leaving before that cancels.
+  const pingRef = useRef(0);
+  const insideRef = useRef(false);
+  const gymCountRef = useRef<number | null>(null);
+  const st = state?.settings;
   useEffect(() => {
-    if (!state || key === null) return;
-    const st = state.settings;
-    if (!st.autoCheckin || !st.gymLat || state.gym.includes(today) || checkedRef.current === today || checkingRef.current) return;
-    checkingRef.current = true;
-    (async () => {
+    if (!st?.autoCheckin || !st.gymLat || key === null) return;
+    let watch: number | null = null;
+    let stopped = false;
+    const ping = async (event: "here" | "leave") => {
       try {
-        if ((await locationPermission()) !== "granted") return; // never prompt on open; only from Settings
-        const pos = await currentPosition(15000);
-        const d = distanceM(pos.coords.latitude, pos.coords.longitude, st.gymLat, st.gymLng);
-        if (d <= st.gymRadius + Math.min(pos.coords.accuracy, 100)) {
-          await saveRef.current?.({ type: "gym", date: today, on: true });
-          setNotice("📍 You're at the gym — today is logged as a gym day.");
+        const r = await fetch("/api/presence", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-app-key": keyRef.current ?? "" },
+          body: JSON.stringify({ event }),
+        }).then((x) => x.json());
+        if (stopped) return;
+        setPresence({ atGym: !!r.atGym, minutesLeft: r.minutesLeft, alreadyLogged: r.alreadyLogged });
+        if (r.logged) {
+          setNotice(`+1 gym day 💪 ${r.gymDaysThisMonth ?? ""} this month`);
+          load(keyRef.current ?? "");
         }
-        checkedRef.current = today; // a completed check (in range or not); failures retry next time
       } catch {
-        // No fix: skip for now; it retries the next time the app comes back to the foreground.
-      } finally {
-        checkingRef.current = false;
+        // offline: try again on the next position update
       }
-    })();
-  }, [state, key, today]);
+    };
+    const onPos = (pos: GeolocationPosition) => {
+      const d = distanceM(pos.coords.latitude, pos.coords.longitude, st.gymLat, st.gymLng);
+      const slack = Math.min(pos.coords.accuracy, 100);
+      const inside = d <= st.gymRadius + slack;
+      const clearlyOut = d > st.gymRadius + slack + 150;
+      const t = Date.now();
+      if (inside && (!insideRef.current || t - pingRef.current > 60_000)) {
+        insideRef.current = true;
+        pingRef.current = t;
+        ping("here");
+      } else if (clearlyOut && insideRef.current) {
+        insideRef.current = false;
+        ping("leave");
+      } else if (!inside) setPresence((p) => (p?.atGym ? p : { atGym: false }));
+    };
+    const startWatch = async () => {
+      if ((await locationPermission()) !== "granted" || stopped || document.visibilityState !== "visible") return;
+      watch = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy: true, maximumAge: 30_000, timeout: 30_000 });
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible") {
+        if (watch === null) startWatch();
+      } else if (watch !== null) {
+        navigator.geolocation.clearWatch(watch);
+        watch = null;
+      }
+    };
+    startWatch();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stopped = true;
+      document.removeEventListener("visibilitychange", onVis);
+      if (watch !== null) navigator.geolocation.clearWatch(watch);
+    };
+  }, [st?.autoCheckin, st?.gymLat, st?.gymLng, st?.gymRadius, key, load]);
+
+  // Celebrate whenever the gym-day count goes up (check-in, automation or a logged workout).
+  useEffect(() => {
+    if (!state) return;
+    const n = new Set([...state.gym, ...Object.keys(state.workout)]).size;
+    if (gymCountRef.current !== null && n > gymCountRef.current) setPlusOne((x) => x + 1);
+    gymCountRef.current = n;
+  }, [state]);
 
   // Refresh when the app comes back to the foreground (e.g. after the Cult automation ran).
   useEffect(() => {
@@ -279,6 +339,14 @@ export default function App() {
           {notice}
         </div>
       )}
+      <div className={`navbar ${compact ? "show" : ""}`} aria-hidden={!compact}>
+        <b>{tab === "today" ? "Today" : tab === "logs" ? "Logs" : "Progress"}</b>
+      </div>
+      {plusOne > 0 && (
+        <div key={plusOne} className="plus-one" aria-hidden="true">
+          +1
+        </div>
+      )}
       <main key={tab} className="screen">
         {tab === "today" && (
           <Today
@@ -287,6 +355,10 @@ export default function App() {
             today={today}
             now={now}
             go={go}
+            appKey={key}
+            presence={presence}
+            plan={plan}
+            onNotice={setNotice}
             onGoDone={() => setGo(null)}
             onProgress={() => setTab("progress")}
             onLogs={() => setTab("logs")}
@@ -299,6 +371,7 @@ export default function App() {
             save={save}
             today={today}
             appKey={key}
+            plan={plan}
             onNotice={setNotice}
             onLogout={
               key

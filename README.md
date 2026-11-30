@@ -51,6 +51,21 @@ This only works while the phone is on your home Wi-Fi and the app is running on 
 - **Reminders** (iPhone: open the app from the Home Screen first): breakfast protein at 7:30, gym day 30 minutes before your gym time, a warning after 4 days without the gym, the Monday weigh-in, and closing the day at 10:30 PM. Reminders skip anything you've already done. They run from a Vercel schedule every 15 minutes, so each can arrive up to about 15–30 minutes late.
 - **Gym check-in by location:** at the gym, tap "I'm at the gym — save this spot". After that, opening the app within 200 m of that spot logs a gym day. It only checks when the app is open. For check-in without opening the app, use the Shortcuts automation (Phase 2).
 
+## Gym day logs itself after 15 minutes at Cult
+
+Your gym spot is preset to Cult Rajouri Garden (Plus Code J4W8+CR, Delhi).
+- **App open:** with location allowed, staying 15 minutes within 150 m logs the gym day (+1).
+- **App closed (recommended):** add two iPhone Shortcuts automations.
+  1. Shortcuts → Automation → **+** → **Arrive** → choose Cult Rajouri Garden → **Run Immediately**.
+  2. Action **Get Contents of URL**: `https://gym-app-bay-zeta.vercel.app/api/presence`, Method **POST**, Header `x-app-key` = your password, Request Body **JSON** with `event` = `arrive`.
+  3. Repeat with **Leave** and `event` = `leave`.
+
+  A stay of 15+ minutes logs the day: on leaving, or by the 15-minute check if you're still there. You get a "+1 gym day" notification. Short visits don't count.
+
+## Plan updates
+
+Changes you and Claude agree on in chat are posted to the app (Today → Plan updates, Progress → Plan updates). If they change a target, such as protein or the goal date, the new value applies automatically.
+
 ## Your data
 
 Everything is in **`.data\db.json`** inside the app folder.

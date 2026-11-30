@@ -1,0 +1,32 @@
+import { authorized, unauthorized } from "@/lib/auth";
+import { handlePresence, type PresenceEvent } from "@/lib/presence";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * POST /api/presence {"event":"arrive"|"leave"|"here"}  (header x-app-key)
+ * Used by the open app and by iPhone Shortcuts "Arrive"/"Leave" automations.
+ * A gym day is logged after 15 minutes at the gym.
+ */
+export async function POST(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const body = await req.json().catch(() => ({}));
+  const url = new URL(req.url);
+  const ev = String(body?.event ?? url.searchParams.get("event") ?? "");
+  if (!["arrive", "here", "leave"].includes(ev)) return Response.json({ error: "event must be arrive, here or leave" }, { status: 400 });
+  const r = await handlePresence(ev as PresenceEvent);
+  const message = r.logged
+    ? `+1 gym day 💪 ${r.gymDaysThisMonth ?? ""} this month`
+    : ev === "leave"
+      ? "Left the gym"
+      : r.alreadyLogged
+        ? "Gym day already logged today ✅"
+        : `At the gym — logs in ${r.minutesLeft ?? 15} min`;
+  return Response.json({ ...r, message });
+}
+
+export async function GET(req: Request) {
+  if (!authorized(req)) return unauthorized();
+  const { getPresence } = await import("@/lib/db");
+  return Response.json(await getPresence());
+}

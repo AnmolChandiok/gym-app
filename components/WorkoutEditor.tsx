@@ -7,7 +7,7 @@ import { DAY_ORDER, PAIN_LABELS, PROGRAM } from "@/lib/program";
 import type { AppState, DayKey, PainKey, SetLog, WorkoutLog } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { Pill } from "./ui";
+import { Pill, useSheetDrag } from "./ui";
 
 function initialSets(s: AppState, date: string, day: DayKey): Record<string, SetLog[]> {
   const plan = sessionPlan(s, date, day);
@@ -63,6 +63,7 @@ export default function WorkoutEditor({
     onClose();
   };
 
+  const drag = useSheetDrag(onClose);
   const totalSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.reps > 0).length, 0);
   const doneSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.done).length, 0);
   const toggleDone = (exId: string, i: number) =>
@@ -70,9 +71,9 @@ export default function WorkoutEditor({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" />
-        <div className="sheet-nav">
+      <div className="sheet" ref={drag.ref} onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" {...drag.handle} />
+        <div className="sheet-nav" {...drag.handle}>
           <button className="text-btn" onClick={onClose}>
             Cancel
           </button>

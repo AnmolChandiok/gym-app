@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   cleanState,
   cleanStreak,
@@ -15,14 +15,28 @@ import {
   suggest,
   weekStreak,
 } from "@/lib/compute";
-import { addDays } from "@/lib/dates";
+import { addDays, prettyDate } from "@/lib/dates";
+import {
+  currentPosition,
+  enablePush,
+  hasPushSubscription,
+  isIOS,
+  isStandalone,
+  locationError,
+  locationPermission,
+  notificationPermission,
+  pushSupported,
+  type Perm,
+} from "@/lib/device";
 import { QUICK_FOODS } from "@/lib/foods";
 import { dailyPlan, gymDecision, insights, timeLabel, upNext, type Action, type PlanItem } from "@/lib/plan";
 import { PROGRAM } from "@/lib/program";
-import type { AppState, DailyLog, FoodEntry } from "@/lib/types";
+import { fmtMonth, goalView, upcoming } from "@/lib/upcoming";
+import type { AppState, DailyLog, FoodEntry, PlanUpdate } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { ArrowBtn, BarChart, HatchBar, MiniRing, Pill, Section, Switch, Tile } from "./ui";
+import { uploadPhoto } from "./Photos";
+import { ArrowBtn, BarChart, HatchBar, MiniRing, Pill, Section, Switch, Tile, useSheetDrag } from "./ui";
 import WorkoutEditor from "./WorkoutEditor";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -33,27 +47,45 @@ const clock = () => {
 
 type SheetKind = "weigh" | "sleep" | "steps" | "clean" | null;
 
+export interface PresenceView {
+  atGym: boolean;
+  minutesLeft?: number;
+  alreadyLogged?: boolean;
+}
+
 export default function Today({
   s,
   save,
   today,
   now,
   go,
+  appKey,
+  presence,
+  plan: planUpdates,
   onGoDone,
   onProgress,
   onLogs,
+  onNotice,
 }: {
   s: AppState;
   save: Save;
   today: string;
   now: number;
   go: string | null;
+  appKey: string;
+  presence: PresenceView | null;
+  plan: PlanUpdate[];
   onGoDone: () => void;
   onProgress: () => void;
   onLogs: () => void;
+  onNotice: (m: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<SheetKind>(null);
+  const [showDone, setShowDone] = useState(false);
+  const [allNotes, setAllNotes] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   const st = s.settings;
   const since = daysSinceGym(s, today);
   const wentToday = gymDates(s).includes(today);
@@ -68,14 +100,27 @@ export default function Today({
   const notes = insights(s, today, now);
   const clean = cleanState(s, today);
   const cs = cleanStreak(s, today);
+  const next = upNext(items);
+  const doneCount = items.filter((i) => i.status === "done").length;
+  const isNew = gymDates(s).length === 0 && Object.keys(s.weigh).length === 0 && Object.keys(s.workout).length === 0;
+  const water = daily.water ?? 0;
+  const steps = daily.steps ?? 0;
+  const exDone = logged ? Object.keys(logged.sets).length : 0;
+  const exTotal = PROGRAM[plan.day].exercises.length;
+  const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
+  const goal = goalView(s, today);
+  const soon = upcoming(s, today);
+  const goalPct = Math.max(0, Math.min(1, (goal.start - goal.now) / Math.max(0.1, goal.start - goal.goal)));
 
-  const addFood = (f: Omit<FoodEntry, "id">) =>
+  const addFood = (f: Omit<FoodEntry, "id">) => {
     save({ type: "food", date: today, value: [...food, { ...f, id: uid(), t: clock() }] });
+  };
+  const byName = (n: string) => QUICK_FOODS.find((f) => f.name === n)!;
 
   const run = (a?: Action) => {
     if (!a) return;
     if (a.kind === "workout") setEditing(true);
-    else if (a.kind === "water") setDaily({ water: (daily.water ?? 0) + 0.5 });
+    else if (a.kind === "water") setDaily({ water: water + 0.5 });
     else if (a.kind === "food") document.getElementById("protein")?.scrollIntoView({ behavior: "smooth", block: "start" });
     else if (a.kind === "checkin") save({ type: "gym", date: today, on: true });
     else setSheet(a.kind);
@@ -91,65 +136,197 @@ export default function Today({
     onGoDone();
   }, [go, onGoDone]);
 
-  const [showDone, setShowDone] = useState(false);
-  const [allNotes, setAllNotes] = useState(false);
-  const isNew = gymDates(s).length === 0 && Object.keys(s.weigh).length === 0 && Object.keys(s.workout).length === 0;
-  const next = upNext(items);
-  const doneCount = items.filter((i) => i.status === "done").length;
-
-  const [filter, setFilter] = useState<"all" | "food" | "training" | "recovery">("all");
-  const groups: Record<string, string[]> = {
-    food: ["breakfast", "lunch", "dinner", "water", "log"],
-    training: ["gym", "recovery", "steps", "weigh"],
-    recovery: ["sleep", "bed", "recovery", "water"],
+  const onPhoto = async (f?: File) => {
+    if (!f) return;
+    setPhotoBusy(true);
+    try {
+      const r = await uploadPhoto(f, appKey, latestWeight(s).weight);
+      onNotice(`📸 Progress photo saved · ${r.originalKb} KB → ${r.savedKb} KB`);
+    } catch (e) {
+      onNotice(`Couldn't save the photo: ${(e as Error).message}`);
+    } finally {
+      setPhotoBusy(false);
+      if (photoInput.current) photoInput.current.value = "";
+    }
   };
-  const shown = filter === "all" ? items : items.filter((i) => groups[filter].includes(i.id));
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const dateLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
-  const exDone = logged ? Object.keys(logged.sets).length : 0;
-  const exTotal = PROGRAM[plan.day].exercises.length;
-  const water = daily.water ?? 0;
-  const steps = daily.steps ?? 0;
-  const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
-  const nextFood = QUICK_FOODS.slice().sort((a, b) => b.protein / b.kcal - a.protein / a.kcal)[0];
+  const subtitle = `${gd.gym ? `${dayTitle(plan.day)}` : "Recovery day"} · ${
+    since === null ? "no gym days yet" : since === 0 ? "gym today ✓" : `${since} day${since > 1 ? "s" : ""} since gym`
+  }`;
 
   return (
     <>
-      <header className="greet">
-        <span className="avatar" aria-hidden="true">
-          <Icon name="dumbbell" size={20} stroke={2.4} />
-        </span>
+      {/* ---------- Large title ---------- */}
+      <header className="nav-large">
         <div className="grow">
-          <span className="greet-small">{greeting}</span>
-          <b>
-            {latestWeight(s).weight} → {st.goalWeight} kg
-          </b>
+          <p className="eyebrow">{new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</p>
+          <h1>Today</h1>
+          <p className="nav-sub">{subtitle}</p>
         </div>
-        <ArrowBtn label="See progress" light onClick={onProgress} />
+        <button className="goal-ring-btn" onClick={onProgress} aria-label={`Progress: ${Math.round(goalPct * 100)}% of the way to ${goal.goal} kg`}>
+          <MiniRing value={goalPct} size={48} stroke={6} />
+          <span>{Math.round(goalPct * 100)}%</span>
+        </button>
       </header>
 
-      <span className="date-pill">{dateLabel}</span>
-      <h1 className="display">
-        Today,
-        <br />
-        {gd.gym ? PROGRAM[plan.day].title : "Recovery"}
-      </h1>
-      <div className="meta-row">
-        <LastDays s={s} today={today} />
-        <span>
-          <b>{since === null ? "No gym days yet" : since === 0 ? "Gym today" : `${since} day${since > 1 ? "s" : ""} since gym`}</b>
-          <br />
-          {gymDaysThisWeek(s, today)}/{st.gymPerWeek} this week · {gymDaysInMonth(s, today)} this month · {weekStreak(s, today, st.gymPerWeek)}w streak
-        </span>
+      <PermissionCard appKey={appKey} save={save} onNotice={onNotice} />
+
+      {presence?.atGym && !wentToday && (
+        <div className="presence" role="status">
+          <span className="presence-dot" aria-hidden="true" />
+          <div className="grow">
+            <b>At Cult Rajouri Garden</b>
+            <span>
+              {presence.minutesLeft ? `Gym day logs itself in ${presence.minutesLeft} min` : "Logging your gym day…"}
+            </span>
+          </div>
+          <button className="pill-btn" onClick={() => save({ type: "gym", date: today, on: true })}>
+            Log now
+          </button>
+        </div>
+      )}
+
+      {since !== null && since >= 4 && !wentToday && (
+        <div className="alert">
+          <Icon name="warn" size={20} stroke={2.2} />
+          <div>
+            <b>{since} days without the gym</b>
+            <p>Don&apos;t let the gap grow. A 30-minute restart session still counts.</p>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- Glance + quick entry ---------- */}
+      <div className="glance">
+        <div className="gtile lime">
+          <div className="gtile-head">
+            <span>Protein</span>
+            <b>
+              {protein}
+              <small>/{st.proteinTarget}g</small>
+            </b>
+          </div>
+          <HatchBar value={protein / st.proteinTarget} />
+          <div className="gtile-actions">
+            <button className="pill-btn" onClick={() => addFood(byName("Whey scoop"))} aria-label="Add a whey scoop, 24 grams">
+              + Whey
+            </button>
+            <button className="pill-btn" onClick={() => addFood(byName("3 eggs"))} aria-label="Add 3 eggs, 18 grams">
+              + Eggs
+            </button>
+          </div>
+        </div>
+        <div className="gtile forest">
+          <div className="gtile-head">
+            <span>{gd.gym ? `Day ${plan.day}` : "Workout"}</span>
+            <b>
+              {exDone}
+              <small>/{exTotal}</small>
+            </b>
+          </div>
+          <HatchBar value={exDone / exTotal} className="on-dark" />
+          <div className="gtile-actions">
+            <button className="pill-btn" onClick={() => setEditing(true)}>
+              {logged ? "Edit" : "Start"}
+            </button>
+            <button
+              className={`pill-btn ghost-dark ${wentToday ? "on" : ""}`}
+              onClick={() => save({ type: "gym", date: today, on: !wentToday })}
+              aria-pressed={wentToday}
+            >
+              {wentToday ? "✓ Gym" : "Check in"}
+            </button>
+          </div>
+        </div>
+        <div className="gtile mint">
+          <div className="gtile-head">
+            <span>Water</span>
+            <b>
+              {water}
+              <small>/{st.waterTarget}L</small>
+            </b>
+          </div>
+          <HatchBar value={water / st.waterTarget} />
+          <div className="gtile-actions">
+            <button className="pill-btn" onClick={() => setDaily({ water: water + 0.5 })}>
+              + 0.5 L
+            </button>
+            <button className="pill-btn ghost" onClick={() => setDaily({ water: Math.max(0, water - 0.5) })} aria-label="Remove half a litre">
+              −
+            </button>
+          </div>
+        </div>
+        <div className="gtile peach">
+          <div className="gtile-head">
+            <span>Steps</span>
+            <b>
+              {steps >= 1000 ? `${(steps / 1000).toFixed(1)}k` : steps}
+              <small>/{st.stepsTarget / 1000}k</small>
+            </b>
+          </div>
+          <HatchBar value={steps / st.stepsTarget} />
+          <div className="gtile-actions">
+            <button className="pill-btn" onClick={() => setSheet("steps")}>
+              Log steps
+            </button>
+          </div>
+        </div>
       </div>
+
+      <div className="quick" role="toolbar" aria-label="Quick log">
+        <button onClick={() => run({ kind: "food" })}>
+          <span>
+            <Icon name="fork" size={20} />
+          </span>
+          Food
+        </button>
+        <button onClick={() => setSheet("weigh")}>
+          <span>
+            <Icon name="scale" size={20} />
+          </span>
+          Weigh-in
+        </button>
+        <button onClick={() => photoInput.current?.click()} disabled={photoBusy}>
+          <span>
+            <Icon name="sparkle" size={20} />
+          </span>
+          {photoBusy ? "Saving…" : "Photo"}
+        </button>
+        <button onClick={() => setSheet("sleep")}>
+          <span>
+            <Icon name="moon" size={20} />
+          </span>
+          Sleep
+        </button>
+        <button onClick={() => setSheet("clean")}>
+          <span>
+            <Icon name="check" size={20} />
+          </span>
+          Close day
+        </button>
+      </div>
+      <input ref={photoInput} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
+
+      {/* ---------- Do now ---------- */}
+      <button className="now-card" onClick={() => run(next?.action)} disabled={!next?.action}>
+        <div className="grow">
+          <span className="now-label">{next ? (next.status === "now" ? "Do now" : `Next · ${timeLabel(next.time)}`) : "Day complete"}</span>
+          <b className="now-title">{next ? next.title : "Everything's done"}</b>
+          <span className="now-detail">{next ? next.detail : "Sleep by 11 and go again tomorrow."}</span>
+        </div>
+        <div className="now-ring">
+          <MiniRing value={doneCount / items.length} size={52} stroke={7} />
+          <span>
+            {doneCount}/{items.length}
+          </span>
+        </div>
+      </button>
 
       {isNew && (
         <section className="welcome">
           <div className="welcome-head">
             <Icon name="sparkle" size={18} stroke={2.2} />
-            <b>Welcome — 3 quick steps</b>
+            <b>Get set up</b>
           </div>
           <ol>
             <li>
@@ -165,8 +342,8 @@ export default function Today({
               </button>
             </li>
             <li>
-              <button onClick={onProgress}>
-                <span>Turn on reminders and gym check-in</span>
+              <button onClick={() => photoInput.current?.click()}>
+                <span>Take a before photo</span>
                 <Icon name="chevron" size={16} />
               </button>
             </li>
@@ -174,362 +351,248 @@ export default function Today({
         </section>
       )}
 
-      {since !== null && since >= 4 && !wentToday && (
-        <div className="alert">
-          <Icon name="warn" size={20} stroke={2.2} />
-          <div>
-            <b>{since} days without the gym</b>
-            <p>Don&apos;t let the gap grow. A 30-minute restart session still counts.</p>
-          </div>
-        </div>
-      )}
-
-      {/* Do now */}
-      <button className="now-card" onClick={() => run(next?.action)} disabled={!next?.action}>
-        <div className="grow">
-          <span className="now-label">
-            {next ? (next.status === "now" ? "Do now" : `Next · ${timeLabel(next.time)}`) : "Day complete"}
-          </span>
-          <b className="now-title">{next ? next.title : "Everything's done"}</b>
-          <span className="now-detail">{next ? next.detail : "Sleep by 11 and go again tomorrow."}</span>
-        </div>
-        <div className="now-ring">
-          <MiniRing value={doneCount / items.length} size={52} stroke={7} />
-          <span>
-            {doneCount}/{items.length}
-          </span>
-        </div>
-      </button>
-
-      {/* Chips */}
-      <div className="chips" role="tablist">
-        {(
-          [
-            ["all", "All"],
-            ["food", "Food"],
-            ["training", "Training"],
-            ["recovery", "Recovery"],
-          ] as const
-        ).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={filter === k} className={`chip ${filter === k ? "on" : ""}`} onClick={() => setFilter(k)}>
-            {l}
-          </button>
-        ))}
-      </div>
-
-      {/* Big cards */}
-      <div className="cards-scroll">
-        {(filter === "all" || filter === "food") && (
-          <div className="bcard lime">
-            <div className="bcard-head">
-              <b>Protein</b>
-              <ArrowBtn label="Add food" onClick={() => run({ kind: "food" })} />
-            </div>
-            <span className="bcard-sub">Your progress</span>
-            <div className="bcard-big">
-              {pct(protein / st.proteinTarget)}
-              <small>%</small>
-            </div>
-            <HatchBar value={protein / st.proteinTarget} />
-            <div className="bcard-foot">
-              <button className="pill-btn" onClick={() => addFood(nextFood)} aria-label={`Add ${nextFood.name}`}>
-                + {nextFood.label}
-              </button>
-              <span className="nowrap">
-                {protein}/{st.proteinTarget} g
-              </span>
-            </div>
-          </div>
-        )}
-        {(filter === "all" || filter === "training") && (
-          <div className="bcard forest">
-            <div className="bcard-head">
-              <b>{gd.gym ? `Day ${plan.day}` : "Workout"}</b>
-              <ArrowBtn label="Open workout" light onClick={() => setEditing(true)} />
-            </div>
-            <span className="bcard-sub">{gd.gym ? PROGRAM[plan.day].title : "Optional today"}</span>
-            <div className="bcard-big">
-              {exDone}
-              <small>/{exTotal}</small>
-            </div>
-            <HatchBar value={exDone / exTotal} className="on-dark" />
-            <div className="bcard-foot">
-              <button className="pill-btn" onClick={() => setEditing(true)}>
-                {logged ? "Edit" : "Start"}
-              </button>
-              <span>
-                <Pill mode={plan.mode} />
-              </span>
-            </div>
-          </div>
-        )}
-        {(filter === "all" || filter === "food" || filter === "recovery") && (
-          <div className="bcard mint">
-            <div className="bcard-head">
-              <b>Water</b>
-              <ArrowBtn label="Add half a litre" onClick={() => setDaily({ water: water + 0.5 })} />
-            </div>
-            <span className="bcard-sub">Your progress</span>
-            <div className="bcard-big">
-              {water}
-              <small>/{st.waterTarget} L</small>
-            </div>
-            <HatchBar value={water / st.waterTarget} />
-            <div className="bcard-foot">
-              <button className="pill-btn" onClick={() => setDaily({ water: water + 0.5 })}>
-                + 0.5 L
-              </button>
-              <button className="pill-btn ghost" onClick={() => setDaily({ water: Math.max(0, water - 0.5) })} aria-label="Remove half a litre">
-                −
-              </button>
-            </div>
-          </div>
-        )}
-        {(filter === "all" || filter === "training" || filter === "recovery") && (
-          <div className="bcard peach">
-            <div className="bcard-head">
-              <b>Steps</b>
-              <ArrowBtn label="Log steps" onClick={() => setSheet("steps")} />
-            </div>
-            <span className="bcard-sub">Your progress</span>
-            <div className="bcard-big">
-              {pct(steps / st.stepsTarget)}
-              <small>%</small>
-            </div>
-            <HatchBar value={steps / st.stepsTarget} />
-            <div className="bcard-foot">
-              <button className="pill-btn" onClick={() => setSheet("steps")}>
-                Log
-              </button>
-              <span className="nowrap">{steps.toLocaleString("en-IN")}</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Plan */}
       <div className="cols">
-      <div className="col">
-      <Section title="Your day" footer="Ticks happen by themselves as you log. Tap a row to do it.">
-        {shown.some((i) => i.status === "done") && (
-          <button className="row done-toggle" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}>
-            <span className="status done" aria-hidden="true">
-              <Icon name="check" size={14} stroke={3} />
-            </span>
-            <span className="grow secondary">
-              {shown.filter((i) => i.status === "done").length} done
-            </span>
-            <span className="secondary small">{showDone ? "Hide" : "Show"}</span>
-            <Icon name="chevron" size={16} className={`chev ${showDone ? "rot" : ""}`} />
-          </button>
-        )}
-        {shown
-          .filter((it) => showDone || it.status !== "done")
-          .map((it, i) => (
-            <PlanRow key={it.id} it={it} i={i} onClick={() => run(it.action)} />
-          ))}
-      </Section>
-
-      {notes.length > 0 && (
-        <Section
-          title="Insights"
-          action={
-            notes.length > 3 ? (
-              <button className="text-btn small-btn" onClick={() => setAllNotes(!allNotes)}>
-                {allNotes ? "Fewer" : `All ${notes.length}`}
+        <div className="col">
+          {/* ---------- Today ---------- */}
+          <Section title="To do today" footer="Ticks happen by themselves as you log. Tap a row to do it.">
+            {items.some((i) => i.status === "done") && (
+              <button className="row done-toggle" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}>
+                <span className="status done" aria-hidden="true">
+                  <Icon name="check" size={14} stroke={3} />
+                </span>
+                <span className="grow secondary">{items.filter((i) => i.status === "done").length} done</span>
+                <span className="secondary small">{showDone ? "Hide" : "Show"}</span>
+                <Icon name="chevron" size={16} className={`chev ${showDone ? "rot" : ""}`} />
               </button>
-            ) : undefined
-          }
-        >
-          {(allNotes ? notes : notes.slice(0, 3)).map((n, i) => (
-            <div key={i} className="row insight">
-              <Tile icon={n.icon} tint={n.tint} size={28} />
-              <span className="grow">{n.text}</span>
-            </div>
-          ))}
-        </Section>
-      )}
+            )}
+            {items
+              .filter((it) => showDone || it.status !== "done")
+              .map((it, i) => (
+                <PlanRow key={it.id} it={it} i={i} onClick={() => run(it.action)} />
+              ))}
+          </Section>
 
-      {/* Daily activities */}
-      <div className="activities">
-        <div className="act-head">
-          <h2 className="display-sm">
-            Daily
-            <br />
-            Activities
-          </h2>
-          <span className="secondary small">{new Date().toLocaleDateString("en-IN", { weekday: "long" })}</span>
-        </div>
-        <div className="act-stats">
-          <div>
-            <span className="secondary small">Calories</span>
-            <b>
-              {kcal.toLocaleString("en-IN")}
-              <small> / {st.kcalTarget.toLocaleString("en-IN")}</small>
-            </b>
-          </div>
-          <div className="right">
-            <span className="secondary small">Steps</span>
-            <b className="huge">{steps.toLocaleString("en-IN")}</b>
-          </div>
-        </div>
-        <div className="tile-grid">
-          <div className="stile light">
-            <div className="stile-head">
-              <span>
-                <Icon name="scale" size={16} stroke={2.2} /> Weight
-              </span>
-              <ArrowBtn label="Log weigh-in" onClick={() => setSheet("weigh")} />
-            </div>
-            <div className="stile-big">
-              {latestWeight(s).weight}
-              <small>kg</small>
-            </div>
-            <span className="tag">{Math.round((latestWeight(s).weight - st.goalWeight) * 10) / 10} kg to go</span>
-          </div>
-          <div className="stile forest">
-            <div className="stile-head">
-              <span>
-                <Icon name="check" size={16} stroke={2.4} /> Clean
-              </span>
-              <ArrowBtn label="Close the day" light onClick={() => setSheet("clean")} />
-            </div>
-            <div className="stile-big">
-              {cs}
-              <small>/6 days</small>
-            </div>
-            <span className="tag light">{daily.cheat ? "Cheat used" : cs >= 6 ? "Cheat unlocked" : clean.auto ? "Auto" : clean.clean ? "Clean today" : "Not clean"}</span>
-          </div>
-        </div>
-        <WeekBars s={s} today={today} />
-      </div>
-      </div>
-      <div className="col">
-
-      {/* Workout */}
-      <Section
-        title={gd.gym ? "Workout" : "Recovery day"}
-        action={
-          <button className={`text-btn checkin-btn ${wentToday ? "green" : ""}`} onClick={() => save({ type: "gym", date: today, on: !wentToday })}>
-            <Icon name={wentToday ? "check" : "pin"} size={15} stroke={2.4} /> {wentToday ? "Checked in" : "I'm at the gym"}
-          </button>
-        }
-        footer={gd.gym ? plan.reason : `${gd.why}. Want to train anyway? Today's session is below.`}
-      >
-        <div className="row workout-head">
-          <div className="grow">
-            <b>{dayTitle(plan.day)}</b>
-            <div className="secondary small">
-              <Pill mode={plan.mode} /> {plan.sets} sets · week {plan.week} of 8
-            </div>
-          </div>
-          <ArrowBtn label="Open workout" onClick={() => setEditing(true)} />
-        </div>
-        {PROGRAM[plan.day].exercises.map((ex) => {
-          const sug = suggest(s, ex, plan, today);
-          const done = logged?.sets[ex.id];
-          const up = sug.last && sug.kg > Math.max(...sug.last.map((x) => x.kg));
-          return (
-            <div key={ex.id} className="row ex-row">
-              <div className="grow">
-                <div>{ex.name}</div>
-                <div className="secondary small">
-                  {done?.length ? <span className="green">✓ {ex.kind === "cardio" ? `${done[0].reps} min` : done.map((x) => `${x.kg}×${x.reps}`).join(" · ")}</span> : sug.note}
+          {/* ---------- Upcoming ---------- */}
+          <Section title="Upcoming" footer="If you follow the plan. Gym days spread out to hit 3 a week with rest in between.">
+            {soon.length === 0 && <div className="row secondary">Nothing planned this week.</div>}
+            {soon.map((u, i) => (
+              <div key={`${u.date}-${u.title}`} className="row up-row" style={{ "--i": i } as React.CSSProperties}>
+                <span className="up-date">
+                  <b>{new Date(`${u.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</b>
+                  <span>{Number(u.date.slice(8))}</span>
+                </span>
+                <Tile icon={u.icon} tint={u.tint} size={30} />
+                <div className="grow">
+                  <div className="plan-title">{u.title}</div>
+                  <div className="secondary small">{u.detail}</div>
                 </div>
               </div>
-              <div className="ex-target">
-                {ex.kind === "cardio" ? (
-                  <b>{plan.mode === "full" ? ex.reps[1] : ex.reps[0]} min</b>
-                ) : (
-                  <>
-                    <b>
-                      {sug.kg} kg {up && <span className="up">▲</span>}
-                    </b>
-                    <span className="secondary small">
-                      {plan.sets}×{ex.reps[0]}–{ex.reps[1]}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
-        <div className="row">
-          <button className="btn-filled" onClick={() => setEditing(true)}>
-            {logged ? "Edit today's session" : "Start workout"}
-          </button>
-        </div>
-      </Section>
+            ))}
+          </Section>
 
-      {/* Food */}
-      <div id="protein" />
-      <Section title="Add food" footer={protein < st.proteinTarget ? `${st.proteinTarget - protein} g protein to go. Custom foods: Logs → Food.` : "Protein target hit 💪"}>
-        <div className="chip-scroll">
-          {QUICK_FOODS.map((f) => (
-            <button key={f.name} className="food-chip" onClick={() => addFood(f)}>
-              <span className="food-icon">
-                <Icon name={f.icon} size={24} stroke={1.9} />
-              </span>
-              <span className="food-name">{f.label}</span>
-              <span className="food-p">+{f.protein} g</span>
-            </button>
-          ))}
-        </div>
-        {food.map((f) => (
-          <div key={f.id} className="row">
-            <div className="grow">
-              <div>{f.name}</div>
-              <div className="secondary small">
-                {f.t ? `${timeLabel(f.t)} · ` : ""}
-                {f.kcal} kcal
-              </div>
-            </div>
-            <b>{f.protein} g</b>
-            <button className="icon-btn" aria-label={`Remove ${f.name}`} onClick={() => save({ type: "food", date: today, value: food.filter((x) => x.id !== f.id) })}>
-              <Icon name="x" size={16} />
-            </button>
-          </div>
-        ))}
-      </Section>
-
-      {/* Habits */}
-      <Section title="Habits">
-        <button className="row" onClick={() => setSheet("sleep")}>
-          <Tile icon="moon" tint="--indigo" />
-          <span className="grow">Last night</span>
-          <span className="secondary">{daily.sleepHours ? `${daily.sleepHours} h${daily.bedBy11 ? " · by 11 ✓" : ""}` : "Add"}</span>
-          <Icon name="chevron" size={16} className="chev" />
-        </button>
-        <label className="row">
-          <Tile icon="check" tint="--green" />
-          <span className="grow">
-            Clean eating {clean.auto && <span className="secondary small">· auto{clean.clean ? " ✓" : ""}</span>}
-          </span>
-          <Switch label="Clean eating today" checked={clean.clean} onChange={(v) => setDaily({ clean: v, cheat: v ? false : daily.cheat })} />
-        </label>
-        <div className="row">
-          <Tile icon={cs >= 6 && !daily.cheat ? "flame" : "lock"} tint={cs >= 6 ? "--orange" : "--gray"} />
-          <div className="grow">
-            <div>Cheat meal</div>
-            <div className="secondary small">
-              {daily.cheat ? "Used today — the count restarts tomorrow" : cs >= 6 ? `Unlocked · ${cs} clean days` : `${cs} of 6 clean days · Mukesh sir's rule`}
-            </div>
-          </div>
-          {cs >= 6 && !daily.cheat ? (
-            <button className="btn-tinted" onClick={() => setDaily({ cheat: true, clean: false })}>
-              Use
-            </button>
-          ) : (
-            <div className="dots" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, i) => (
-                <i key={i} className={i < cs ? "on" : ""} />
+          {notes.length > 0 && (
+            <Section
+              title="Insights"
+              action={
+                notes.length > 3 ? (
+                  <button className="text-btn small-btn" onClick={() => setAllNotes(!allNotes)}>
+                    {allNotes ? "Fewer" : `All ${notes.length}`}
+                  </button>
+                ) : undefined
+              }
+            >
+              {(allNotes ? notes : notes.slice(0, 3)).map((n, i) => (
+                <div key={i} className="row insight">
+                  <Tile icon={n.icon} tint={n.tint} size={28} />
+                  <span className="grow">{n.text}</span>
+                </div>
               ))}
-            </div>
+            </Section>
           )}
         </div>
-      </Section>
 
-      </div>
+        <div className="col">
+          {/* ---------- Goal ---------- */}
+          <Section title="Goal">
+            <button className="row goal-row" onClick={onProgress}>
+              <div className="grow">
+                <div className="goal-line">
+                  <b>{goal.now}</b>
+                  <span className="secondary">→ {goal.goal} kg by {fmtMonth(goal.goalDate)}</span>
+                </div>
+                <div className="goal-track" aria-hidden="true">
+                  <div style={{ width: `${goalPct * 100}%` }} />
+                </div>
+              </div>
+              <Icon name="chevron" size={16} className="chev" />
+            </button>
+            <div className="row goal-stats">
+              <div>
+                <span className="secondary small">Your pace</span>
+                <b>{goal.pacePerWeek === null ? "—" : `${goal.pacePerWeek <= 0 ? "−" : "+"}${Math.abs(goal.pacePerWeek).toFixed(2)}`}</b>
+                <small className="secondary">kg/week</small>
+              </div>
+              <div>
+                <span className="secondary small">Needed</span>
+                <b>−{goal.needPerWeek.toFixed(2)}</b>
+                <small className="secondary">kg/week</small>
+              </div>
+              <div>
+                <span className="secondary small">Next: {goal.nextMilestone} kg</span>
+                <b>{goal.milestoneDate ? fmtMonth(goal.milestoneDate) : "—"}</b>
+                <small className="secondary">at your pace</small>
+              </div>
+            </div>
+            <div className={`row goal-revised ${goal.onTrack ? "ok" : goal.onTrack === false ? "warn" : ""}`}>
+              <Tile icon="trend" tint={goal.onTrack ? "--green" : "--orange"} size={28} />
+              <span className="grow">
+                <b>Revised goal · </b>
+                {goal.revised}
+              </span>
+            </div>
+          </Section>
+
+          {/* ---------- Plan updates ---------- */}
+          <Section
+            title="Plan updates"
+            action={
+              planUpdates.length > 2 ? (
+                <button className="text-btn small-btn" onClick={onProgress}>
+                  All {planUpdates.length}
+                </button>
+              ) : undefined
+            }
+            footer="Changes you and Claude agree on in chat appear here, and any new targets apply automatically."
+          >
+            {planUpdates.length === 0 && <div className="row secondary">No updates yet.</div>}
+            {planUpdates.slice(0, 2).map((u) => (
+              <PlanUpdateRow key={u.id} u={u} />
+            ))}
+          </Section>
+
+          {/* ---------- Workout ---------- */}
+          <Section
+            title={gd.gym ? "Workout" : "Recovery day"}
+            footer={gd.gym ? plan.reason : `${gd.why}. Want to train anyway? Today's session is below.`}
+          >
+            <div className="row workout-head">
+              <div className="grow">
+                <b>{dayTitle(plan.day)}</b>
+                <div className="secondary small">
+                  <Pill mode={plan.mode} /> {plan.sets} sets · week {plan.week} of 8
+                </div>
+              </div>
+              <ArrowBtn label="Open workout" onClick={() => setEditing(true)} />
+            </div>
+            {PROGRAM[plan.day].exercises.map((ex) => {
+              const sug = suggest(s, ex, plan, today);
+              const done = logged?.sets[ex.id];
+              const up = sug.last && sug.kg > Math.max(...sug.last.map((x) => x.kg));
+              return (
+                <div key={ex.id} className="row ex-row">
+                  <div className="grow">
+                    <div>{ex.name}</div>
+                    <div className="secondary small">
+                      {done?.length ? <span className="green">✓ {ex.kind === "cardio" ? `${done[0].reps} min` : done.map((x) => `${x.kg}×${x.reps}`).join(" · ")}</span> : sug.note}
+                    </div>
+                  </div>
+                  <div className="ex-target">
+                    {ex.kind === "cardio" ? (
+                      <b>{plan.mode === "full" ? ex.reps[1] : ex.reps[0]} min</b>
+                    ) : (
+                      <>
+                        <b>
+                          {sug.kg} kg {up && <span className="up">▲</span>}
+                        </b>
+                        <span className="secondary small">
+                          {plan.sets}×{ex.reps[0]}–{ex.reps[1]}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            <div className="row">
+              <button className="btn-filled" onClick={() => setEditing(true)}>
+                {logged ? "Edit today's session" : "Start workout"}
+              </button>
+            </div>
+          </Section>
+
+          {/* ---------- Food ---------- */}
+          <div id="protein" />
+          <Section title="Food" footer={`${kcal.toLocaleString("en-IN")} of ${st.kcalTarget.toLocaleString("en-IN")} kcal · ${protein < st.proteinTarget ? `${st.proteinTarget - protein} g protein to go` : "protein target hit 💪"}. Custom foods: Logs → Food.`}>
+            <div className="chip-scroll">
+              {QUICK_FOODS.map((f) => (
+                <button key={f.name} className="food-chip" onClick={() => addFood(f)} aria-label={`Add ${f.name}, ${f.protein} grams protein`}>
+                  <span className="food-icon">
+                    <Icon name={f.icon} size={24} stroke={1.9} />
+                  </span>
+                  <span className="food-name">{f.label}</span>
+                  <span className="food-p">+{f.protein} g</span>
+                </button>
+              ))}
+            </div>
+            {food.map((f) => (
+              <div key={f.id} className="row">
+                <div className="grow">
+                  <div>{f.name}</div>
+                  <div className="secondary small">
+                    {f.t ? `${timeLabel(f.t)} · ` : ""}
+                    {f.kcal} kcal
+                  </div>
+                </div>
+                <b>{f.protein} g</b>
+                <button className="icon-btn" aria-label={`Remove ${f.name}`} onClick={() => save({ type: "food", date: today, value: food.filter((x) => x.id !== f.id) })}>
+                  <Icon name="x" size={16} />
+                </button>
+              </div>
+            ))}
+          </Section>
+
+          {/* ---------- Habits ---------- */}
+          <Section title="Habits">
+            <button className="row" onClick={() => setSheet("sleep")}>
+              <Tile icon="moon" tint="--indigo" />
+              <span className="grow">Last night</span>
+              <span className="secondary">{daily.sleepHours ? `${daily.sleepHours} h${daily.bedBy11 ? " · by 11 ✓" : ""}` : "Add"}</span>
+              <Icon name="chevron" size={16} className="chev" />
+            </button>
+            <label className="row">
+              <Tile icon="check" tint="--green" />
+              <span className="grow">
+                Clean eating {clean.auto && <span className="secondary small">· auto{clean.clean ? " ✓" : ""}</span>}
+              </span>
+              <Switch label="Clean eating today" checked={clean.clean} onChange={(v) => setDaily({ clean: v, cheat: v ? false : daily.cheat })} />
+            </label>
+            <div className="row">
+              <Tile icon={cs >= 6 && !daily.cheat ? "flame" : "lock"} tint={cs >= 6 ? "--orange" : "--gray"} />
+              <div className="grow">
+                <div>Cheat meal</div>
+                <div className="secondary small">
+                  {daily.cheat ? "Used today — the count restarts tomorrow" : cs >= 6 ? `Unlocked · ${cs} clean days` : `${cs} of 6 clean days · Mukesh sir's rule`}
+                </div>
+              </div>
+              {cs >= 6 && !daily.cheat ? (
+                <button className="btn-tinted" onClick={() => setDaily({ cheat: true, clean: false })}>
+                  Use
+                </button>
+              ) : (
+                <div className="dots" aria-hidden="true">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <i key={i} className={i < cs ? "on" : ""} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </Section>
+
+          <WeekBars s={s} today={today} />
+          <p className="week-meta secondary small">
+            {gymDaysThisWeek(s, today)}/{st.gymPerWeek} gym days this week · {gymDaysInMonth(s, today)} this month · {weekStreak(s, today, st.gymPerWeek)}-week streak
+          </p>
+        </div>
       </div>
 
       {editing && <WorkoutEditor s={s} save={save} date={today} onClose={() => setEditing(false)} />}
@@ -538,12 +601,134 @@ export default function Today({
   );
 }
 
-function Stat({ value, label, tint }: { value: string; label: string; tint?: string }) {
+export function PlanUpdateRow({ u }: { u: PlanUpdate }) {
+  const [open, setOpen] = useState(false);
+  const long = u.body.length > 140;
   return (
-    <div className="stat">
-      <b style={tint ? { color: `var(${tint})` } : undefined}>{value}</b>
-      <span>{label}</span>
+    <div className="row plan-update">
+      <Tile icon={u.kind === "goal" ? "trend" : u.kind === "rule" ? "lock" : "note"} tint={u.kind === "goal" ? "--green" : "--orange"} size={30} />
+      <div className="grow">
+        <span className="plan-time">{prettyDate(u.date)}</span>
+        <div className="plan-title">{u.title}</div>
+        <p className={`plan-body ${open || !long ? "" : "clamp"}`}>{u.body}</p>
+        {long && (
+          <button className="text-btn small-btn" onClick={() => setOpen(!open)}>
+            {open ? "Less" : "More"}
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** Asks for notifications and location in context, with a clear next step when blocked. */
+function PermissionCard({ appKey, save, onNotice }: { appKey: string; save: Save; onNotice: (m: string) => void }) {
+  const [loc, setLoc] = useState<Perm | null>(null);
+  const [notif, setNotif] = useState<Perm | null>(null);
+  const [subbed, setSubbed] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    locationPermission().then(setLoc);
+    setNotif(notificationPermission());
+    hasPushSubscription().then(setSubbed);
+    try {
+      setHidden(localStorage.getItem("perm-card-hidden") === new Date().toDateString());
+    } catch {}
+  }, []);
+  if (loc === null || notif === null || hidden) return null;
+  const needHome = isIOS() && !isStandalone();
+  const notifOk = notif === "granted" && subbed;
+  const locOk = loc === "granted";
+  if (notifOk && locOk) return null;
+
+  const askNotif = async () => {
+    setBusy("n");
+    setMsg(null);
+    const r = await enablePush(appKey).catch(() => ({ ok: false as const, reason: "Couldn't turn on reminders. Try again." }));
+    setNotif(notificationPermission());
+    if (r.ok) {
+      setSubbed(true);
+      await save({ type: "settings", value: { reminders: true } });
+      onNotice("🔔 Reminders are on.");
+    } else setMsg(r.reason);
+    setBusy(null);
+  };
+  const askLoc = async () => {
+    setBusy("l");
+    setMsg(null);
+    try {
+      await currentPosition();
+      setLoc("granted");
+      await save({ type: "settings", value: { autoCheckin: true } });
+      onNotice("📍 Location on. Stay 15 min at Cult and your gym day logs itself.");
+    } catch (e) {
+      setMsg(locationError(e));
+      locationPermission().then(setLoc);
+    }
+    setBusy(null);
+  };
+
+  return (
+    <section className="perm-card" aria-label="Allow access">
+      <div className="perm-head">
+        <b>Let the app do the work</b>
+        <button
+          className="icon-btn"
+          aria-label="Hide for today"
+          onClick={() => {
+            try {
+              localStorage.setItem("perm-card-hidden", new Date().toDateString());
+            } catch {}
+            setHidden(true);
+          }}
+        >
+          <Icon name="x" size={16} />
+        </button>
+      </div>
+      {!notifOk && (
+        <div className="perm-row">
+          <Tile icon="bell" tint="--orange" size={34} />
+          <div className="grow">
+            <div>Notifications</div>
+            <div className="secondary small">
+              {needHome || !pushSupported()
+                ? "Open the app from your Home Screen to allow (Share → Add to Home Screen)"
+                : notif === "denied"
+                  ? "Blocked — Settings → Notifications → Gym → Allow"
+                  : "Breakfast, gym day and end-of-day nudges"}
+            </div>
+          </div>
+          {!needHome && pushSupported() && notif !== "denied" && (
+            <button className="btn-tinted" onClick={askNotif} disabled={busy === "n"}>
+              {busy === "n" ? "…" : "Allow"}
+            </button>
+          )}
+        </div>
+      )}
+      {!locOk && (
+        <div className="perm-row">
+          <Tile icon="location" tint="--green" size={34} />
+          <div className="grow">
+            <div>Location</div>
+            <div className="secondary small">
+              {loc === "denied" ? "Blocked — Settings → Privacy → Location Services → Safari Websites" : "15 min at Cult logs your gym day (+1)"}
+            </div>
+          </div>
+          {loc !== "denied" && (
+            <button className="btn-tinted" onClick={askLoc} disabled={busy === "l"}>
+              {busy === "l" ? "…" : "Allow"}
+            </button>
+          )}
+        </div>
+      )}
+      {msg && (
+        <p className="perm-msg" role="alert">
+          {msg}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -650,6 +835,7 @@ function QuickSheet({
   const [clean, setClean] = useState(cleanState(s, today).clean);
 
   const titles = { weigh: "Weigh-in", sleep: "Last night's sleep", steps: "Steps today", clean: "Close the day" };
+  const drag = useSheetDrag(onClose);
 
   const done = () => {
     const n = parseFloat(a);
@@ -671,9 +857,9 @@ function QuickSheet({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet small-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" />
-        <div className="sheet-nav">
+      <div className="sheet small-sheet" ref={drag.ref} onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" {...drag.handle} />
+        <div className="sheet-nav" {...drag.handle}>
           <button className="text-btn" onClick={onClose}>
             Cancel
           </button>
