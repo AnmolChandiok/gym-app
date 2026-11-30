@@ -2,7 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
-import { DEFAULT_SETTINGS, type AppState, type Settings } from "./types";
+import { DEFAULT_SETTINGS, type AppState, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
 
 /**
  * Where data lives:
@@ -28,6 +28,9 @@ interface Db {
   settings: Partial<Settings>;
   push?: PushSub[];
   pushLog?: Record<string, string[]>; // date -> reminder ids already sent
+  presence?: Presence;
+  plan?: PlanUpdate[];
+  photos?: PhotoMeta[];
 }
 
 export interface PushSub {
@@ -184,5 +187,92 @@ export async function releaseReminder(date: string, id: string) {
   }
   const d = read();
   if (d.pushLog?.[date]) d.pushLog[date] = d.pushLog[date].filter((x) => x !== id);
+  await write(d);
+}
+
+// ---------- Gym presence (15-minute stay) ----------
+const PRESENCE_KEY = "gym:presence";
+
+export async function getPresence(): Promise<Presence> {
+  if (redis) return (await redis.get<Presence>(PRESENCE_KEY)) ?? {};
+  return { ...(read().presence ?? {}) };
+}
+
+export async function setPresence(p: Presence) {
+  if (redis) {
+    await redis.set(PRESENCE_KEY, p);
+    return;
+  }
+  const d = read();
+  d.presence = p;
+  await write(d);
+}
+
+// ---------- Plan updates (written by Claude through /api/plan) ----------
+const PLAN_KEY = "gym:plan";
+
+export async function listPlan(): Promise<PlanUpdate[]> {
+  const list = redis ? ((await redis.get<PlanUpdate[]>(PLAN_KEY)) ?? []) : [...(read().plan ?? [])];
+  return list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export async function savePlan(list: PlanUpdate[]) {
+  const trimmed = list.slice(0, 200);
+  if (redis) {
+    await redis.set(PLAN_KEY, trimmed);
+    return;
+  }
+  const d = read();
+  d.plan = trimmed;
+  await write(d);
+}
+
+// ---------- Progress photos (compressed in the browser before upload) ----------
+const PHOTO_META = "gym:photos"; // hash id -> PhotoMeta
+const PHOTO_PREFIX = "gym:photo:"; // gym:photo:<id> -> data URL
+const PHOTO_DIR = path.join(process.cwd(), ".data", "photos");
+
+export async function listPhotos(): Promise<PhotoMeta[]> {
+  const list = redis
+    ? Object.values((await redis.hgetall<Record<string, PhotoMeta>>(PHOTO_META)) ?? {})
+    : [...(read().photos ?? [])];
+  return list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1));
+}
+
+export async function addPhoto(meta: PhotoMeta, dataUrl: string) {
+  if (redis) {
+    await redis.set(PHOTO_PREFIX + meta.id, dataUrl);
+    await redis.hset(PHOTO_META, { [meta.id]: meta });
+    return;
+  }
+  fs.mkdirSync(PHOTO_DIR, { recursive: true });
+  fs.writeFileSync(path.join(PHOTO_DIR, `${meta.id}.txt`), dataUrl);
+  const d = read();
+  d.photos = [...(d.photos ?? []), meta];
+  await write(d);
+}
+
+export async function getPhoto(id: string): Promise<string | null> {
+  if (!/^[a-z0-9]{6,32}$/.test(id)) return null;
+  if (redis) return (await redis.get<string>(PHOTO_PREFIX + id)) ?? null;
+  try {
+    return fs.readFileSync(path.join(PHOTO_DIR, `${id}.txt`), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+export async function deletePhoto(id: string) {
+  if (!/^[a-z0-9]{6,32}$/.test(id)) return;
+  if (redis) {
+    await redis.del(PHOTO_PREFIX + id);
+    await redis.hdel(PHOTO_META, id);
+    return;
+  }
+  try {
+    fs.unlinkSync(path.join(PHOTO_DIR, `${id}.txt`));
+  } catch {}
+  const d = read();
+  d.photos = (d.photos ?? []).filter((p) => p.id !== id);
   await write(d);
 }

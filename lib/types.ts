@@ -81,9 +81,36 @@ export const DEFAULT_SETTINGS: Settings = {
   waterTarget: 4,
   stepsTarget: 8000,
   modeOverride: "auto",
-  gymLat: 0,
-  gymLng: 0,
-  gymRadius: 200,
-  autoCheckin: false,
+  // Cult Rajouri Garden — Plus Code 7JWVJ4W8+CR (J4W8+CR Delhi)
+  gymLat: 28.646062,
+  gymLng: 77.117063,
+  gymRadius: 150,
+  autoCheckin: true,
   reminders: false,
 };
+
+export interface PlanUpdate {
+  id: string;
+  date: string; // YYYY-MM-DD
+  kind: "update" | "goal" | "rule";
+  title: string;
+  body: string;
+}
+
+export interface PhotoMeta {
+  id: string;
+  date: string;
+  weight?: number;
+  w: number;
+  h: number;
+  bytes: number;
+  type: string;
+}
+
+export interface Presence {
+  arrivedAt?: number; // ms
+  lastSeen?: number; // ms
+  loggedFor?: string; // date the stay was logged
+}
+
+export const DWELL_MIN = 15;

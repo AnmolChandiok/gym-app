@@ -3,6 +3,7 @@ import { claimReminder, loadState, releaseReminder } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueReminders } from "@/lib/reminders";
+import { handlePresence } from "@/lib/presence";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,11 @@ export async function GET(req: Request) {
   const fromScheduler = !!cron && req.headers.get("authorization") === `Bearer ${cron}`;
   if (!fromScheduler && !(process.env.APP_KEY && authorized(req))) return new Response("Unauthorized", { status: 401 });
 
+  // Gym stays: log a gym day once a stay reaches 15 minutes (even with no reminders on).
+  const presence = await handlePresence("check");
+
   const s = await loadState();
-  if (!s.settings.reminders) return Response.json({ skipped: "reminders off" });
+  if (!s.settings.reminders) return Response.json({ presence, skipped: "reminders off" });
   if (!pushConfigured) return Response.json({ skipped: "push keys not set" });
 
   const date = todayIST();
@@ -30,5 +34,5 @@ export async function GET(req: Request) {
     if (!res.sent) await releaseReminder(date, r.id); // nothing delivered: let the next run retry
     results.push({ id: r.id, ...res });
   }
-  return Response.json({ date, time: t, due: due.map((r) => r.id), sent: results });
+  return Response.json({ date, time: t, presence, due: due.map((r) => r.id), sent: results });
 }

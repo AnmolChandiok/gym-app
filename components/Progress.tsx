@@ -15,10 +15,12 @@ import {
   type Perm,
 } from "@/lib/device";
 import { Switch } from "./ui";
+import { PhotoSection } from "./Photos";
+import { PlanUpdateRow } from "./Today";
 import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
 import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
 import { BLOCK_RULES } from "@/lib/program";
-import type { AppState, Settings } from "@/lib/types";
+import type { AppState, PlanUpdate, Settings } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
 import { RangeBars, Section, Tile } from "./ui";
@@ -28,6 +30,7 @@ export default function Progress({
   save,
   today,
   appKey,
+  plan,
   onNotice,
   onLogout,
 }: {
@@ -35,6 +38,7 @@ export default function Progress({
   save: Save;
   today: string;
   appKey: string;
+  plan: PlanUpdate[];
   onNotice: (msg: string) => void;
   onLogout?: () => void;
 }) {
@@ -154,6 +158,15 @@ export default function Progress({
             <span className="rule-no">{i + 1}</span>
             <span className="grow small">{r}</span>
           </div>
+        ))}
+      </Section>
+
+      <PhotoSection s={s} appKey={appKey} onNotice={onNotice} />
+
+      <Section title="Plan updates" footer="Everything you and Claude agree on in chat, newest first. New targets apply automatically.">
+        {plan.length === 0 && <div className="row secondary">No updates yet.</div>}
+        {plan.map((u) => (
+          <PlanUpdateRow key={u.id} u={u} />
         ))}
       </Section>
 
@@ -412,7 +425,7 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
   return (
     <Section
       title="Phone access"
-      footer="Location is only checked when you open the app, and never stored except your saved gym spot. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
+      footer="Location is used only while the app is open: 15 minutes within the gym spot logs a gym day (+1). With the app closed, the iPhone Shortcuts automation in the README does the same. Your location is never stored. Reminders: breakfast protein 7:30, gym day 30 min before your gym time, a 4-day gap warning, Monday weigh-in, and closing the day at 10:30 PM."
     >
       <div className="row access-row">
         <Tile icon="location" tint="--green" size={34} />
@@ -422,7 +435,7 @@ function PhoneAccess({ s, save, appKey, onNotice }: { s: AppState; save: Save; a
             {locPerm === "denied"
               ? "Location is blocked for this app"
               : gymSet
-                ? `Gym spot saved · checks in within ${st.gymRadius} m`
+                ? `Cult Rajouri Garden (J4W8+CR) · 15 min within ${st.gymRadius} m logs the day`
                 : "Save your gym's spot while you're there"}
           </div>
         </div>
