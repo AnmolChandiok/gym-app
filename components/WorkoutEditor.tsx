@@ -52,12 +52,10 @@ export default function WorkoutEditor({
   };
 
   const submit = async () => {
-    // If you ticked sets off, save the ticked ones. If you ticked none (e.g. filling in a past
-    // session), save every set with reps. Exercises left empty are skipped.
-    const anyTicked = Object.values(sets).some((v) => v.some((x) => x.done));
+    // Every set with reps is saved; ticks only mark progress. Exercises left at 0 reps are skipped.
     const kept = Object.fromEntries(
       Object.entries(sets)
-        .map(([k, v]) => [k, v.filter((x) => x.reps > 0 && (!anyTicked || x.done || PROGRAM[day].exercises.find((e) => e.id === k)?.kind === "cardio"))] as const)
+        .map(([k, v]) => [k, v.filter((x) => x.reps > 0)] as const)
         .filter(([, v]) => v.length > 0),
     );
     const log: WorkoutLog = { day, mode: existing?.mode ?? plan.mode, sets: kept, pain, note: note || undefined };
@@ -92,7 +90,7 @@ export default function WorkoutEditor({
           ))}
         </div>
         <p className="section-foot center">
-          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {doneSets ? `${doneSets} of ${totalSets} sets done` : `${totalSets} sets · tap the circle as you finish each`}
+          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {doneSets ? `${doneSets} of ${totalSets} sets done` : `${totalSets} sets · tap a circle as you finish a set · 0 reps skips it`}
         </p>
 
         {PROGRAM[day].exercises.map((ex) => {
