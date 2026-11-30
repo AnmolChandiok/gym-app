@@ -31,13 +31,13 @@ export class CoachError extends Error {
 }
 
 /** Ask Gemini, falling through the model list. Returns the reply and which model gave it. */
-export async function ask(system: string, contents: Turn[]): Promise<{ text: string; model: string }> {
+export async function ask(system: string, contents: Turn[], budgetMs = 52_000): Promise<{ text: string; model: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new CoachError("Coach isn't set up yet: add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.", 503);
   let lastErr = "";
   let allLimited = true;
   // Vercel stops the function at 60 s; give each model at most 14 s and stop trying at ~52 s.
-  const deadline = Date.now() + 52_000;
+  const deadline = Date.now() + budgetMs;
   const all = models();
   const fresh = all.filter((m) => (busyUntil.get(m) ?? 0) < Date.now());
   for (const model of fresh.length ? fresh : all) {

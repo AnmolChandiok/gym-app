@@ -193,14 +193,18 @@ export default function App() {
     applyTheme(getTheme());
     // A tapped notification opens /?go=food etc.
     const p = new URLSearchParams(location.search).get("go");
-    if (p) {
+    if (p === "coach") {
+      setTab("coach");
+      history.replaceState(null, "", "/");
+    } else if (p) {
       setGo(p);
       history.replaceState(null, "", "/");
     }
     const online = () => load(keyRef.current ?? readKey());
     window.addEventListener("online", online);
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === "go" && typeof e.data.go === "string") {
+      if (e.data?.type === "go" && e.data.go === "coach") setTab("coach");
+      else if (e.data?.type === "go" && typeof e.data.go === "string") {
         setTab("today");
         setGo(e.data.go);
       }

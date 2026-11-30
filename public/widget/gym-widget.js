@@ -108,13 +108,25 @@ function bar(value, w, h, color, track) {
   return dc.getImage();
 }
 
+// Scriptable centres anything added straight to the widget. Put such items in their own row with
+// a trailing spacer so every line starts at the left edge, like a native widget.
+const isWidget = (p) => typeof p.layoutVertically !== "function";
+
 function text(stack, s, size, color, weight = "regular") {
-  const t = stack.addText(String(s));
+  const host = isWidget(stack) ? stack.addStack() : stack;
+  const t = host.addText(String(s));
   t.font = weight === "bold" ? Font.boldRoundedSystemFont(size) : weight === "semibold" ? Font.semiboldRoundedSystemFont(size) : Font.mediumRoundedSystemFont(size);
   t.textColor = color;
   t.lineLimit = 1;
   t.minimumScaleFactor = 0.6;
+  if (host !== stack) host.addSpacer();
   return t;
+}
+
+function image(stack, img, w, h) {
+  const host = isWidget(stack) ? stack.addStack() : stack;
+  host.addImage(img).imageSize = new Size(w, h);
+  if (host !== stack) host.addSpacer();
 }
 
 function gymLine(d) {
@@ -161,7 +173,7 @@ function small(d) {
   w.addSpacer(6);
   text(w, nextLine(d), 12, C.white, "semibold");
   w.addSpacer(8);
-  w.addImage(bar(d.protein / d.proteinTarget, 120, 6, C.lime, C.track)).imageSize = new Size(120, 6);
+  image(w, bar(d.protein / d.proteinTarget, 130, 6, C.lime, C.track), 130, 6);
   w.addSpacer(3);
   text(w, `${d.protein}/${d.proteinTarget} g protein`, 10, C.dim);
   return w;
@@ -192,7 +204,7 @@ function medium(d) {
   left.addSpacer();
   text(left, nextLine(d), 11, C.white, "semibold");
   text(left, `${d.gymDaysThisMonth} this month · ${d.toGo} kg to go`, 10, C.dim);
-  cols.addSpacer(14);
+  cols.addSpacer(); // push the bars to the right edge so both columns line up with the widget edges
   const right = cols.addStack();
   right.layoutVertically();
   right.size = new Size(150, 0);
@@ -206,13 +218,30 @@ function medium(d) {
 
 function large(d) {
   const w = medium(d);
-  w.addSpacer(12);
+  w.addSpacer();
+  // Three quick stats across the middle.
+  const stats = w.addStack();
+  const stat = (label, value, sub) => {
+    const c = stats.addStack();
+    c.layoutVertically();
+    text(c, label, 10, C.dim, "semibold");
+    text(c, value, 20, C.white, "bold");
+    text(c, sub, 10, C.dim);
+  };
+  stat("TODAY'S PLAN", `${d.todoDone ?? 0}/${d.todoTotal ?? 0}`, "done");
+  stats.addSpacer();
+  stat("CALORIES", `${(d.kcal ?? 0).toLocaleString("en-IN")}`, `of ${(d.kcalTarget ?? 0).toLocaleString("en-IN")}`);
+  stats.addSpacer();
+  stat("STREAK", `${d.streakWeeks ?? 0} wk`, `${d.gymDaysThisWeek}/${d.gymPerWeek} this week`);
+  w.addSpacer();
   const box = w.addStack();
   box.layoutVertically();
   box.backgroundColor = new Color("#FFFFFF", 0.07);
   box.cornerRadius = 14;
   box.setPadding(10, 12, 10, 12);
-  text(box, d.todo ? (d.todo.now ? "DO NOW" : `NEXT · ${d.todo.time}`) : "TODAY", 10, C.lime, "bold");
+  const head = box.addStack();
+  text(head, d.todo ? (d.todo.now ? "DO NOW" : `NEXT · ${d.todo.time}`) : "TODAY", 10, C.lime, "bold");
+  head.addSpacer();
   box.addSpacer(2);
   text(box, d.todo ? d.todo.title : "Everything's done", 14, C.white, "semibold");
   if (d.todo) {
@@ -225,18 +254,21 @@ function large(d) {
   g.addSpacer();
   text(g, d.pacePerWeek == null ? `${d.goalPct}% there` : `${d.pacePerWeek > 0 ? "+" : ""}${d.pacePerWeek} kg/wk`, 12, C.dim, "semibold");
   w.addSpacer(4);
-  w.addImage(bar(d.goalPct / 100, 300, 6, C.lime, C.track)).imageSize = new Size(300, 6);
+  image(w, bar(d.goalPct / 100, 330, 6, C.lime, C.track), 330, 6);
   return w;
 }
 
 function lockRect(d) {
   const w = new ListWidget();
+  w.setPadding(0, 0, 0, 0);
   const a = w.addStack();
   text(a, `${d.weight} → ${d.goalWeight}`, 15, C.white, "bold");
   a.addSpacer(4);
   text(a, `· ${d.toGo} kg to go`, 12, C.dim, "semibold");
+  a.addSpacer();
   text(w, gymLine(d), 12, C.white, "semibold");
-  text(w, `${d.protein}/${d.proteinTarget} g · ${nextLine(d).replace("Next: ", "Next ")}`, 11, C.dim);
+  const gymNext = d.gymDayToday && !d.gymToday ? `Today Day ${d.nextDay}` : `Next Day ${d.nextDay}`;
+  text(w, `${d.protein}/${d.proteinTarget} g protein · ${gymNext}`, 11, C.dim);
   return w;
 }
 

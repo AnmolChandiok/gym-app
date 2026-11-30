@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { Section, Tile } from "./ui";
+import { widgetLoader } from "@/lib/widget-loader";
 
 /** Phase 2 setup: Scriptable widgets and iPhone Shortcuts automations, with copy buttons. */
 export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
   const [script, setScript] = useState("");
+  const [full, setFull] = useState(false);
   const [open, setOpen] = useState<"widget" | "cult" | "health" | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
@@ -54,13 +56,21 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
               Install <b>Scriptable</b> (free) from the App Store.
             </li>
             <li>
-              Copy the widget script:
-              <button className="btn-tinted wide-btn" onClick={() => copy(script, "the widget script")}>
+              Copy the widget script (15 lines; it always runs the latest version of the widget):
+              <button className="btn-tinted wide-btn" onClick={() => copy(widgetLoader(origin), "the widget script")}>
                 Copy widget script
               </button>
+              <button className="text-btn small-btn" onClick={() => setFull(!full)}>
+                {full ? "Hide" : "Prefer the full script (no auto-updates)?"}
+              </button>
+              {full && (
+                <button className="btn-tinted wide-btn" onClick={() => copy(script, "the full widget script")}>
+                  Copy full script
+                </button>
+              )}
             </li>
             <li>
-              In Scriptable tap <b>+</b>, paste, and name it <b>Gym</b>. Tap <b>▶</b> and enter your app password once.
+              In Scriptable tap <b>+</b>, paste, and name it <b>Gym</b> (tap the title at the top to rename). Tap <b>▶</b>, enter your app password once, then pick <b>Preview medium</b> to check it.
             </li>
             <li>
               Long-press the Home Screen → <b>+</b> → <b>Scriptable</b> → pick a size → <b>Add</b>. Long-press it → <b>Edit Widget</b> → Script: <b>Gym</b>.
