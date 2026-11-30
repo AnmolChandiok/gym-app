@@ -75,6 +75,51 @@ export default function App() {
   const [plusOne, setPlusOne] = useState(0);
   const [compact, setCompact] = useState(false);
 
+  // Keyboard: iPhone's keyboard covers fixed bottom sheets. Track how much of the screen it
+  // takes (visualViewport) so sheets sit above it and the tab bar hides while typing.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const onResize = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      root.style.setProperty("--kb", `${kb}px`);
+      root.classList.toggle("kb-open", kb > 80);
+    };
+    vv.addEventListener("resize", onResize);
+    vv.addEventListener("scroll", onResize);
+    onResize();
+    return () => {
+      vv.removeEventListener("resize", onResize);
+      vv.removeEventListener("scroll", onResize);
+    };
+  }, []);
+
+  // Auto-update: the Home Screen app can stay in memory for days. When it comes back to the
+  // foreground (and every 10 minutes), check the live version and reload if it changed —
+  // but never while a sheet is open or you're typing.
+  useEffect(() => {
+    const mine = process.env.NEXT_PUBLIC_BUILD_ID;
+    if (!mine || mine === "dev") return;
+    const check = async () => {
+      try {
+        const v = await fetch("/api/version", { cache: "no-store" }).then((r) => r.json());
+        if (!v.build || v.build === mine) return;
+        const busy = document.querySelector(".sheet, .viewer") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName ?? "");
+        if (busy) return; // try again next time
+        location.reload();
+      } catch {}
+    };
+    const onVis = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onVis);
+    const id = setInterval(check, 10 * 60_000);
+    check();
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      clearInterval(id);
+    };
+  }, []);
+
   // iOS-style large title: a compact bar fades in once the big title scrolls away.
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 64);

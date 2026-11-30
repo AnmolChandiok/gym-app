@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Icon, { type IconKey } from "./Icon";
 
 /** iOS grouped section: small header, rounded inset card, optional footer. */
@@ -217,6 +217,12 @@ export function RangeBars({ rows }: { rows: { label: string; sub: string; value:
  */
 export function useSheetDrag(onClose: () => void) {
   const ref = useRef<HTMLDivElement | null>(null);
+  // While a sheet is open the page behind it doesn't scroll (keeps iOS from jumping when typing).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("sheet-open");
+    return () => root.classList.remove("sheet-open");
+  }, []);
   const start = useRef<{ y: number; t: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button, input, select, textarea")) return;

@@ -852,3 +852,27 @@ a { color: inherit; text-decoration: none; }
 .copy-row { display: flex; align-items: center; gap: 8px; width: 100%; margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: var(--fill); min-height: 44px; }
 .copy-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; padding: 0; }
 @media (max-width: 400px) { .setup-steps { padding-left: 18px; } }
+
+/* ---------- Keyboard-aware sheets ---------- */
+.sheet-backdrop { bottom: var(--kb, 0px); transition: bottom 0.25s var(--ease-out); }
+.sheet { max-height: calc(100dvh - var(--kb, 0px) - env(safe-area-inset-top, 0px) - 12px); }
+.kb-open .sheet { border-radius: 26px; margin-bottom: 8px; padding-bottom: 16px; }
+.kb-open .tabbar, .sheet-open .tabbar { opacity: 0; pointer-events: none; transform: translate(-50%, 140%); }
+.tabbar { transition: opacity 0.25s, transform 0.3s var(--ease-out); }
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+
+/* ---------- Today's eating (clean / off plan / cheat) ---------- */
+.day-status { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 18px; padding: 6px 6px 6px 14px; margin-bottom: 12px; }
+.day-status-label { font-size: 13px; font-weight: 600; color: var(--secondary); white-space: nowrap; }
+.day-status-btns { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--fill); border-radius: 13px; padding: 3px; }
+.day-status-btns button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; color: var(--secondary); white-space: nowrap; transition: background 0.25s var(--ease-out), color 0.2s;
+}
+.day-status-btns button.on { color: #121614; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); animation: pop 0.3s var(--ease-spring); }
+.day-status-btns button.clean { background: var(--lime); }
+.day-status-btns button.clean.auto { background: color-mix(in srgb, var(--lime) 45%, var(--card)); }
+.day-status-btns button.off { background: var(--card); color: var(--label); }
+.day-status-btns button.cheat { background: var(--peach); }
+.day-status-btns button.unlocked { color: var(--orange); }
+@media (max-width: 370px) { .day-status-label { display: none; } .day-status { padding-left: 6px; } }
