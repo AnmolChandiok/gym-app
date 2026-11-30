@@ -273,6 +273,37 @@ export default function Today({
         </div>
       </div>
 
+      <div className="day-status" role="radiogroup" aria-label="How did you eat today?">
+        <span className="day-status-label">Today&apos;s eating</span>
+        <div className="day-status-btns">
+          <button
+            role="radio"
+            aria-checked={!daily.cheat && clean.clean && !clean.auto}
+            className={!daily.cheat && clean.clean ? `on clean ${clean.auto ? "auto" : ""}` : ""}
+            onClick={() => setDaily({ clean: true, cheat: false })}
+          >
+            <Icon name="check" size={15} stroke={2.6} /> Clean
+          </button>
+          <button
+            role="radio"
+            aria-checked={!daily.cheat && daily.clean === false}
+            className={!daily.cheat && daily.clean === false ? "on off" : ""}
+            onClick={() => setDaily({ clean: false, cheat: false })}
+          >
+            <Icon name="x" size={15} stroke={2.6} /> Off plan
+          </button>
+          <button
+            role="radio"
+            aria-checked={!!daily.cheat}
+            className={daily.cheat ? "on cheat" : cs >= 6 ? "unlocked" : ""}
+            onClick={() => setDaily({ cheat: !daily.cheat, clean: false })}
+            aria-label={`Cheat meal${cs >= 6 ? ", unlocked" : `, ${cs} of 6 clean days`}`}
+          >
+            <Icon name={cs >= 6 || daily.cheat ? "flame" : "lock"} size={15} stroke={2.4} /> Cheat{cs < 6 && !daily.cheat ? ` ${cs}/6` : ""}
+          </button>
+        </div>
+      </div>
+
       <div className="quick" role="toolbar" aria-label="Quick log">
         <button onClick={() => run({ kind: "food" })}>
           <span>
