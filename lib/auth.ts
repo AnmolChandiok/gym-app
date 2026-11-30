@@ -1,10 +1,14 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 
-/** Accepts the key from the x-app-key header, an Authorization: Bearer header, or ?key=. */
+/**
+ * Optional password. If APP_KEY is not set (the default), anyone on your Wi-Fi can open the app.
+ * To require one, put APP_KEY=yourpassword in a file named .env.local in the app folder.
+ * Accepts the key from the x-app-key header, Authorization: Bearer, or ?key=.
+ */
 export function authorized(req: Request): boolean {
   const expected = process.env.APP_KEY;
-  if (!expected) return false;
+  if (!expected) return true;
   const url = new URL(req.url);
   const auth = req.headers.get("authorization");
   const got =
@@ -18,6 +22,5 @@ export function authorized(req: Request): boolean {
 }
 
 export function unauthorized() {
-  const msg = process.env.APP_KEY ? "Wrong or missing key" : "APP_KEY is not set on the server";
-  return Response.json({ error: msg }, { status: 401 });
+  return Response.json({ error: "Wrong or missing password" }, { status: 401 });
 }
