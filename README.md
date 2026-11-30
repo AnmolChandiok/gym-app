@@ -24,6 +24,28 @@ If Windows Firewall asks about Node.js, tick **Private networks** and click **Al
 The app works while the PC is on and running `START-GYM-APP.bat`.
 If it stops loading on the phone one day, check the black window: your router may have given the PC a new address.
 
+## What the app does for you
+
+- **Do now:** the card at the top always shows the one thing to do right now, and what to eat if you're behind on protein.
+- **Your day:** a timed checklist covering sleep, the Monday weigh-in, protein at breakfast, lunch and dinner, water, the gym or a recovery walk, steps, closing the day, and bed by 11. Items tick themselves off as you log.
+- **Gym or rest:** the app decides for you. It spreads your weekly sessions out, gives you a rest day after training, and sends you back to the gym before a 4-day gap.
+- **Weights:** every exercise shows today's weight. It goes up automatically when you hit the top of the rep range, holds when you flag pain, and drops after a long break.
+- **Clean days:** worked out automatically from your calories unless you tick or untick them yourself. They count toward unlocking the cheat meal.
+- **Insights:** your weight-loss pace and projected goal date, protein you're behind on, average sleep, and which weights go up today.
+
+## Optional: steps sent automatically from the iPhone
+
+This only works while the phone is on your home Wi-Fi and the app is running on the PC.
+
+1. On the iPhone, open **Shortcuts → Automation → + → Time of Day**. Set **10:15 PM**, **Daily**, **Run Immediately**.
+2. Add the action **Find Health Samples**. Set Type to **Steps** and Start Date to **is today**.
+3. Add **Calculate Statistics**: **Sum** of Health Samples.
+4. Add **Get Contents of URL** with your iPhone address plus `/api/health`, e.g. `http://192.168.1.5:3000/api/health`.
+   - Method: **POST**, Request Body: **JSON**
+   - Add a field `steps` (Number) and set it to the **Statistics** result.
+   - If you set a password, add the header `x-app-key` with your password.
+5. Optional: add the fields `sleepHours` (e.g. 7.5) and `bedTime` (e.g. `22:45`) the same way. The app then marks "in bed by 11" for you.
+
 ## Your data
 
 Everything is in **`.data\db.json`** inside the app folder.

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { blockWeek, gymDates, latestWeight } from "@/lib/compute";
-import { prettyDate } from "@/lib/dates";
+import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
+import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
 import { BLOCK_RULES } from "@/lib/program";
 import type { AppState, Settings } from "@/lib/types";
 import type { Save } from "./App";
+import Icon from "./Icon";
+import { Section, Tile } from "./ui";
 
 export default function Progress({
   s,
@@ -18,161 +20,253 @@ export default function Progress({
   today: string;
   onLogout?: () => void;
 }) {
-  const { settings } = s;
+  const st = s.settings;
   const w = latestWeight(s);
-  const lost = Math.round((settings.startWeight - w.weight) * 10) / 10;
-  const toGo = Math.round((w.weight - settings.goalWeight) * 10) / 10;
-  const pct = Math.max(0, Math.min(100, (lost / (settings.startWeight - settings.goalWeight)) * 100));
+  const lost = Math.round((st.startWeight - w.weight) * 10) / 10;
+  const toGo = Math.round((w.weight - st.goalWeight) * 10) / 10;
+  const pct = Math.max(0, Math.min(100, (lost / (st.startWeight - st.goalWeight)) * 100));
+  const tr = weightTrend(s, today);
+  const needPerWeek = toGo > 0 ? toGo / Math.max(1, daysBetween(today, st.goalDate) / 7) : 0;
 
-  const months = new Map<string, number>();
-  for (const d of gymDates(s)) months.set(d.slice(0, 7), (months.get(d.slice(0, 7)) ?? 0) + 1);
-  const monthRows = [...months.entries()].sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, 6);
+  const gym30 = gymDates(s).filter((d) => daysBetween(d, today) < 30 && d <= today).length;
+  let clean30 = 0;
+  for (let i = 0; i < 30; i++) if (cleanState(s, addDays(today, -i)).clean) clean30++;
+  const p7 = avgDaily(s, today, 7, (d) => proteinOn(s, d).protein);
+  const sl7 = avgDaily(s, today, 7, (d) => s.daily[d]?.sleepHours);
+  const stp7 = avgDaily(s, today, 7, (d) => s.daily[d]?.steps);
 
   return (
     <>
-      <header className="pagehead">
+      <header className="large-title">
         <h1>Progress</h1>
       </header>
 
-      <section className="card hero">
-        <p className="muted small">
-          {w.date ? `Last weigh-in ${prettyDate(w.date)}` : "Starting weight — log a weigh-in"}
-        </p>
-        <div className="heroline">
-          <b>{w.weight}</b>
-          <span className="muted"> → {settings.goalWeight} kg</span>
+      <Section>
+        <div className="weight-hero">
+          <span className="secondary small">{w.date ? `Last weigh-in · ${prettyDate(w.date)}` : "Starting weight · add a weigh-in"}</span>
+          <div className="weight-big">
+            {w.weight}
+            <span> kg</span>
+          </div>
+          <div className="weight-sub">
+            <span className="green">
+              <b>{lost >= 0 ? `−${lost}` : `+${-lost}`} kg</b> since {st.startWeight}
+            </span>
+            <span className="secondary">
+              {toGo > 0 ? `${toGo} kg to ${st.goalWeight}` : "Goal reached 🎉"}
+            </span>
+          </div>
+          <div className="progress-track">
+            <div style={{ width: `${pct}%` }} />
+          </div>
+          <div className="secondary small spread">
+            <span>{st.startWeight}</span>
+            <span>{Math.round(pct)}% of the way</span>
+            <span>{st.goalWeight}</span>
+          </div>
         </div>
-        <p>
-          <b>{toGo > 0 ? `${toGo} kg to go` : "Goal reached 🎉"}</b>
-          <span className="muted"> · {lost >= 0 ? `${lost} kg down` : `${-lost} kg up`} from {settings.startWeight}</span>
-        </p>
-        <div className="bar">
-          <div className="fill" style={{ width: `${pct}%` }} />
-        </div>
-        <WeightSpark s={s} />
-      </section>
+        <WeightChart s={s} today={today} />
+      </Section>
 
-      <section className="card">
-        <h2>Gym days by month</h2>
-        <ul className="compact">
-          {monthRows.map(([m, n]) => (
-            <li key={m}>
-              <span>
-                {new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-IN", {
-                  month: "long",
-                  year: "numeric",
-                  timeZone: "UTC",
-                })}
-              </span>
-              <b>{n}</b>
-            </li>
-          ))}
-          {monthRows.length === 0 && <li className="muted">Nothing yet.</li>}
-        </ul>
-      </section>
+      <div className="stat-grid two">
+        <BigStat
+          icon="trend"
+          tint="--teal"
+          label="Pace"
+          value={tr ? `${tr.perWeek <= 0 ? "−" : "+"}${Math.abs(tr.perWeek).toFixed(2)}` : "—"}
+          unit="kg/week"
+          sub={toGo > 0 ? `Need −${needPerWeek.toFixed(2)} for ${new Date(`${st.goalDate}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}` : ""}
+        />
+        <BigStat icon="dumbbell" tint="--green" label="Gym" value={String(gym30)} unit="days / 30" sub={`Target ≈ ${Math.round((st.gymPerWeek * 30) / 7)}`} />
+        <BigStat icon="fork" tint="--orange" label="Protein" value={p7 ? String(Math.round(p7)) : "—"} unit="g avg / 7d" sub={`Target ${st.proteinTarget}`} />
+        <BigStat icon="check" tint="--pink" label="Clean" value={String(clean30)} unit="days / 30" sub="Auto + your ticks" />
+        <BigStat icon="moon" tint="--indigo" label="Sleep" value={sl7 ? sl7.toFixed(1) : "—"} unit="h avg / 7d" sub="Aim 7–8 h" />
+        <BigStat icon="walk" tint="--green" label="Steps" value={stp7 ? `${(stp7 / 1000).toFixed(1)}k` : "—"} unit="avg / 7d" sub={`Target ${(st.stepsTarget / 1000).toFixed(0)}k`} />
+      </div>
 
-      <section className="card">
-        <h2>8-week block · week {blockWeek(s, today)}</h2>
-        <ul className="rules">
-          {BLOCK_RULES.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </section>
+      <GymHeatmap s={s} today={today} />
 
-      <SettingsCard settings={settings} save={save} />
+      <Section title={`8-week block · week ${blockWeek(s, today)}`}>
+        {BLOCK_RULES.map((r, i) => (
+          <div key={i} className="row rule">
+            <span className="rule-no">{i + 1}</span>
+            <span className="grow small">{r}</span>
+          </div>
+        ))}
+      </Section>
+
+      <SettingsSection settings={st} save={save} />
 
       {onLogout && (
-        <button className="danger-link wide" onClick={onLogout}>
-          Sign out on this device
-        </button>
+        <Section>
+          <button className="row btn-plain red" onClick={onLogout}>
+            Sign out on this device
+          </button>
+        </Section>
       )}
-      <p className="muted small center">Your data is saved on your PC in .data/db.json. Back it up now and then.</p>
+      <p className="empty small">All data lives on your PC in .data/db.json — back it up now and then.</p>
     </>
   );
 }
 
-function WeightSpark({ s }: { s: AppState }) {
-  const pts = Object.entries(s.weigh)
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([, v]) => v.weight);
-  if (pts.length < 2) return null;
-  const W = 300;
-  const H = 70;
-  const min = Math.min(...pts, s.settings.goalWeight) - 1;
-  const max = Math.max(...pts) + 1;
-  const x = (i: number) => (i / (pts.length - 1)) * W;
-  const y = (v: number) => H - ((v - min) / (max - min)) * H;
+function BigStat({ icon, tint, label, value, unit, sub }: { icon: Parameters<typeof Tile>[0]["icon"]; tint: string; label: string; value: string; unit: string; sub?: string }) {
   return (
-    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Weight trend">
-      <polyline
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-        points={pts.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
-      />
-    </svg>
+    <div className="bigstat">
+      <div className="bigstat-head" style={{ color: `var(${tint})` }}>
+        <Icon name={icon} size={15} stroke={2.4} /> {label}
+      </div>
+      <div className="bigstat-val">
+        {value} <span>{unit}</span>
+      </div>
+      {sub && <div className="secondary small">{sub}</div>}
+    </div>
   );
 }
 
-function SettingsCard({ settings, save }: { settings: Settings; save: Save }) {
+/** Weigh-ins plus three "what if" lines to the goal date: pattern repeats, half consistent, fully consistent. */
+function WeightChart({ s, today }: { s: AppState; today: string }) {
+  const st = s.settings;
+  const pts = Object.entries(s.weigh)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([d, v]) => ({ d, w: v.weight }));
+  const last = pts.at(-1) ?? { d: today, w: st.startWeight };
+  const start = pts[0]?.d ?? today;
+  const end = st.goalDate;
+  const span = Math.max(1, daysBetween(start, end));
+  const scenarios = [
+    { label: "Pattern repeats", w: 130, cls: "sc-bad" },
+    { label: "Half consistent", w: 120, cls: "sc-mid" },
+    { label: "Fully consistent", w: st.goalWeight, cls: "sc-good" },
+  ];
+  const ys = [...pts.map((p) => p.w), st.startWeight, ...scenarios.map((x) => x.w)];
+  const yMin = Math.floor(Math.min(...ys) - 2);
+  const yMax = Math.ceil(Math.max(...ys) + 2);
+  const W = 340;
+  const H = 180;
+  const L = 30;
+  const R = 8;
+  const T = 10;
+  const B = 22;
+  const x = (d: string) => L + (daysBetween(start, d) / span) * (W - L - R);
+  const y = (v: number) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
+  const ticks = [yMin + 2, Math.round((yMin + yMax) / 2), yMax - 2];
+  const endLabel = new Date(`${end}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+  const startLabel = new Date(`${start}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
+
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Weight chart with forecast to goal date">
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" />
+            <text x={L - 6} y={y(t) + 3.5} className="axis" textAnchor="end">
+              {t}
+            </text>
+          </g>
+        ))}
+        <text x={L} y={H - 6} className="axis">
+          {startLabel}
+        </text>
+        <text x={W - R} y={H - 6} className="axis" textAnchor="end">
+          {endLabel}
+        </text>
+        {scenarios.map((sc) => (
+          <line key={sc.label} x1={x(last.d)} y1={y(last.w)} x2={x(end)} y2={y(sc.w)} className={`scenario ${sc.cls}`} />
+        ))}
+        {pts.length > 1 && <polyline className="actual" points={pts.map((p) => `${x(p.d)},${y(p.w)}`).join(" ")} />}
+        {pts.map((p) => (
+          <circle key={p.d} cx={x(p.d)} cy={y(p.w)} r={pts.length > 20 ? 1.8 : 3} className="dot" />
+        ))}
+        <circle cx={x(last.d)} cy={y(last.w)} r={5} className="dot-last" />
+      </svg>
+      <div className="legend">
+        <span>
+          <i className="lg actual-lg" /> Actual
+        </span>
+        {scenarios.map((sc) => (
+          <span key={sc.label}>
+            <i className={`lg ${sc.cls}`} /> {sc.label} · {sc.w}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GymHeatmap({ s, today }: { s: AppState; today: string }) {
+  const gym = new Set(gymDates(s));
+  const startW = addDays(weekStart(today), -7 * 15);
+  const weeks = Array.from({ length: 16 }, (_, i) => addDays(startW, i * 7));
+  return (
+    <Section title="Last 16 weeks" footer="Each column is a week, Monday at the top. Filled = gym day.">
+      <div className="heat">
+        {weeks.map((ws) => (
+          <div key={ws} className="heat-col">
+            {Array.from({ length: 7 }, (_, i) => {
+              const d = addDays(ws, i);
+              return <i key={d} className={`${gym.has(d) ? "on" : ""} ${d > today ? "future" : ""}`} title={d} />;
+            })}
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function SettingsSection({ settings, save }: { settings: Settings; save: Save }) {
   const [open, setOpen] = useState(false);
   const num = (k: keyof Settings) => (e: React.FocusEvent<HTMLInputElement>) => {
     const n = parseFloat(e.target.value);
     if (Number.isFinite(n) && n !== settings[k]) save({ type: "settings", value: { [k]: n } });
   };
+  const fields: [keyof Settings, string, string][] = [
+    ["startWeight", "Start weight", "kg"],
+    ["goalWeight", "Goal weight", "kg"],
+    ["proteinTarget", "Protein", "g / day"],
+    ["kcalTarget", "Calories", "kcal / day"],
+    ["waterTarget", "Water", "L / day"],
+    ["stepsTarget", "Steps", "/ day"],
+    ["gymPerWeek", "Gym days", "/ week"],
+  ];
   return (
-    <section className="card">
-      <button className="cardhead link plain" onClick={() => setOpen(!open)}>
-        <h2>Settings</h2>
-        <span className="muted">{open ? "▾" : "▸"}</span>
+    <Section>
+      <button className="row" onClick={() => setOpen(!open)}>
+        <Tile icon="gear" tint="--gray" />
+        <span className="grow">Settings</span>
+        <Icon name="chevron" size={16} className={`chev ${open ? "rot" : ""}`} />
       </button>
       {open && (
-        <div className="settings">
-          <label>
-            Block start (week 1)
-            <input
-              type="date"
-              defaultValue={settings.programStart}
-              onBlur={(e) => e.target.value && save({ type: "settings", value: { programStart: e.target.value } })}
-            />
+        <>
+          <label className="row field">
+            <span className="grow">Block start (week 1)</span>
+            <input type="date" defaultValue={settings.programStart} onBlur={(e) => e.target.value && save({ type: "settings", value: { programStart: e.target.value } })} />
           </label>
-          <label>
-            Session mode
-            <select
-              value={settings.modeOverride}
-              onChange={(e) => save({ type: "settings", value: { modeOverride: e.target.value as Settings["modeOverride"] } })}
-            >
-              <option value="auto">Auto (follow the 8-week block)</option>
-              <option value="restart">Always restart</option>
-              <option value="full">Always full</option>
+          <label className="row field">
+            <span className="grow">Goal date</span>
+            <input type="date" defaultValue={settings.goalDate} onBlur={(e) => e.target.value && save({ type: "settings", value: { goalDate: e.target.value } })} />
+          </label>
+          <label className="row field">
+            <span className="grow">Gym time</span>
+            <input type="time" defaultValue={settings.gymTime} onBlur={(e) => e.target.value && save({ type: "settings", value: { gymTime: e.target.value } })} />
+          </label>
+          <label className="row field">
+            <span className="grow">Session mode</span>
+            <select value={settings.modeOverride} onChange={(e) => save({ type: "settings", value: { modeOverride: e.target.value as Settings["modeOverride"] } })}>
+              <option value="auto">Auto</option>
+              <option value="restart">Restart</option>
+              <option value="full">Full</option>
               <option value="deload">Deload</option>
             </select>
           </label>
-          <label>
-            Start weight (kg)
-            <input inputMode="decimal" defaultValue={settings.startWeight} onBlur={num("startWeight")} />
-          </label>
-          <label>
-            Goal weight (kg)
-            <input inputMode="decimal" defaultValue={settings.goalWeight} onBlur={num("goalWeight")} />
-          </label>
-          <label>
-            Protein target (g)
-            <input inputMode="numeric" defaultValue={settings.proteinTarget} onBlur={num("proteinTarget")} />
-          </label>
-          <label>
-            Water target (L)
-            <input inputMode="decimal" defaultValue={settings.waterTarget} onBlur={num("waterTarget")} />
-          </label>
-          <label>
-            Steps target
-            <input inputMode="numeric" defaultValue={settings.stepsTarget} onBlur={num("stepsTarget")} />
-          </label>
-        </div>
+          {fields.map(([k, label, unit]) => (
+            <label key={k} className="row field">
+              <span className="grow">{label}</span>
+              <input inputMode="decimal" defaultValue={String(settings[k])} onBlur={num(k)} />
+              <span className="secondary small unit">{unit}</span>
+            </label>
+          ))}
+        </>
       )}
-    </section>
+    </Section>
   );
 }

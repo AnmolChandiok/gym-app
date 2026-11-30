@@ -161,15 +161,53 @@ export function proteinOn(s: AppState, date: string) {
   };
 }
 
-/** Consecutive clean days ending today (or yesterday if today isn't marked yet), since the last cheat. */
+/**
+ * Was this day clean? Your own tick (or untick) always wins. Otherwise it is worked out
+ * automatically: food was logged, calories stayed within target, and no cheat meal.
+ */
+export function cleanState(s: AppState, date: string): { clean: boolean; auto: boolean } {
+  const d = s.daily[date];
+  if (d?.cheat) return { clean: false, auto: false };
+  if (typeof d?.clean === "boolean") return { clean: d.clean, auto: false };
+  const items = s.food[date] ?? [];
+  const { kcal } = proteinOn(s, date);
+  return { clean: items.length >= 2 && kcal <= s.settings.kcalTarget, auto: true };
+}
+
+/** Consecutive clean days ending today (or yesterday if today isn't clean yet), since the last cheat. */
 export function cleanStreak(s: AppState, today: string): number {
-  let d = s.daily[today]?.clean ? today : addDays(today, -1);
+  let d = cleanState(s, today).clean ? today : addDays(today, -1);
   let n = 0;
-  while (s.daily[d]?.clean && !s.daily[d]?.cheat) {
+  while (cleanState(s, d).clean) {
     n++;
     d = addDays(d, -1);
   }
   return n;
+}
+
+/** Average of a daily number over the last n days that have a value. */
+export function avgDaily(s: AppState, today: string, n: number, pick: (date: string) => number | undefined) {
+  const vals: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const v = pick(addDays(today, -i));
+    if (typeof v === "number" && v > 0) vals.push(v);
+  }
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
+/** Linear trend of weigh-ins over the last `days` days: kg per week (negative = losing). */
+export function weightTrend(s: AppState, today: string, days = 56): { perWeek: number; points: number } | null {
+  const pts = Object.entries(s.weigh)
+    .filter(([d]) => daysBetween(d, today) <= days && d <= today)
+    .map(([d, w]) => [daysBetween(today, d), w.weight] as const);
+  if (pts.length < 2) return null;
+  const n = pts.length;
+  const mx = pts.reduce((a, [x]) => a + x, 0) / n;
+  const my = pts.reduce((a, [, y]) => a + y, 0) / n;
+  const num = pts.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0);
+  const den = pts.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+  if (!den) return null;
+  return { perWeek: (num / den) * 7, points: n };
 }
 
 export function latestWeight(s: AppState): { date: string | null; weight: number; waist?: number } {

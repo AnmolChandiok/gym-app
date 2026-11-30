@@ -6,6 +6,8 @@ import { prettyDate } from "@/lib/dates";
 import { DAY_ORDER, PAIN_LABELS, PROGRAM } from "@/lib/program";
 import type { AppState, DayKey, PainKey, SetLog, WorkoutLog } from "@/lib/types";
 import type { Save } from "./App";
+import Icon from "./Icon";
+import { Pill } from "./ui";
 
 function initialSets(s: AppState, date: string, day: DayKey): Record<string, SetLog[]> {
   const plan = sessionPlan(s, date, day);
@@ -61,15 +63,18 @@ export default function WorkoutEditor({
     onClose();
   };
 
+  const totalSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.reps > 0).length, 0);
+
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheethead">
-          <button className="link" onClick={onClose}>
+        <div className="grabber" />
+        <div className="sheet-nav">
+          <button className="text-btn" onClick={onClose}>
             Cancel
           </button>
           <b>{prettyDate(date)}</b>
-          <button className="link strong" onClick={submit}>
+          <button className="text-btn strong" onClick={submit}>
             Save
           </button>
         </div>
@@ -81,104 +86,123 @@ export default function WorkoutEditor({
             </button>
           ))}
         </div>
-        <p className="muted small center">
-          {PROGRAM[day].title} · <span className={`pill ${plan.mode}`}>{plan.mode}</span> · set reps to 0 to skip
+        <p className="section-foot center">
+          {PROGRAM[day].title} · <Pill mode={plan.mode} /> · {totalSets} sets · set reps to 0 to skip
         </p>
 
-        {PROGRAM[day].exercises.map((ex) => (
-          <div key={ex.id} className="exedit">
-            <div className="exname">{ex.name}</div>
-            {ex.cue && <div className="muted small">{ex.cue}</div>}
-            {ex.kind === "cardio" ? (
-              <div className="setrow">
-                <span className="muted small">Minutes</span>
-                <input
-                  inputMode="decimal"
-                  className="num"
-                  value={sets[ex.id]?.[0]?.reps ?? 0}
-                  onChange={(e) => update(ex.id, 0, "reps", e.target.value)}
-                />
-              </div>
-            ) : (
-              <>
-                {(sets[ex.id] ?? []).map((st, i) => (
-                  <div key={i} className="setrow">
-                    <span className="muted small">Set {i + 1}</span>
-                    <input
-                      inputMode="decimal"
-                      className="num"
-                      aria-label="kg"
-                      value={st.kg}
-                      onChange={(e) => update(ex.id, i, "kg", e.target.value)}
-                    />
-                    <span className="muted small">kg ×</span>
-                    <input
-                      inputMode="numeric"
-                      className="num"
-                      aria-label="reps"
-                      value={st.reps}
-                      onChange={(e) => update(ex.id, i, "reps", e.target.value)}
-                    />
-                    <span className="muted small">reps</span>
-                  </div>
-                ))}
-                <div className="setbtns">
-                  <button
-                    className="chip"
-                    onClick={() =>
-                      setSets((p) => ({
-                        ...p,
-                        [ex.id]: [...(p[ex.id] ?? []), { ...(p[ex.id]?.at(-1) ?? { kg: ex.start, reps: ex.reps[0] }) }],
-                      }))
-                    }
-                  >
-                    + set
-                  </button>
-                  {(sets[ex.id]?.length ?? 0) > 1 && (
-                    <button className="chip" onClick={() => setSets((p) => ({ ...p, [ex.id]: p[ex.id].slice(0, -1) }))}>
-                      − set
-                    </button>
-                  )}
-                  <span className="muted small">
+        {PROGRAM[day].exercises.map((ex) => {
+          const sug = suggest(s, ex, plan, date);
+          return (
+            <section key={ex.id} className="section">
+              <div className="section-head">
+                <span>{ex.name}</span>
+                {ex.kind === "weight" && (
+                  <span className="secondary small">
                     target {ex.reps[0]}–{ex.reps[1]}
                   </span>
-                </div>
-              </>
-            )}
-          </div>
-        ))}
+                )}
+              </div>
+              <div className="group">
+                {ex.kind === "cardio" ? (
+                  <label className="row field">
+                    <span className="grow">Minutes</span>
+                    <input
+                      inputMode="decimal"
+                      value={sets[ex.id]?.[0]?.reps ?? 0}
+                      onChange={(e) => update(ex.id, 0, "reps", e.target.value)}
+                    />
+                  </label>
+                ) : (
+                  <>
+                    {(sets[ex.id] ?? []).map((st, i) => (
+                      <div key={i} className="row set-row">
+                        <span className="set-no">{i + 1}</span>
+                        <label className="set-field">
+                          <input
+                            inputMode="decimal"
+                            aria-label={`Set ${i + 1} kg`}
+                            value={st.kg}
+                            onChange={(e) => update(ex.id, i, "kg", e.target.value)}
+                          />
+                          <span>kg</span>
+                        </label>
+                        <span className="secondary">×</span>
+                        <label className="set-field">
+                          <input
+                            inputMode="numeric"
+                            aria-label={`Set ${i + 1} reps`}
+                            value={st.reps}
+                            onChange={(e) => update(ex.id, i, "reps", e.target.value)}
+                          />
+                          <span>reps</span>
+                        </label>
+                        <span className={`set-check ${st.reps >= ex.reps[1] ? "top" : st.reps > 0 ? "ok" : ""}`}>
+                          {st.reps >= ex.reps[1] ? <Icon name="bolt" size={14} stroke={2.4} /> : null}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="row set-actions">
+                      <button
+                        className="text-btn"
+                        onClick={() =>
+                          setSets((p) => ({
+                            ...p,
+                            [ex.id]: [...(p[ex.id] ?? []), { ...(p[ex.id]?.at(-1) ?? { kg: ex.start, reps: ex.reps[0] }) }],
+                          }))
+                        }
+                      >
+                        <Icon name="plus" size={15} stroke={2.4} /> Add set
+                      </button>
+                      {(sets[ex.id]?.length ?? 0) > 1 && (
+                        <button className="text-btn red" onClick={() => setSets((p) => ({ ...p, [ex.id]: p[ex.id].slice(0, -1) }))}>
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+              <p className="section-foot">{ex.cue ? `${ex.cue}. ` : ""}{sug.note}</p>
+            </section>
+          );
+        })}
 
-        <div className="exedit">
-          <div className="exname">Any pain today?</div>
-          <div className="chips">
-            {(Object.keys(PAIN_LABELS) as PainKey[]).map((p) => (
-              <button
-                key={p}
-                className={`chip ${pain[p] ? "flagged" : ""}`}
-                onClick={() => setPain((x) => ({ ...x, [p]: !x[p] }))}
-              >
-                {pain[p] ? "⚠️ " : ""}
-                {PAIN_LABELS[p]}
-              </button>
-            ))}
+        <section className="section">
+          <div className="section-head">
+            <span>Any pain today?</span>
           </div>
-          <p className="muted small">Flagged areas pause weight increases on exercises that load them.</p>
-          <textarea placeholder="Notes (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
-        </div>
+          <div className="group">
+            <div className="row pain-row">
+              {(Object.keys(PAIN_LABELS) as PainKey[]).map((p) => (
+                <button
+                  key={p}
+                  className={`pain-chip ${pain[p] ? "on" : ""}`}
+                  onClick={() => setPain((x) => ({ ...x, [p]: !x[p] }))}
+                >
+                  {PAIN_LABELS[p]}
+                </button>
+              ))}
+            </div>
+            <div className="row">
+              <textarea placeholder="Notes" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+            </div>
+          </div>
+          <p className="section-foot">Flagged areas pause weight increases on exercises that load them.</p>
+        </section>
 
-        <button className="primary wide" onClick={submit}>
+        <button className="btn-filled big" onClick={submit}>
           Save session
         </button>
         {existing && (
           <button
-            className="danger-link wide"
+            className="btn-plain red"
             onClick={async () => {
               if (!confirm("Delete this session log?")) return;
               await save({ type: "workout", date, value: null });
               onClose();
             }}
           >
-            Delete this session
+            Delete session
           </button>
         )}
       </div>

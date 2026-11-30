@@ -21,6 +21,7 @@ export interface FoodEntry {
   name: string;
   protein: number;
   kcal: number;
+  t?: string; // "HH:MM" when logged
 }
 
 export interface WeighIn {
@@ -31,7 +32,8 @@ export interface WeighIn {
 export interface DailyLog {
   water?: number; // litres
   steps?: number;
-  sleepHours?: number;
+  sleepHours?: number; // last night
+  bedTime?: string; // "HH:MM" last night, from Health
   bedBy11?: boolean;
   clean?: boolean; // ate clean all day
   cheat?: boolean; // used the cheat meal today
@@ -43,6 +45,9 @@ export interface Settings {
   goalWeight: number;
   goalDate: string;
   proteinTarget: number;
+  kcalTarget: number;
+  gymPerWeek: number;
+  gymTime: string; // "HH:MM"
   waterTarget: number;
   stepsTarget: number;
   modeOverride: "auto" | Mode;
@@ -63,6 +68,9 @@ export const DEFAULT_SETTINGS: Settings = {
   goalWeight: 107,
   goalDate: "2027-12-31",
   proteinTarget: 160,
+  kcalTarget: 2200,
+  gymPerWeek: 3,
+  gymTime: "18:00",
   waterTarget: 4,
   stepsTarget: 8000,
   modeOverride: "auto",
