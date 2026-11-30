@@ -1,0 +1,1220 @@
+{
+ "morning": [
+  {
+   "t": "Alarm won. You win next.",
+   "b": "Up, {name}. Today's plan: {dayPlan}. The snooze button has never once helped anyone lose {toGo} kg."
+  },
+  {
+   "t": "Today's mission briefing 🎯",
+   "b": "Agent {name}. Objective: {dayPlan}. Secondary: 4 L water, 8k steps. Failure is not on the menu."
+  },
+  {
+   "t": "Weather report: 100% chance of gains",
+   "b": "Mood forecast for {name}: sunny with scattered reps. Today: {dayPlan}. Light winds of laziness expected, ignore them."
+  },
+  {
+   "t": "Snooze count: hopefully zero",
+   "b": "Bhai, the bed is not going anywhere. You are. {dayPlan} is on the board today."
+  },
+  {
+   "t": "Streak report 📈",
+   "b": "Streak sits at {streak} weeks. Every week you show up 3 times, that number climbs. Today is one more brick."
+  },
+  {
+   "t": "Breaking news from your bedroom",
+   "b": "Local man {name} wakes up, chooses discipline. Neighbours shocked. Today's agenda: {dayPlan}."
+  },
+  {
+   "t": "Chai first. Then the plan.",
+   "b": "Sip slow, think fast: {dayPlan} today. {toGo} kg to go and every single one is getting evicted."
+  },
+  {
+   "t": "Plot twist: you're the hero",
+   "b": "Every comeback story has a morning like this. Yours says {dayPlan}. Write a good chapter."
+  },
+  {
+   "t": "Get up, legend",
+   "b": "{since} days since your last gym session. Keep that number small, keep the gaps dead. Chal, uth."
+  },
+  {
+   "t": "Gap alert system: online",
+   "b": "Last gym: {since} days ago. Four is the danger line, bhai. Plan today so that number never sees four. Hell no."
+  },
+  {
+   "t": "Feet on the floor. Go.",
+   "b": "First win: standing up. Second: a glass of water. Third: {dayPlan}. You're already 1 for 3."
+  },
+  {
+   "t": "Delhi woke up. So should you.",
+   "b": "Traffic's already honking, {name}. Beat the city to the punch: today is {dayPlan}."
+  },
+  {
+   "t": "Daily dare 🎲",
+   "b": "Dare: take the stairs every time today. No lifts, no excuses. Plan on the board: {dayPlan}."
+  },
+  {
+   "t": "Small thank-you, then work",
+   "b": "Thank your body for carrying you here. Then give it what it needs: protein, water, {dayPlan}."
+  },
+  {
+   "t": "The bed is lying to you",
+   "b": "It says five more minutes. It always says that. Up, {name}. {toGo} kg is waiting to leave."
+  },
+  {
+   "t": "Countdown: {toGo} kg",
+   "b": "Not a burden, a scoreboard. Every clean meal and every rep knocks it down. Today: {dayPlan}."
+  },
+  {
+   "t": "Your coach's whole secret",
+   "b": "Show up, eat right, sleep by 11. No hacks, no shortcuts, bhai. Today's card: {dayPlan}."
+  },
+  {
+   "t": "Good morning, future 107 kg",
+   "b": "Hey {name}, the 107 kg version of you says thanks for waking up on time. He's cheering from December 2027."
+  },
+  {
+   "t": "Today's vibe: ekdum focused",
+   "b": "One job at a time. Breakfast protein, water, steps, then {dayPlan}. Simple scene."
+  },
+  {
+   "t": "Hell yes, you're awake",
+   "b": "No yesterday baggage allowed past the bedroom door. Today = {dayPlan}. Let's make it count."
+  },
+  {
+   "t": "3 things before 9 AM",
+   "b": "1. Water. 2. A 40 g protein breakfast. 3. Remember what today is: {dayPlan}. That's it. Go."
+  },
+  {
+   "t": "Mood forecast: monsoon of motivation 🌧️",
+   "b": "Heavy showers of effort through the evening, {name}. Today's radar shows: {dayPlan}."
+  },
+  {
+   "t": "Not a 'tomorrow' guy anymore",
+   "b": "Tomorrow is where the old pattern lived. You live in today now. And today says {dayPlan}."
+  },
+  {
+   "t": "Rajouri Garden is calling",
+   "b": "Cult's machines get lonely without you. Check the plan: {dayPlan}. If it's a gym day, keep the date."
+  },
+  {
+   "t": "Wake up, champ. Seriously.",
+   "b": "Your streak's at {streak} weeks and it's hungry. Feed it with showing up, not with excuses."
+  },
+  {
+   "t": "Fake weather: clear skies, zero excuses",
+   "b": "Motivation temperature rising steadily by evening. Forecast for {name}: {dayPlan}."
+  },
+  {
+   "t": "This is your 6:45 AM poke 👉",
+   "b": "Poke poke. You up? Good. {toGo} kg to go, and today is {dayPlan}. Make breakfast count."
+  },
+  {
+   "t": "Today is not optional",
+   "b": "Motivation dips, moods swing, but the plan stays: {dayPlan}. Show up for the guy you're becoming."
+  },
+  {
+   "t": "Arre, uth ja yaar",
+   "b": "The chai is ready, the day is ready, only you're stuck in the blanket. {dayPlan}, let's go."
+  },
+  {
+   "t": "Morning innings begins 🏏",
+   "b": "Openers walk out early, {name}. Settle in, play your shots: protein, water, {dayPlan}. No wickets today."
+  },
+  {
+   "t": "Quick reminder: you're the boss",
+   "b": "Not the bed, not the phone, not the paratha. You run this day. Agenda: {dayPlan}."
+  },
+  {
+   "t": "Mini dare: 20 calf raises",
+   "b": "Right now, next to the bed. Wake those legs up. Then crack on with {dayPlan}."
+  },
+  {
+   "t": "Your future self sent a voice note",
+   "b": "He sounds happy, bhai. Lighter, stronger, sleeping better. His message: just do today. {dayPlan}."
+  },
+  {
+   "t": "Damn, look who's up early",
+   "b": "Up before Delhi's traffic jam even warms up. That's a win already. {dayPlan} next."
+  },
+  {
+   "t": "Gap killer mode: active",
+   "b": "Last session was {since} days ago. The old you let gaps grow. This you doesn't. Simple."
+  },
+  {
+   "t": "Morning stats",
+   "b": "Days since gym: {since}. Streak: {streak} weeks. Kg to go: {toGo}. Today: {dayPlan}. Numbers don't lie, they nudge."
+  },
+  {
+   "t": "Snooze is a scam",
+   "b": "Nine extra minutes of bad sleep never did a damn thing for anyone. Get up, drink water, own {dayPlan}."
+  },
+  {
+   "t": "Breakfast decides the day",
+   "b": "40 g protein at breakfast and the rest of the day gets easy. Eggs, whey, paneer: pick your fighter."
+  },
+  {
+   "t": "Unofficial fact 🤓",
+   "b": "Mornings with a plan beat mornings with vibes, every time. Your plan's already made: {dayPlan}."
+  },
+  {
+   "t": "Here's the deal",
+   "b": "You give today 100%, today pays you back. Days like this are how {toGo} kg gets chipped away."
+  },
+  {
+   "t": "Good morning from your gym bag 🎒",
+   "b": "I've been sitting by the door all night. Please don't forget me. Love, Gym Bag. P.S. {dayPlan}."
+  },
+  {
+   "t": "Your blanket filed a complaint",
+   "b": "It says you're too attached. Time to break up for the day, {name}. Today: {dayPlan}."
+  },
+  {
+   "t": "6:45 and the day is yours",
+   "b": "No meetings, no noise yet. Just you and a plan: {dayPlan}. Take the head start."
+  },
+  {
+   "t": "Morning, badass",
+   "b": "Not every guy turns 139.7 kg into a comeback story. You're doing it. Keep stacking days, {name}."
+  },
+  {
+   "t": "Rule #1: don't break the chain",
+   "b": "{streak} weeks of 3 gym days. A chain only breaks where you let it. Today's link: {dayPlan}."
+  },
+  {
+   "t": "Status update: you're awake",
+   "b": "Status: awake. Next: hydrate. After that: protein. Main event: {dayPlan}. Loading complete."
+  },
+  {
+   "t": "Today's intention: show up",
+   "b": "Not perfect. Not heroic. Just show up for every small thing on the list. {dayPlan}."
+  },
+  {
+   "t": "Hello, December 2027 calling",
+   "b": "The goal date called to check in. It's {toGo} kg away and getting closer with every boring good day."
+  },
+  {
+   "t": "Today's word: consistency",
+   "b": "Not a sexy word. Doesn't trend. But damn, it's what got you moving off 139.7. Today: {dayPlan}."
+  },
+  {
+   "t": "Wake up, the paneer misses you",
+   "b": "Okay, maybe not the paneer, but your protein target does. 160 g today. Start strong at breakfast."
+  },
+  {
+   "t": "Chalo, scene set hai",
+   "b": "Plan's locked: {dayPlan}. Food's simple, water's ready. All that's missing is you out of bed."
+  },
+  {
+   "t": "Recovery or reps, it's a win",
+   "b": "Whatever today holds, {dayPlan}, it counts. Rest days build you, gym days test you. Both matter."
+  },
+  {
+   "t": "Just a tiny nudge",
+   "b": "Hey {name}. Water first. Then the rest of the day falls into line."
+  },
+  {
+   "t": "The 4-day line is real",
+   "b": "It's been {since} days since the gym. Keep it far from 4, that's where old habits sneak in. Not this time."
+  },
+  {
+   "t": "Your knees say thanks",
+   "b": "For the smart machine work, the careful form, the patience. Keep treating them right today, {name}."
+  },
+  {
+   "t": "Daily briefing, sir 🫡",
+   "b": "Location: Delhi. Mood: unstoppable. Target: {dayPlan}. Kg to go: {toGo}. Awaiting your orders, sir."
+  },
+  {
+   "t": "Real talk at 6:45",
+   "b": "Nobody's coming to drag you to the gym. That's the beauty, bhai. You get all the credit."
+  },
+  {
+   "t": "Wedding season is coming",
+   "b": "Every relative will ask what you've been up to. Let the results answer. Starting with today: {dayPlan}."
+  },
+  {
+   "t": "You vs. yesterday's you",
+   "b": "Yesterday's you set the bar. Today's you steps over it. One clean meal, one walk, {dayPlan}."
+  },
+  {
+   "t": "Hey, it's still early",
+   "b": "Early enough to make today great. Late enough that the snooze button already had its chance."
+  },
+  {
+   "t": "Morning menu: discipline + chai",
+   "b": "Serve hot. Add 40 g protein on the side. Today's main course: {dayPlan}."
+  },
+  {
+   "t": "Damn good day incoming",
+   "b": "Feel it? That's today wanting to be one of the good ones. Help it out, {name}."
+  },
+  {
+   "t": "Reminder: you've done hard things",
+   "b": "You've already walked away from 139.7 kg. Getting out of bed is nothing for a badass like that."
+  },
+  {
+   "t": "Bed hair, big plans",
+   "b": "Looking rough at 6:45 is tradition. Feeling unstoppable by 6 PM is the goal. {dayPlan}."
+  },
+  {
+   "t": "Ek kaam karo",
+   "b": "Right now: open the curtains, drink one full glass of water. Small move, big switch-on."
+  },
+  {
+   "t": "Goal check: {toGo} kg",
+   "b": "That's the gap between now and December 2027. It shrinks only one way: days like today, done right."
+  },
+  {
+   "t": "The alarm is on your side",
+   "b": "Annoying, yes. Enemy, no. It's the first teammate of your day. Next teammate: {dayPlan}."
+  },
+  {
+   "t": "Choose your hard",
+   "b": "Hard to get up. Hard to stay stuck. Pick the hard that pays: up, water, {dayPlan}."
+  },
+  {
+   "t": "Your streak called. It's nervous.",
+   "b": "{streak} weeks and counting. It just wants you to show up 3 times this week. Easy ask."
+  },
+  {
+   "t": "Roast of the morning 🔥",
+   "b": "If snoozing were a sport, old you would be national champ. New you retired from that league. Up."
+  },
+  {
+   "t": "Morning, {name}. Let's build.",
+   "b": "Brick by brick. Rep by rep. Roti by roti. Today's blueprint: {dayPlan}."
+  },
+  {
+   "t": "What would 107 kg you do?",
+   "b": "Probably get up, drink water and not overthink it. Copy his homework today, bhai."
+  },
+  {
+   "t": "No drama today, just the plan",
+   "b": "{dayPlan}. Protein. Water. Steps. Bed by 11. Five boxes. Tick them all."
+  },
+  {
+   "t": "Hello, sunshine ☀️",
+   "b": "Okay, Delhi sunshine is more like smog-shine, but the point stands. Up and at it, {name}."
+  },
+  {
+   "t": "You're not starting over",
+   "b": "Every morning you show up, you're continuing. That's the whole trick. {since} days since the gym, keep it short."
+  },
+  {
+   "t": "Mission control here 🚀",
+   "b": "Launch window open. All systems go: water, protein, {dayPlan}. Liftoff from bed in 3, 2, 1."
+  },
+  {
+   "t": "A small promise for today",
+   "b": "Promise one thing: no skipped meals, no skipped plan. Today is {dayPlan}. Keep the promise."
+  },
+  {
+   "t": "Heads up: future you is watching",
+   "b": "And he's taking notes. Make today a page he's proud to read later."
+  },
+  {
+   "t": "Morning math",
+   "b": "3 gym days a week x 52 weeks = a different life. Today is part of the math: {dayPlan}."
+  },
+  {
+   "t": "Up, before the excuses wake up",
+   "b": "Excuses are lazy, they roll in around 7. You're up at 6:45. You've already beaten them."
+  },
+  {
+   "t": "Morning check-in",
+   "b": "How'd you sleep? Whatever the answer, the day still wants you. {dayPlan} is on the card."
+  },
+  {
+   "t": "Shit's getting real (in a good way)",
+   "b": "{toGo} kg to go and you're actually moving. This isn't a phase anymore, bhai. It's who you are."
+  },
+  {
+   "t": "Gratitude, gym-bro style 🙏",
+   "b": "Grateful for legs that walk, a body that adapts, and a gym that waits for you. Use all three today."
+  },
+  {
+   "t": "Monday energy, any day",
+   "b": "Treat today like the start of something big. With the right plan, {dayPlan}, it can be."
+  },
+  {
+   "t": "Spoiler: today goes well",
+   "b": "Only if you start it right. Water, protein breakfast, then {dayPlan}. Spoiler confirmed."
+  },
+  {
+   "t": "The one-glass challenge 💧",
+   "b": "Before your phone, before your chai: one full glass of water. Done? Now you're officially awake."
+  },
+  {
+   "t": "Old pattern: cancelled",
+   "b": "Long gaps were the old story. {since} days since the last session. The new story keeps it under 4."
+  },
+  {
+   "t": "Let's make mummy proud",
+   "b": "Eat what she makes, just pick the protein first. And today: {dayPlan}. She'll notice."
+  },
+  {
+   "t": "Morning pep talk, 10 seconds",
+   "b": "You're tougher than this alarm. Smarter than that snooze. Hungrier than that excuse. Go."
+  },
+  {
+   "t": "Alert: zero excuses detected",
+   "b": "Scanned your day, {name}. Found: a plan ({dayPlan}), food, water. Excuses found: none. Proceed."
+  },
+  {
+   "t": "The hardest rep is this one",
+   "b": "Getting out of bed. After that, everything's easier. Even {dayPlan}."
+  },
+  {
+   "t": "Here's to boring consistency",
+   "b": "No fireworks needed. Just one more ordinary, solid day. That's how {toGo} kg disappears."
+  },
+  {
+   "t": "Kya scene hai today?",
+   "b": "Scene: {dayPlan}. Food: on point. Water: 4 L. Bed: 11 PM. Bas, that's the whole movie."
+  },
+  {
+   "t": "Hell of a comeback, bhai",
+   "b": "You started at 139.7. Look how far you've come. Keep the story going, chapter by chapter."
+  },
+  {
+   "t": "The sleepy roast",
+   "b": "Bhai, even Delhi's street dogs are up and walking. 8,000 steps is the target, they're already at 3k."
+  },
+  {
+   "t": "Your day in one line",
+   "b": "{dayPlan}, protein at every meal, 4 L water, bed by 11. That's it. Go live it."
+  },
+  {
+   "t": "Don't negotiate with the bed",
+   "b": "The bed wins every negotiation. So don't have one. Feet on the floor, now."
+  },
+  {
+   "t": "Fresh start, same mission",
+   "b": "Same goal, {toGo} kg to go. New chance to move it. Today: {dayPlan}."
+  },
+  {
+   "t": "Early bird gets the gains 🐦",
+   "b": "Worms are not on the meal plan, but eggs are. Up, hydrate, plan your 40 g breakfast."
+  },
+  {
+   "t": "Last thing before you move",
+   "b": "Remember why you started. Then skip the speech and do the damn thing: {dayPlan}."
+  },
+  {
+   "t": "Kal ka hisaab, aaj ka kaam",
+   "b": "Yesterday's done, good or bad. Today's job is clear: {dayPlan}. Keep moving, {name}."
+  }
+ ],
+ "breakfast": [
+  {
+   "t": "40 g before 9, bhai 🍳",
+   "b": "{protein} g so far, {need} g to go. 3 eggs + a whey scoop = 42 g. Breakfast solved in 5 minutes."
+  },
+  {
+   "t": "Paneer bhurji o'clock",
+   "b": "100 g paneer bhurji (18 g) + a whey shake (24 g) = 42 g. That covers the {need} g you still need."
+  },
+  {
+   "t": "Soya says hi",
+   "b": "50 g soya chunks = 26 g. Add 3 eggs and you're at 44. Cheap, desi, and it wipes out your {need} g gap."
+  },
+  {
+   "t": "Paratha can wait its turn",
+   "b": "Love the paratha, respect the paratha. But protein goes first: {need} g still missing. Eggs on the plate, then talk."
+  },
+  {
+   "t": "Breaking news from the kitchen 📰",
+   "b": "Breakfast currently sitting at {protein} g protein. Experts (us) say {need} g more would make it legendary."
+  },
+  {
+   "t": "The 42 g combo, explained",
+   "b": "Step 1: 3 eggs, any style. Step 2: one whey scoop in water or milk. Step 3: brag. 42 g beats your {need} g gap."
+  },
+  {
+   "t": "Moong chilla mode",
+   "b": "Moong chillas stuffed with 100 g paneer, dahi on the side. A desi punch for the {need} g you still need."
+  },
+  {
+   "t": "Your stomach called",
+   "b": "It wants food. Your goal wants {need} g more protein. Good news: eggs make both of them happy."
+  },
+  {
+   "t": "Protein status: {protein} g",
+   "b": "Target is 40 g by breakfast. Gap: {need} g. A whey scoop alone knocks 24 g off. Go shake it."
+  },
+  {
+   "t": "Maggi is not breakfast, yaar",
+   "b": "Tempting, we know. But Maggi brings barely any protein and zero respect. Eggs + whey = 42 g of respect."
+  },
+  {
+   "t": "Eggs: the original fast food 🥚",
+   "b": "3 eggs, 18 g, done in the time it takes to scroll one reel. Pair with whey and you've nailed 42 g."
+  },
+  {
+   "t": "Quick maths, breakfast edition",
+   "b": "{protein} g now + 24 g whey + 18 g eggs. Yeah, that clears 40 easily. Calculator not required."
+  },
+  {
+   "t": "Dahi + whey = the hack",
+   "b": "Stir a whey scoop into a bowl of dahi. Thick, creamy, high protein. Your mornings just got smarter."
+  },
+  {
+   "t": "Shit, breakfast is still light",
+   "b": "{need} g of protein still missing. Fix it now and you won't be raiding the snack drawer at 11."
+  },
+  {
+   "t": "Chole for breakfast? Why not",
+   "b": "Leftover chole + 3 eggs on the side. Desi brunch energy with real protein. Still short of {need} g? Add whey."
+  },
+  {
+   "t": "40 g club: membership pending",
+   "b": "You're at {protein} g. Entry fee: {need} g more. Eggs, paneer, soya or whey all accepted here."
+  },
+  {
+   "t": "Mummy's paratha, upgraded",
+   "b": "Paneer-stuffed paratha with dahi beats aloo every single time. Protein first, flavour also first. {need} g to go."
+  },
+  {
+   "t": "Don't skip this one",
+   "b": "Protein at breakfast makes the whole 160 g day easier. You're at {protein} g. Fall behind now and you're chasing it till dinner."
+  },
+  {
+   "t": "Soya bhurji, anyone?",
+   "b": "Soya chunks (50 g), onion, tomato, masala. 26 g protein in one pan. Add a whey shake and you're done."
+  },
+  {
+   "t": "The lazy man's 40 g",
+   "b": "Too sleepy to cook? Whey scoop + 100 g raw paneer cubes with salt and pepper = 42 g. Zero cooking, {need} g gone."
+  },
+  {
+   "t": "Your muscles are waiting",
+   "b": "They did the work, now they want the bricks. {need} g of protein needed. Don't keep the builders waiting."
+  },
+  {
+   "t": "Protein before gossip",
+   "b": "Before the family WhatsApp group, before the news: get the eggs on. {need} g to go."
+  },
+  {
+   "t": "This is your 8 AM food audit",
+   "b": "Auditor's note: protein so far, {protein} g. Required: 40 g. Recommendation: 3 eggs + whey. Case closed."
+  },
+  {
+   "t": "Bhurji battle: egg vs paneer",
+   "b": "Egg bhurji (3 eggs, 18 g) or paneer bhurji (100 g, 18 g)? Trick question. Make both, hit 36, add dahi."
+  },
+  {
+   "t": "Breakfast of champions? Prove it",
+   "b": "Champions eat protein. You're at {protein} g. {need} g more and you can actually claim the title."
+  },
+  {
+   "t": "A gentle egg reminder 🥚",
+   "b": "Eggs are in the fridge, doing nothing. Give them a job: 3 of them, 18 g toward your {need} g, right now."
+  },
+  {
+   "t": "Damn, those eggs won't fry themselves",
+   "b": "Pan on, three eggs in, whey shake on the side. 42 g in under 10 minutes. Go go go."
+  },
+  {
+   "t": "Fuel check, captain",
+   "b": "Fuel tank at {protein} g protein. Takeoff needs 40 g. Top up with {need} g before the day flies off."
+  },
+  {
+   "t": "Moong dal cheela + dahi",
+   "b": "Two moong cheelas and a bowl of dahi is a proper desi protein plate. Short? Finish with a whey shake."
+  },
+  {
+   "t": "Poha is cute. Protein is better.",
+   "b": "Poha alone won't get you there. Throw in 3 eggs on the side or a whey shake and now we're talking."
+  },
+  {
+   "t": "Tip: prep tonight, win tomorrow",
+   "b": "Soak soya or boil eggs the night before. Morning you will thank night you. Today's gap: {need} g."
+  },
+  {
+   "t": "Whey to go, bhai 🥤",
+   "b": "Bad pun, good protein. One scoop = 24 g. That's a big chunk of the {need} g you still need."
+  },
+  {
+   "t": "Hungry? Perfect timing.",
+   "b": "Hunger at 8 AM is your body asking for protein. Answer it: eggs, paneer, soya, whey. Pick two."
+  },
+  {
+   "t": "The 3-ingredient breakfast",
+   "b": "Eggs. Whey. Water for the shake. Three ingredients, 42 g protein, zero excuses."
+  },
+  {
+   "t": "Status: {need} g away",
+   "b": "From hitting 40 at breakfast. That's one scoop and a few eggs. Easiest win of the day."
+  },
+  {
+   "t": "Aloo paratha has entered the chat",
+   "b": "Aloo paratha: 'Hey bro.' You: 'Sorry, protein first.' 3 eggs + whey, then maybe half a paratha."
+  },
+  {
+   "t": "Breakfast plot twist",
+   "b": "Plot twist: the high protein breakfast is also the tastiest one. Paneer bhurji with a roti. You're welcome."
+  },
+  {
+   "t": "Real ones eat protein early",
+   "b": "Front-load it. {protein} g so far, {need} g to go. Late-day protein catch-up is a pain, ask past you."
+  },
+  {
+   "t": "Don't let lunch carry the team",
+   "b": "Lunch can't do all the work. Breakfast needs to score 40 g too. {need} g left to bat."
+  },
+  {
+   "t": "Morning innings: 40 runs needed 🏏",
+   "b": "Current score: {protein}. Target: 40. Eggs are your boundaries, whey is the six. Finish it."
+  },
+  {
+   "t": "Paneer, but make it breakfast",
+   "b": "Paneer tikka, 100 g, in a pan or air fryer. 18 g protein, zero boredom. Add a whey shake for 42."
+  },
+  {
+   "t": "Chai is not a meal",
+   "b": "Chai with two biscuits: protein near zero. Chai with 3 eggs and a whey shake: now that's breakfast."
+  },
+  {
+   "t": "Hey, put the phone down",
+   "b": "...and pick up the pan. {need} g protein to go before 40. Eggs fry faster than your feed refreshes."
+  },
+  {
+   "t": "Protein dare 🎲",
+   "b": "Dare: build a 40 g+ breakfast using only desi stuff. Hint: soya, paneer, dahi, eggs. Go."
+  },
+  {
+   "t": "Your 160 g day starts here",
+   "b": "160 g split across the day means breakfast carries 40. You're at {protein} g. Close the gap."
+  },
+  {
+   "t": "Soya chunks, unsung heroes",
+   "b": "50 g dry soya = 26 g protein. Cheaper than chicken, faster than excuses. Toss it in a bhurji or pulao."
+  },
+  {
+   "t": "Go ahead, have the paratha",
+   "b": "Just make it a paneer one and add a whey shake. Then the paratha is part of the plan, not a detour."
+  },
+  {
+   "t": "Morning protein, yes chef 🔥",
+   "b": "Order up: 3-egg omelette with onion and chilli, plus one whey shake. 42 g. Service!"
+  },
+  {
+   "t": "Rapid fire: pick one",
+   "b": "A) 3 eggs + whey = 42 g. B) Paneer 100 g + whey = 42 g. C) Soya + eggs = 44 g. Wrong answer: skipping."
+  },
+  {
+   "t": "Short on time? Whey.",
+   "b": "Scoop, shake, sip. 24 g protein in 60 seconds. Grab 3 boiled eggs for the road. {need} g sorted."
+  },
+  {
+   "t": "Eat like the goal is real",
+   "b": "Because it is. {need} g protein still to go this morning. Eggs, whey, paneer. You know the drill."
+  },
+  {
+   "t": "The dahi bowl glow-up",
+   "b": "Plain dahi is fine. Dahi + whey + a few nuts is a proper protein bowl. Same spoon, better result."
+  },
+  {
+   "t": "Hell no, not just toast",
+   "b": "Toast alone is a protein crime scene. Put 3 eggs on top and a shake on the side. Now it's breakfast."
+  },
+  {
+   "t": "Fun fact about eggs",
+   "b": "They come in a pack, cook in 3 minutes, and three of them give 18 g. Basically a cheat code."
+  },
+  {
+   "t": "40 g isn't a suggestion",
+   "b": "It's the plan. {protein} g down, {need} g to go. Make it happen before the day hijacks you."
+  },
+  {
+   "t": "Your plate needs a bouncer",
+   "b": "Only protein gets in first. Carbs wait in line. You're at {protein} g, bouncer says {need} g more."
+  },
+  {
+   "t": "Bhai, nashta ho gaya?",
+   "b": "If yes, it's missing {need} g protein. If no, perfect: 3 eggs + whey and you walk out at 42 g."
+  },
+  {
+   "t": "Leftover dal? Use it.",
+   "b": "Leftover moong dal + 3 eggs scrambled on the side. Protein-packed, mummy-approved, zero waste."
+  },
+  {
+   "t": "The 2-minute protein fix",
+   "b": "No cooking: whey shake (24 g) + a bowl of dahi. Not 40 yet? Add 3 boiled eggs from the fridge."
+  },
+  {
+   "t": "Dear stomach, protein incoming",
+   "b": "We're sending 3 eggs and a whey shake. Please expect 42 g on arrival. Regards, Management."
+  },
+  {
+   "t": "Builders need bricks",
+   "b": "Muscles get built between workouts, from plates like this one. {need} g more protein, then you're set."
+  },
+  {
+   "t": "Mini challenge: 40 by 9",
+   "b": "{protein} g on the board. Hit 40 before 9 AM and call it a win. Eggs, paneer, whey, go."
+  },
+  {
+   "t": "Desi protein starter pack",
+   "b": "Eggs. Paneer. Soya. Dahi. Moong. Chole. Whey. Seven players in the squad, pick any two for breakfast."
+  },
+  {
+   "t": "Breakfast vibe check",
+   "b": "Protein on the plate? Real protein? Good. Is it 40 g yet? Not quite, {need} g short. Add whey."
+  },
+  {
+   "t": "Sunday-style bhurji, any day",
+   "b": "Paneer bhurji with onion, tomato, coriander. Feels like a treat, works like a plan. 18 g per 100 g."
+  },
+  {
+   "t": "The protein police are here 🚨",
+   "b": "Sir, your breakfast is {need} g under the limit. Please step into the kitchen with 3 eggs and a shake."
+  },
+  {
+   "t": "Eggs + whey, the dream team",
+   "b": "Like a solid opening pair: 18 g + 24 g = a 42 g partnership. Sets up the whole innings."
+  },
+  {
+   "t": "Don't overthink breakfast",
+   "b": "Overthinking burns time, not calories. Just eat the damn eggs + whey. 42 g. Move on with your day."
+  },
+  {
+   "t": "Soya + eggs = 44 g power",
+   "b": "Soya 50 g + 3 eggs. That's 44 g before most of Delhi even wakes up properly."
+  },
+  {
+   "t": "Mood: high protein, low drama",
+   "b": "Simple plate, big numbers. Paneer 100 g + whey = 42 g. No drama, just results."
+  },
+  {
+   "t": "Breakfast = first gym set",
+   "b": "Treat it like your warm-up set. Get it right and the rest flows. {need} g protein left to lift."
+  },
+  {
+   "t": "Cravings at noon? Fix it now",
+   "b": "Low-protein breakfasts leave you hungry fast. Load up on eggs or paneer and the snacks lose their power."
+  },
+  {
+   "t": "Wedding season training",
+   "b": "Shaadi buffets are coming. Train the habit now: protein first, every plate. Start with this one: {need} g to go."
+  },
+  {
+   "t": "No eggs? No problem.",
+   "b": "Paneer 100 g (18 g) + whey (24 g) = 42 g. Eggless, unstoppable, and way past the {need} g you need."
+  },
+  {
+   "t": "Eggs or excuses, pick one",
+   "b": "Eggs give 18 g. Excuses give jack shit. Easy decision. Throw in whey and you've cleared 40."
+  },
+  {
+   "t": "Your breakfast report card",
+   "b": "Protein so far: {protein} g. Needed: 40 g. Grade pending. Extra credit available: one whey scoop."
+  },
+  {
+   "t": "Plan B breakfast",
+   "b": "Out of eggs? Soya bhurji (26 g) + a dahi bowl. Still short? A whey shake closes it."
+  },
+  {
+   "t": "Hot take: protein > paratha",
+   "b": "Not anti-paratha. Just pro-protein. Get {need} g in first, then the paratha can join the party."
+  },
+  {
+   "t": "Shake it like you mean it",
+   "b": "Whey scoop in cold milk or water, 30 seconds of shaking. 24 g protein and a mini arm workout."
+  },
+  {
+   "t": "Damn, that's a lot of protein",
+   "b": "...is what you'll say after 50 g soya + 3 eggs = 44 g. Easy morning, big win."
+  },
+  {
+   "t": "Breakfast countdown ⏳",
+   "b": "{need} g protein left to hit 40. Eggs: 3 minutes. Whey: 30 seconds. Start the clock."
+  },
+  {
+   "t": "Protein in, hunger out",
+   "b": "Get {need} g more protein in now and the 11 AM samosa temptation loses its grip."
+  },
+  {
+   "t": "Rajma chawal is for lunch",
+   "b": "Save the rajma chawal for later. Right now, eggs and whey: 42 g to start the day properly."
+  },
+  {
+   "t": "Your plate, your rules",
+   "b": "Rule one: protein first. Rule two: see rule one. You're at {protein} g, {need} g left."
+  },
+  {
+   "t": "Easy win, right here",
+   "b": "Nothing else today is this damn easy. Eggs and whey take 5 minutes and bank 42 g. Take the free win."
+  },
+  {
+   "t": "Chef's special: power omelette",
+   "b": "3 eggs, onion, chilli, a little paneer crumbled in. Protein-loaded and tastes like a dhaba breakfast."
+  },
+  {
+   "t": "40 g, then the world",
+   "b": "Hit 40 g at breakfast and every meal after feels lighter. You're {need} g away from that feeling."
+  },
+  {
+   "t": "Bas, one scoop",
+   "b": "That's all it takes to make a real dent. One whey scoop = 24 g. The rest is eggs or paneer."
+  },
+  {
+   "t": "Morning protein memo 📝",
+   "b": "To: You. From: Your goals. Subject: {need} g protein outstanding. Please settle by 9 AM. Thanks."
+  },
+  {
+   "t": "Who skips protein? Not you.",
+   "b": "Old habits skipped breakfast. New you eats 40 g before 9. You're at {protein} g, finish the job."
+  },
+  {
+   "t": "Dahi, eggs and a plan",
+   "b": "3 eggs + a big bowl of dahi gets you most of the way. Short? Half a whey scoop tops it off."
+  },
+  {
+   "t": "Calling all bhurji fans",
+   "b": "Egg bhurji, paneer bhurji, soya bhurji. Any one plus a whey shake gets you past 40. Choose wisely."
+  },
+  {
+   "t": "The protein gap is {need} g",
+   "b": "Small enough to close in one meal. 3 eggs or 100 g paneer + one scoop. Close it before you leave."
+  },
+  {
+   "t": "Breakfast at {protein} g? Fix it",
+   "b": "Grab 3 eggs and a whey scoop. That's 42 g. The gap disappears faster than your chai cools down."
+  },
+  {
+   "t": "Hungry for progress?",
+   "b": "Then eat for it. Paneer, eggs, soya, whey. {need} g more protein is the morning's only homework."
+  },
+  {
+   "t": "Real food, real numbers",
+   "b": "Cheat sheet: 3 eggs 18 g, paneer 100 g 18 g, whey 24 g, soya 50 g 26 g. Any two cover your {need} g."
+  },
+  {
+   "t": "Breakfast is a vote",
+   "b": "Every plate is a vote for the guy you're becoming. Vote protein: {need} g still to go this morning."
+  },
+  {
+   "t": "Monsoon? Winter? Still eggs.",
+   "b": "Seasons change, protein doesn't. 3 eggs + whey, 42 g, any weather."
+  },
+  {
+   "t": "Mini roast: that's a snack",
+   "b": "Bhai, {protein} g protein isn't breakfast, it's a trailer. Add eggs + whey for the full movie."
+  },
+  {
+   "t": "Okay, last call for protein",
+   "b": "The 8 AM window's closing. Make it count: {need} g to go. Eggs, paneer, soya or whey. Go."
+  },
+  {
+   "t": "Bowl of power",
+   "b": "Soya chunks tossed in dahi with onion and masala. 26 g from the soya alone. Raita has never been this strong."
+  }
+ ],
+ "water": [
+  {
+   "t": "Your kidneys sent a memo 📨",
+   "b": "Subject: hydration. You're at {water} L of {waterTarget}. Please drink a glass now. Regards, Kidneys."
+  },
+  {
+   "t": "Chai doesn't count, bhai",
+   "b": "Three cups of chai is love, not hydration. {water} L of actual water so far. Go get a glass."
+  },
+  {
+   "t": "Plant check 🌱",
+   "b": "If you were mummy's tulsi plant, she'd be worried by now. {water} L so far. Water yourself."
+  },
+  {
+   "t": "Phone battery: 20%",
+   "b": "You'd never let your phone run this low. You're at {water} L of {waterTarget}. Plug into a water bottle."
+  },
+  {
+   "t": "Delhi heat says drink",
+   "b": "Delhi doesn't play around, and neither should your water intake. Chug 500 ml, right now."
+  },
+  {
+   "t": "The bottle chug dare",
+   "b": "Fill a 500 ml bottle. Finish it before this notification fades from your memory. Go."
+  },
+  {
+   "t": "Hydration = cheat code",
+   "b": "Feeling hungry or sluggish? Sometimes it's just thirst. Drink a glass first, then decide."
+  },
+  {
+   "t": "Water level: {water} L",
+   "b": "Target: {waterTarget} L. Mission: close a big chunk of that gap before lunch."
+  },
+  {
+   "t": "Breaking: man forgets water exists",
+   "b": "Shocking scenes as local legend runs on chai alone. Neighbours concerned. Drink a glass, bhai."
+  },
+  {
+   "t": "Glug glug o'clock",
+   "b": "It's 10 AM, which means it's water time. One big glass. Two if you're feeling heroic."
+  },
+  {
+   "t": "Keep the tank topped up",
+   "b": "Your body is mostly water, so keep it that way. {water} L in, {waterTarget} L is the day's target."
+  },
+  {
+   "t": "Sip happens 💧",
+   "b": "Bad pun, important point. {water} L so far. Make it at least 1.5 L before lunch."
+  },
+  {
+   "t": "Thirsty? You're late.",
+   "b": "By the time you feel thirsty, you're already behind. Get ahead: one glass now."
+  },
+  {
+   "t": "Damn, that bottle looks full",
+   "b": "Still full means still not drunk. Empty half of it in the next 10 minutes."
+  },
+  {
+   "t": "Water break, no meeting needed",
+   "b": "Calendar block: 30 seconds. Agenda: one glass. Attendees: you. Priority: urgent."
+  },
+  {
+   "t": "Hydrate, then caffeinate",
+   "b": "Second chai incoming? Earn it with a full glass of water first. That's the rule now."
+  },
+  {
+   "t": "The 4 L math",
+   "b": "{waterTarget} L by night is roughly a glass every hour you're awake. You're at {water} L. Next glass: now."
+  },
+  {
+   "t": "Energy dip? Try water first",
+   "b": "Before the biscuit, before the extra chai, try one big glass. You'd be surprised what it fixes."
+  },
+  {
+   "t": "Mini challenge: 3 glasses by noon",
+   "b": "You're at {water} L. Three glasses before 12 and you're back on track. Count them."
+  },
+  {
+   "t": "Water you doing? 😏",
+   "b": "Seriously, water you doing at {water} L? Bottle up and fix it, yaar."
+  },
+  {
+   "t": "Hydration station is open",
+   "b": "No queue, no ticket, no fees. Just you, a glass and {waterTarget} L to aim for."
+  },
+  {
+   "t": "Pretend it's a protein shake",
+   "b": "Same move: lift the bottle, chug, repeat. Except this one has zero calories and still counts."
+  },
+  {
+   "t": "Cricket break: drinks are on 🏏",
+   "b": "Even the pros take a drinks break. This is yours. Big glass, right now, then back to batting."
+  },
+  {
+   "t": "Your bottle misses you",
+   "b": "It's been sitting there all morning. Show it some love. {water} L so far, it wants to help."
+  },
+  {
+   "t": "Monsoon outside, drought inside?",
+   "b": "Doesn't matter if it's raining. Your body still needs {waterTarget} L. Drink up."
+  },
+  {
+   "t": "Hell, just drink the water",
+   "b": "No pep talk needed for this one. Glass. Water. Mouth. Done."
+  },
+  {
+   "t": "Hunger hack: water first",
+   "b": "Craving a samosa at 10 AM? Drink 500 ml and wait 10 minutes. The craving often packs its bags."
+  },
+  {
+   "t": "Report card: hydration",
+   "b": "Current: {water} L. Target: {waterTarget} L. Teacher's note: needs to drink more in class."
+  },
+  {
+   "t": "Plants drink. Be a plant.",
+   "b": "Not a sad one. A thriving, green, survives-a-Delhi-balcony one. Water, now."
+  },
+  {
+   "t": "Fuel light is blinking",
+   "b": "Car's fine, you're not. {water} L so far. Refuel with a full bottle before noon."
+  },
+  {
+   "t": "Splash of reality",
+   "b": "You've had {water} L. That's a start, not a finish. {waterTarget} L is the line. Glass up."
+  },
+  {
+   "t": "3 reasons to drink right now",
+   "b": "1. Energy. 2. Fewer fake hunger pangs. 3. Your next workout feels better. Go."
+  },
+  {
+   "t": "Kidneys: 'Bhai, please'",
+   "b": "They're working hard and asking nicely. Send a glass down. {water} L is all they've had so far."
+  },
+  {
+   "t": "Water is the easiest habit",
+   "b": "No cooking, no gym, no sweat. Just drink. If you win one thing today, make it this. {water} L so far."
+  },
+  {
+   "t": "Bottle refill reminder ♻️",
+   "b": "Refill, carry, sip. Keep the bottle where you can see it. Out of sight = out of {waterTarget} L."
+  },
+  {
+   "t": "Not a desert, bhai 🏜️",
+   "b": "Your body isn't the Thar. Stop treating it like one. {water} L in, drink up."
+  },
+  {
+   "t": "Shit, it's 10 already?",
+   "b": "Time flies, water doesn't drink itself. {water} L so far. Two glasses before your next scroll."
+  },
+  {
+   "t": "Water: the original pre-workout",
+   "b": "No fancy labels, no hype. Just water. Staying hydrated makes the evening session feel easier."
+  },
+  {
+   "t": "Quick quiz",
+   "b": "Q: How much water by now? A: At least 1.5 L. Your answer: {water} L. Let's fix the score."
+  },
+  {
+   "t": "Your brain wants a drink",
+   "b": "Foggy morning? Your brain might just be thirsty. Glass of water, then see how sharp you feel."
+  },
+  {
+   "t": "Ek glass, abhi",
+   "b": "Not later, not after this reel. Ek glass, abhi. Then come back to your day."
+  },
+  {
+   "t": "Hydration leaderboard 🏆",
+   "b": "You vs. yesterday's you. Today's score so far: {water} L. Beat it by noon."
+  },
+  {
+   "t": "Sip sip hooray",
+   "b": "Every sip moves the needle. {water} L of {waterTarget} L done. Celebrate with... more water."
+  },
+  {
+   "t": "Office plant is more hydrated",
+   "b": "The plant on the desk got watered today. You? {water} L. Don't lose to a plant, bhai."
+  },
+  {
+   "t": "Tiny dare: finish it now",
+   "b": "Whatever's in your glass or bottle right now, finish it. Then refill it. That's the dare."
+  },
+  {
+   "t": "Your bottle, your wingman",
+   "b": "Carry it everywhere today. Office, car, kitchen. It's your {waterTarget} L wingman."
+  },
+  {
+   "t": "Fake news: water is overrated",
+   "b": "That headline is fake. Water is underrated, and you're at {water} L. Time for a glass."
+  },
+  {
+   "t": "Chai count vs water count",
+   "b": "If chai is winning, we have a problem. Water needs to lead by a mile. Glass now."
+  },
+  {
+   "t": "The 10 AM water toast 🥂",
+   "b": "Raise a glass. Of water. To a good day. Now drink the whole thing."
+  },
+  {
+   "t": "Hydrate like it's match day",
+   "b": "Players sip all match, not just at the end. Spread your {waterTarget} L across the day. Next sip: now."
+  },
+  {
+   "t": "Sweat later, sip now",
+   "b": "Gym days, walk days, desk days, all need water. You're at {water} L. Catch up now."
+  },
+  {
+   "t": "Glass half empty? Fill it.",
+   "b": "Optimist or pessimist, doesn't matter. Just fill the glass and drink it. Simple."
+  },
+  {
+   "t": "{waterTarget} L sounds big. It isn't.",
+   "b": "It's 8 bottles of 500 ml spread over a whole day. You're at {water} L. Start the next one now."
+  },
+  {
+   "t": "Body check: dry mouth?",
+   "b": "That's your body texting you in caps. Reply with a glass of water."
+  },
+  {
+   "t": "Zero calories, full value",
+   "b": "Free, filling, and helps with almost everything. Literally the best deal in your kitchen."
+  },
+  {
+   "t": "Delhi air can't stop this",
+   "b": "The AQI may be rough, but your water game can be perfect. {water} L in. Push it higher."
+  },
+  {
+   "t": "Hey, quick one",
+   "b": "Drink a glass of water. That's it. That's the message."
+  },
+  {
+   "t": "You'd water a money plant...",
+   "b": "...so water yourself too. You're worth way more than a money plant. {water} L so far."
+  },
+  {
+   "t": "Damn, hydration is easy",
+   "b": "Easiest goal on your list. No sweat, no cooking. Just pick up the bottle. Do it now."
+  },
+  {
+   "t": "Two-glass challenge",
+   "b": "Two glasses back to back. Right now. Count it as a warm-up for the day."
+  },
+  {
+   "t": "Hydration halftime",
+   "b": "Halfway through the morning. Halfway to 1.5 L? You're at {water} L. Push the second half."
+  },
+  {
+   "t": "Low battery mode: you",
+   "b": "Sluggish, snacky, cranky? Might be low battery. Charge up with water. {water} L so far."
+  },
+  {
+   "t": "Top up before lunch",
+   "b": "{water} L in the tank, {waterTarget} L is full. Top up before the midday rush."
+  },
+  {
+   "t": "Nimbu paani counts, sort of",
+   "b": "Plain water is king. Nimbu paani without loads of sugar is a decent prince. Either way, drink."
+  },
+  {
+   "t": "Water first, scroll second",
+   "b": "Before you open the next app, finish one glass. The phone can wait 30 seconds."
+  },
+  {
+   "t": "Just keep sipping",
+   "b": "Small sips, all day. {water} L now. Keep the bottle close and the habit closer."
+  },
+  {
+   "t": "Bottle on the desk = win",
+   "b": "Visible bottle, easier habit. Put it where your eyes go. Then drink half."
+  },
+  {
+   "t": "Are you a cactus? 🌵",
+   "b": "Because you're drinking like one. {water} L so far. Cactus mode off, human mode on."
+  },
+  {
+   "t": "First drink, then the day",
+   "b": "For the whole day. Start strong now and the evening feels lighter. Glass up, bhai."
+  },
+  {
+   "t": "Your hydration horoscope ✨",
+   "b": "The stars say a glass of water is in your near future. Like, in the next minute."
+  },
+  {
+   "t": "Plot twist: water fills you up",
+   "b": "It takes the edge off snack cravings and costs nothing. Basically a free mini-meal. Drink."
+  },
+  {
+   "t": "Wedding buffet prep",
+   "b": "Learn to drink water before eating and buffets stop winning. Start practising today, {water} L so far."
+  },
+  {
+   "t": "Hydration nation 💪",
+   "b": "A billion people, one mission: drink your water. Well, at least you. {water} L so far."
+  },
+  {
+   "t": "Sip, don't skip",
+   "b": "You don't skip gym days anymore. Don't skip water either. {waterTarget} L is part of the plan."
+  },
+  {
+   "t": "Water before chai, always",
+   "b": "New rule: no chai till you've had a glass of water first. Tea tastes better when it's earned."
+  },
+  {
+   "t": "Hydro-meter reading",
+   "b": "Reading: {water} L. Needle needs to hit {waterTarget} L by bedtime. Push it."
+  },
+  {
+   "t": "Running on fumes?",
+   "b": "Coffee and chai aren't fuel tanks. Water is. Fill up: {water} L so far."
+  },
+  {
+   "t": "Message from your muscles",
+   "b": "We're mostly water, boss. Please send supplies. Signed, the muscles."
+  },
+  {
+   "t": "Cheapest upgrade you'll get",
+   "b": "No subscription, no EMI. A glass of water makes the next hour better. Grab it."
+  },
+  {
+   "t": "Glass in hand? Good.",
+   "b": "Now tilt it toward your mouth. Repeat until empty. Advanced technique, we know."
+  },
+  {
+   "t": "Bhai, hydration bhi workout hai",
+   "b": "Every bottle finished is a rep. You're at {water} L. Time for another set."
+  },
+  {
+   "t": "Don't wait for lunch",
+   "b": "Lunch water doesn't fix a dry morning. Get 500 ml in now, then more with lunch."
+  },
+  {
+   "t": "Drink like it's Delhi in May",
+   "b": "Even if it's not 45°C outside, drink like it is. Glass now."
+  },
+  {
+   "t": "Hydration is self-respect",
+   "b": "Taking care of the basics is a flex. {water} L in. Show yourself some respect, drink up."
+  },
+  {
+   "t": "The bottle is judging you",
+   "b": "Silently. From the desk. {water} L so far. Make it proud, drink half."
+  },
+  {
+   "t": "The slow sip strategy",
+   "b": "Can't chug? No problem. One sip every few minutes adds up fast. Start now."
+  },
+  {
+   "t": "Hell of a simple task",
+   "b": "No weights, no macros, no steps. Just water. Knock it out: one glass now."
+  },
+  {
+   "t": "Brain fog forecast ☁️",
+   "b": "Clears up with steady water intake. You're at {water} L. Sunny by noon if you drink."
+  },
+  {
+   "t": "Gym bag check: bottle?",
+   "b": "Pack a full one so it's ready for the evening. And drink some while you're at it."
+  },
+  {
+   "t": "This is a water ad",
+   "b": "Introducing: Water. Zero sugar, zero calories, 100% refreshing. Get yours from the filter. Now."
+  },
+  {
+   "t": "Mini-goal: 1.5 L by noon",
+   "b": "At {water} L right now. Close the gap to 1.5 L before lunch and the rest of the day gets easy."
+  },
+  {
+   "t": "Sip count: go",
+   "b": "Count 20 big sips. That's about a glass. Do it right now, no stopping."
+  },
+  {
+   "t": "Your future self is hydrated",
+   "b": "He drinks {waterTarget} L a day and feels great. Join him: glass now."
+  },
+  {
+   "t": "The water-first rule",
+   "b": "Hungry? Water first. Tired? Water first. Bored? Water first. Then decide."
+  },
+  {
+   "t": "Damn, dry morning",
+   "b": "{water} L by 10 AM. Let's not make it a dry day too. Two glasses, quick."
+  },
+  {
+   "t": "Water is free, bhai",
+   "b": "Free refills all day, no bill. Can't beat that deal. {waterTarget} L target, go."
+  },
+  {
+   "t": "Hydration checkpoint 🚩",
+   "b": "Checkpoint reached. You're at {water} L. Next checkpoint: 2 L by lunch."
+  },
+  {
+   "t": "Small sip, big difference",
+   "b": "One glass now beats three at night (your sleep will thank you). Drink it now."
+  },
+  {
+   "t": "Ok, real talk",
+   "b": "You track protein, steps, sleep. Track water too. {water} L so far. Let's add a glass."
+  },
+  {
+   "t": "Last nudge before noon",
+   "b": "Finish one more glass before your next meal. That's it. Easy points."
+  },
+  {
+   "t": "Water > cold drink",
+   "b": "Cola tastes great and does nothing for you. Water tastes like nothing and does everything. Choose."
+  }
+ ]
+}
