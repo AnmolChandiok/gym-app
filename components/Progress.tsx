@@ -26,7 +26,7 @@ import { BLOCK_RULES } from "@/lib/program";
 import type { AppState, PlanUpdate, Settings } from "@/lib/types";
 import type { Save } from "./App";
 import Icon from "./Icon";
-import { DateField, RangeBars, Section, Tile } from "./ui";
+import { DateField, RangeBars, Section, ThemeToggle, Tile } from "./ui";
 
 export default function Progress({
   s,
@@ -72,6 +72,7 @@ export default function Progress({
             {toGo > 0 ? `${toGo} kg to go` : "Goal reached 🎉"} · {Math.round(pct)}% of the way
           </p>
         </div>
+        <ThemeToggle />
       </header>
 
       <div className="journey">

@@ -8,6 +8,11 @@ import { Section } from "./ui";
 export function AppearanceSection() {
   const [t, setT] = useState<Theme>("auto");
   useEffect(() => setT(getTheme()), []);
+  useEffect(() => {
+    const sync = () => setT(getTheme());
+    window.addEventListener("gym-theme", sync);
+    return () => window.removeEventListener("gym-theme", sync);
+  }, []);
   return (
     <Section title="Appearance" footer="Auto follows your iPhone's Light/Dark setting. Saved on this device.">
       <div className="row">
