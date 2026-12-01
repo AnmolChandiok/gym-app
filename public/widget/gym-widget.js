@@ -212,7 +212,7 @@ function text(stack, s, size, color, weight = "regular") {
     : Font.mediumRoundedSystemFont(size);
   t.textColor = color;
   t.lineLimit = 1;
-  t.minimumScaleFactor = 0.6;
+  t.minimumScaleFactor = 0.85;
   if (host !== stack) host.addSpacer();
   return t;
 }
@@ -285,9 +285,12 @@ function actionRow(parent, d, width) {
 }
 
 /** This week as seven capsules with the day letter; filled lime = went to the gym. */
-function weekStrip(parent, week, w, h) {
+function weekStrip(parent, week, w, h, total = 0) {
   const s = parent.addStack();
   s.centerAlignContent();
+  const n = (week || []).length || 7;
+  // Even gaps that fill the given width (or a tidy default).
+  const gap = total ? Math.max(3, Math.floor((total - n * w) / (n - 1))) : Math.max(3, Math.round(w * 0.22));
   (week || []).forEach((d, i) => {
     const c = s.addStack();
     c.size = new Size(w, h);
@@ -300,10 +303,10 @@ function weekStrip(parent, week, w, h) {
       c.borderWidth = 1.5;
     }
     c.addSpacer();
-    if (d.gym) sym(c, "checkmark", Math.max(11, Math.round(h * 0.55)), C.ink);
-    else text(c, d.d, Math.max(11, Math.round(h * 0.52)), d.today ? C.white : C.dim, "bold");
+    if (d.gym) sym(c, "checkmark", Math.max(11, Math.round(h * 0.5)), C.ink);
+    else text(c, d.d, Math.max(11, Math.round(h * 0.48)), d.today ? C.white : C.dim, "bold");
     c.addSpacer();
-    if (i < 6) s.addSpacer(Math.max(3, Math.round(w * 0.22)));
+    if (i < n - 1) s.addSpacer(gap);
   });
   return s;
 }
@@ -339,11 +342,11 @@ function stat(parent, symbol, color, value, target, unit, label) {
   sym(top, symbol, 11, color);
   top.addSpacer(4);
   text(top, label, 11, color, "semibold");
-  s.addSpacer(2);
+  s.addSpacer(S.xs);
   const v = s.addStack();
   v.bottomAlignContent();
-  text(v, value, 17, C.white, "bold");
-  text(v, `/${target}${unit}`, 11, C.dim, "semibold");
+  text(v, value, 18, C.white, "heavy");
+  text(v, `/${target}${unit}`, 12, C.dim, "semibold");
   return s;
 }
 
@@ -435,85 +438,94 @@ function smallFocus(d) {
   return w;
 }
 
+/**
+ * Widget width in points for this iPhone (Apple's sizes): Medium and Large share it.
+ * Designing to the real size stops iOS from shrinking text to make things fit.
+ */
+function widgetWidth() {
+  const w = typeof Device !== "undefined" ? Device.screenSize().width : 393;
+  return w >= 428 ? 364 : w >= 414 ? 360 : w >= 390 ? 338 : 329;
+}
+// One spacing scale for every gap: 4 · 8 · 12 · 16.
+const S = { xs: 4, s: 8, m: 12, l: 16 };
+
 function medium(d) {
   const w = new ListWidget();
   const g = gymStatus(d);
+  const W = widgetWidth();
+  const inner = W - 2 * S.l;
   backdrop(w, d.gymToday ? "lime" : "green");
-  w.setPadding(14, 16, 12, 16);
+  w.setPadding(S.l, S.l, S.l, S.l);
+
   const top = row(w);
-  // left: today
   const left = top.addStack();
   left.layoutVertically();
   const h = left.addStack();
   h.centerAlignContent();
-  sym(h, g.symbol, 14, C.lime);
-  h.addSpacer(6);
-  text(h, g.big, 21, g.color, "heavy");
-  text(left, g.sub, 11, C.dim, "semibold");
-  left.addSpacer(8);
-  weekStrip(left, d.week, 19, 19);
-  left.addSpacer(6);
-  const f = focusInfo(d);
-  const fl = left.addStack();
-  fl.centerAlignContent();
-  sym(fl, "lock.fill", 11, C.dim);
-  fl.addSpacer(4);
-  text(fl, `${f.days}d mind control · updated ${updated(d)}`, 11, C.dim, "semibold");
+  sym(h, g.symbol, 16, C.lime);
+  h.addSpacer(S.s);
+  text(h, g.big, 22, g.color, "heavy");
+  left.addSpacer(2);
+  text(left, g.sub, 13, C.dim, "semibold");
+  left.addSpacer(S.s);
+  weekStrip(left, d.week, 22, 22, inner - 72 - S.m);
   top.addSpacer();
-  // right: rings
   const rb = top.addStack();
-  rb.size = new Size(84, 84);
-  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 84);
+  rb.size = new Size(72, 72);
+  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 72);
+
   w.addSpacer();
-  actionRow(w, d, 330);
+  actionRow(w, d, inner);
   return w;
 }
 
 function large(d) {
   const w = new ListWidget();
   const g = gymStatus(d);
+  const W = widgetWidth();
+  const inner = W - 2 * S.l;
   backdrop(w, d.gymToday ? "lime" : "green");
-  w.setPadding(16, 16, 14, 16);
+  w.setPadding(S.l, S.l, S.l, S.l);
 
-  // header
+  // 1. header: date · eating
   const head = row(w);
   const date = new Date(`${d.today}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
-  text(head, date.toUpperCase(), 11, C.dim, "bold");
+  text(head, date.toUpperCase(), 12, C.dim, "bold");
   head.addSpacer();
-  text(head, `Updated ${updated(d)}`, 11, C.dim, "semibold");
   const e = EAT[d.eating];
   if (e) {
-    head.addSpacer(8);
     const chip = head.addStack();
     chip.backgroundColor = new Color(e[2].hex, 0.18);
     chip.cornerRadius = 10;
-    chip.setPadding(4, 8, 4, 9);
+    chip.setPadding(3, 8, 3, 8);
     chip.centerAlignContent();
     sym(chip, e[1], 11, e[2]);
-    chip.addSpacer(4);
+    chip.addSpacer(S.xs);
     text(chip, e[0], 11, e[2], "bold");
   }
-  w.addSpacer(10);
+  w.addSpacer(S.m);
 
-  // hero: status + week | rings
+  // 2. hero: status, plan and week | rings
+  const ringSize = 84;
   const hero = row(w);
   const hl = hero.addStack();
   hl.layoutVertically();
   const t = hl.addStack();
   t.centerAlignContent();
   sym(t, g.symbol, 18, C.lime);
-  t.addSpacer(7);
-  text(t, g.big, 26, g.color, "heavy");
-  text(hl, g.sub, 12, C.dim, "semibold");
-  hl.addSpacer(10);
-  weekStrip(hl, d.week, 21, 21);
+  t.addSpacer(S.s);
+  text(t, g.big, 24, g.color, "heavy");
+  hl.addSpacer(2);
+  text(hl, g.sub, 13, C.dim, "semibold");
+  hl.addSpacer(S.m);
+  weekStrip(hl, d.week, 24, 24, inner - ringSize - S.m);
   hero.addSpacer();
   const rb = hero.addStack();
-  rb.size = new Size(96, 96);
-  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 96);
-  w.addSpacer(12);
+  rb.size = new Size(ringSize, ringSize);
+  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], ringSize);
+  w.addSpacer(S.l);
 
-  // numbers
+  // 3. numbers (the coloured labels double as the rings' legend)
   const nums = row(w);
   stat(nums, "fork.knife", C.lime, d.protein, d.proteinTarget, "g", "Protein");
   nums.addSpacer();
@@ -522,74 +534,75 @@ function large(d) {
   stat(nums, "figure.walk", C.peach, fmtK(d.steps), fmtK(d.stepsTarget), "", "Steps");
   nums.addSpacer();
   stat(nums, "flame.fill", C.white, fmtK(d.kcal), fmtK(d.kcalTarget), "", "kcal");
-  w.addSpacer(12);
+  w.addSpacer(S.l);
 
-  // cards: food | mind control
+  // 4. cards: food | mind control, same size and padding
+  const cardW = Math.floor((inner - S.s) / 2);
+  const cardH = 64;
   const mid = row(w);
   const food = mid.addStack();
   food.layoutVertically();
-  glass(food);
-  food.setPadding(9, 11, 9, 11);
-  food.size = new Size(160, 74);
-  const fh = food.addStack();
-  fh.centerAlignContent();
-  sym(fh, "fork.knife", 11, C.lime);
-  fh.addSpacer(5);
-  text(fh, "ATE TODAY", 11, C.lime, "bold");
-  fh.addSpacer();
-  food.addSpacer(4);
+  glass(food, 14);
+  food.setPadding(S.s + 2, S.m, S.s + 2, S.m);
+  food.size = new Size(cardW, cardH);
+  cardLabel(food, "fork.knife", "ATE TODAY");
+  food.addSpacer(S.xs + 2);
   const items = d.food || [];
-  if (!items.length) text(food, "Nothing yet · tap Whey ↓", 11, C.dim, "semibold");
-  items.slice(0, 3).forEach((it) => {
+  if (!items.length) text(food, "Nothing yet", 12, C.dim, "semibold");
+  items.slice(0, 2).forEach((it, i) => {
+    if (i) food.addSpacer(2);
     const r = food.addStack();
-    text(r, it.name, 11, C.dim, "semibold");
-    r.addSpacer();
-    text(r, `${it.protein}g`, 11, C.white, "bold");
+    text(r, it.name, 12, C.dim, "semibold");
+    r.addSpacer(S.xs);
+    text(r, `${it.protein}g`, 12, C.white, "bold");
   });
   food.addSpacer();
-  mid.addSpacer();
+  mid.addSpacer(S.s);
   const f = focusInfo(d);
   const fc = mid.addStack();
   fc.layoutVertically();
-  glass(fc);
-  fc.setPadding(9, 11, 9, 11);
-  fc.size = new Size(160, 74);
-  const fch = fc.addStack();
-  fch.centerAlignContent();
-  sym(fch, "lock.fill", 11, C.lime);
-  fch.addSpacer(5);
-  text(fch, "MIND CONTROL", 11, C.lime, "bold");
-  fch.addSpacer();
-  text(fch, `best ${f.best}`, 11, C.dim, "bold");
+  glass(fc, 14);
+  fc.setPadding(S.s + 2, S.m, S.s + 2, S.m);
+  fc.size = new Size(cardW, cardH);
+  cardLabel(fc, "lock.fill", "MIND CONTROL");
+  fc.addSpacer(S.xs);
   const fb = fc.addStack();
   fb.bottomAlignContent();
-  text(fb, f.days, 24, C.white, "heavy");
-  fb.addSpacer(4);
-  text(fb, f.days === 1 ? "day" : "days", 11, C.dim, "bold");
+  text(fb, f.days, 20, C.white, "heavy");
+  fb.addSpacer(S.xs);
+  text(fb, f.days === 1 ? "day" : "days", 12, C.dim, "bold");
   fb.addSpacer();
-  text(fb, f.urges, 11, C.dim, "semibold");
-  fc.addSpacer(4);
-  image(fc, bar(f.progress, 136, 5, C.lime, new Color("#FFFFFF", 0.14)), 136, 5);
+  text(fb, `best ${f.best}`, 11, C.dim, "semibold");
+  fc.addSpacer();
+  image(fc, bar(f.progress, cardW - 2 * S.m, 4, C.lime, new Color("#FFFFFF", 0.14)), cardW - 2 * S.m, 4);
   fc.url = runUrl("urge");
-  w.addSpacer(10);
+  w.addSpacer(S.l);
 
+  // 5. buttons
+  actionRow(w, d, inner);
+  w.addSpacer(S.m);
 
-  // buttons
-  actionRow(w, d, 330);
-  w.addSpacer(10);
-
-  // weight
+  // 6. footer: weight progress · last updated
   const wr = row(w);
-  sym(wr, "scalemass.fill", 11, C.dim);
-  wr.addSpacer(5);
   text(wr, `${d.weight} → ${d.goalWeight} kg`, 12, C.white, "bold");
+  wr.addSpacer(S.s);
+  text(wr, `${d.toGo} to go`, 12, C.dim, "semibold");
   wr.addSpacer();
-  text(wr, `${d.toGo} kg to go`, 11, C.dim, "semibold");
-  w.addSpacer(5);
-  image(w, bar(d.goalPct / 100, 330, 5, C.lime, new Color("#FFFFFF", 0.12)), 330, 5);
+  text(wr, `Updated ${updated(d)}`, 11, C.dim, "semibold");
+  w.addSpacer(S.xs + 2);
+  image(w, bar(d.goalPct / 100, inner, 4, C.lime, new Color("#FFFFFF", 0.12)), inner, 4);
   return w;
 }
 
+/** Small caps label with an icon, used at the top of each card. */
+function cardLabel(stack, symbol, label) {
+  const r = stack.addStack();
+  r.centerAlignContent();
+  sym(r, symbol, 11, C.lime);
+  r.addSpacer(S.xs + 1);
+  text(r, label, 11, C.lime, "bold");
+  r.addSpacer();
+}
 
 function lockRect(d) {
   const w = new ListWidget();
