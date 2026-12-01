@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const d: DailyLog = { ...(s.daily[today] ?? {}) };
     d.water = Math.round(((d.water ?? 0) + 0.5) * 10) / 10;
     await hset("daily", today, d);
-    return Response.json({ ok: true, message: `+0.5 L water · ${d.water}/${s.settings.waterTarget} L today` });
+    return Response.json({ ok: true, message: `+0.5 L paani · aaj ${d.water}/${s.settings.waterTarget} L ho gaya` });
   }
   if (action in FOODS) {
     const q = QUICK_FOODS.find((f) => f.name === FOODS[action]);
@@ -35,16 +35,16 @@ export async function POST(req: Request) {
     await hset("food", today, food);
     const s = await loadState();
     const p = Math.round(food.reduce((a, f) => a + f.protein, 0));
-    return Response.json({ ok: true, message: `+${q.protein} g ${q.label} · ${p}/${s.settings.proteinTarget} g protein` });
+    return Response.json({ ok: true, message: `+${q.protein} g ${q.label} · protein ${p}/${s.settings.proteinTarget} g ho gaya` });
   }
   if (action === "checkin") {
     await setGym(today, true);
-    return Response.json({ ok: true, message: "Gym day logged 💪" });
+    return Response.json({ ok: true, message: "Gym day log ho gaya 💪 Shabash." });
   }
   if (action === "clean") {
     const s = await loadState();
     await hset("daily", today, { ...(s.daily[today] ?? {}), clean: true, cheat: false });
-    return Response.json({ ok: true, message: "Today marked clean ✓" });
+    return Response.json({ ok: true, message: "Aaj ka din clean mark ho gaya ✓" });
   }
   if (action === "urge") {
     const f = await getFocus();
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     f.urgesOn = Object.fromEntries(Object.entries(on).filter(([d]) => d >= cutoff));
     f.best = Math.max(f.best ?? 0, streakDays(f));
     await saveFocus(f);
-    return Response.json({ ok: true, message: `Urge beaten 💪 Day ${streakDays(f)} · ${f.urges} beaten` });
+    return Response.json({ ok: true, message: `Urge haraya 💪 Day ${streakDays(f)} · ab tak ${f.urges} baar jeeta` });
   }
   return Response.json({ error: "Unknown action" }, { status: 400 });
 }
