@@ -78,6 +78,9 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
             <li>
               Lock Screen: long-press it → <b>Customise</b> → add <b>Scriptable</b> → Script: <b>Gym</b>.
             </li>
+            <li>
+              Small widget: in <b>Edit Widget</b> set <b>Parameter</b> to <b>gym</b>, <b>food</b> or <b>focus</b> to choose what it shows. Medium and Large have buttons (+0.5 L, Whey, Eggs, Check in, Mind control): tap one, Scriptable opens for a second, logs it and closes.
+            </li>
           </ol>
         </div>
       )}

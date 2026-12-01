@@ -16,6 +16,8 @@ import { dailyPlan, gymDecision, timeLabel, upNext } from "@/lib/plan";
 import { dayOf } from "@/lib/program";
 import { goalView, upcoming } from "@/lib/upcoming";
 import { DWELL_MIN } from "@/lib/types";
+import { addDays, weekStart } from "@/lib/dates";
+import { nextMilestone, streakDays } from "@/lib/focus";
 
 export const dynamic = "force-dynamic";
 
@@ -79,5 +81,24 @@ export async function GET(req: Request) {
     goalPct: Math.round(Math.max(0, Math.min(1, (st.startWeight - w.weight) / (st.startWeight - st.goalWeight))) * 100),
     pacePerWeek: goal.pacePerWeek === null ? null : Math.round(goal.pacePerWeek * 100) / 100,
     cleanStreak: cleanStreak(s, today),
+    // ---- widget v2 ----
+    // This week Mon..Sun: "gym" went, "rest" planned rest/missed, "today", "future".
+    week: Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(weekStart(today), i);
+      return { d: "MTWTFSS"[i], gym: gymDates(s).includes(d), today: d === today, future: d > today };
+    }),
+    food: (s.food[today] ?? []).slice(-4).reverse().map((f) => ({ name: f.name, protein: f.protein })),
+    eating: daily.cheat ? "cheat" : daily.clean === true ? "clean" : daily.clean === false ? "off" : null,
+    sleepHours: daily.sleepHours ?? null,
+    focus: s.settings.focusOn
+      ? {
+          days: streakDays(s.focus),
+          best: Math.max(s.focus?.best ?? 0, streakDays(s.focus)),
+          urges: s.focus?.urges ?? 0,
+          next: nextMilestone(streakDays(s.focus)).next,
+          progress: Math.round(nextMilestone(streakDays(s.focus)).progress * 100) / 100,
+          atHome: !!s.home?.atHome,
+        }
+      : null,
   });
 }
