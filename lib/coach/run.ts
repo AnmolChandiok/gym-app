@@ -81,5 +81,5 @@ export async function answer(chatId: string, pendingId: string) {
   const after = await getChat(chatId);
   if (after?.messages.find((m) => m.id === pendingId)?.seen) return;
   const body = (result.text ?? "").replace(/\*\*/g, "").replace(/\(Main Mukesh sir[^)]*\)\s*/i, "").replace(/\s+/g, " ").trim();
-  await sendToAll({ title: "Coach replied 💬", body: body.slice(0, 140) + (body.length > 140 ? "…" : ""), url: "/?go=coach", tag: "coach-reply" }).catch(() => {});
+  await sendToAll({ title: "Coach ka jawab aa gaya 💬", body: body.slice(0, 140) + (body.length > 140 ? "…" : ""), url: "/?go=coach", tag: "coach-reply" }).catch(() => {});
 }

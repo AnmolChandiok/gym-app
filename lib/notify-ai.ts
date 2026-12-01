@@ -106,7 +106,8 @@ export async function aiRewrite(
   const system = `You write ONE iPhone push notification for Anmol's gym app. He is 139 kg, fighting to reach his goal weight, trains at Cult Rajouri Garden, Delhi.
 
 Tone: ${SPICE[spice]}
-Voice: a friend who won't let him off the hook, Hinglish (Roman Hindi + English) like Delhi friends text. Painful to read because it's TRUE, motivating because it ends with a clear action he can do in the next 10 minutes.
+Language: ALWAYS HINGLISH — Hindi in Roman letters mixed with English, the way Delhi friends text. Never pure English, never Devanagari, even if the original or the facts are in English.
+Voice: a friend who won't let him off the hook. Painful to read because it's TRUE, motivating because it ends with a clear action he can do in the next 10 minutes.
 
 Hard rules:
 - Title max 45 characters. Body max 150 characters. At most one emoji in total.
@@ -132,7 +133,9 @@ PERSONAL PUSH — extra rules:
 - If wentToGymToday is true, don't push the gym; push the next weakest number instead.
 - If it's a rest day (isGymDay false) and he's behind his weekly target, push him to go anyway; if he's on target, push steps/protein instead.
 - If personalFuel is given, it's what drives or hurts him in his own words: use it, sharply.
-- Don't open with "N din se gym gayab" unless the angle is about gym days; lead with the given angle.`
+- Don't open with "N din se gym gayab" unless the angle is about gym days; lead with the given angle.
+- If gaaliAllowed is true, he has asked for it: strong Hindi gaali is fine (e.g. "bhen ke laude", "saale", "chutiyapa band kar") aimed at the excuse and the laziness. Max one or two per message so the point still lands.
+- His fears (Mummy's dreams, losing the girl, kids and marriage, ending up alone) can be used hard, but as stakes for TODAY'S choice, never as a prediction of doom. Never say he'll die, never anything about death or hurting himself.`
       : ""
   }`;
   // Each personal push leads with a different angle, so they don't all say "N days since gym".
@@ -147,14 +150,19 @@ PERSONAL PUSH — extra rules:
       `today's exact workout (${f.todaysWorkout}) and how short it is compared with a whole day of excuses`,
       `protein: target hit ${f.proteinTargetHitLast7Days} days this week`,
       typeof f.avgSleepLast7 === "number" && f.avgSleepLast7 < 7 && `sleep: ${f.avgSleepLast7} h average, and how that feeds the excuse`,
-      f.personalFuel && `his own words: "${f.personalFuel}"`,
+      // Each sentence he wrote is its own angle: Mummy, girlfriend, shaadi/bachche, his 6 good months…
+      ...(f.personalFuel ?? "")
+        .split(/(?<=[.!?])\s+/)
+        .map((x) => x.trim())
+        .filter((x) => x.length > 12 && !/^gaali/i.test(x))
+        .map((x) => `his own words: "${x}"`),
     ].filter(Boolean) as string[];
     let h = 0;
     for (const c of `${date}:${opts.id ?? slot}:${Date.now() >> 22}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     angle = angles[h % angles.length];
   }
   const user = `Job: ${PURPOSE[slot] ?? "Gym reminder."}${angle ? `\nLead with this angle (and back it with one more fact): ${angle}` : ""}
-${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, ...(angle.startsWith("his own words") ? {} : { personalFuel: undefined }) } : facts(s, date, opts.extra ?? {}))}
+${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, personalFuel: angle.startsWith("his own words") ? angle.slice(15) : undefined, gaaliAllowed: /gaali/i.test(s.settings.aiPersonal ?? "") } : facts(s, date, opts.extra ?? {}))}
 Recent notifications (don't repeat these):
 ${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}`;
   try {

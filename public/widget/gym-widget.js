@@ -699,7 +699,7 @@ if (config.runsInWidget) {
     }
     msg = a ? await act(key, a) : null;
   } catch (e) {
-    msg = `Didn't save: ${e.message}`;
+    msg = `Save nahi hua: ${e.message}`;
   }
   if (msg) {
     const n = new Notification();

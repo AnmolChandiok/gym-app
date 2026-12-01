@@ -52,7 +52,7 @@ export async function handlePresence(event: PresenceEvent, now = Date.now()): Pr
       const after = { ...s, gym: [...s.gym, today] };
       const n = gymDaysInMonth(after, today);
       const lib = plusOneMessage(after, today);
-      const base = { title: lib?.title ?? "+1 gym day 💪", body: lib?.body ?? `${Math.round(stayed)} min at Cult logged. ${n} this month.` };
+      const base = { title: lib?.title ?? "+1 gym day 💪", body: lib?.body ?? `Cult pe ${Math.round(stayed)} min, gym day log ho gaya. Is mahine ${n}.` };
       const m = (after.settings.aiNotify && (await aiRewrite("plusone", base, after, today, { extra: { gymDaysThisMonth: n, minutesAtGym: Math.round(stayed) } }))) || base;
       await sendToAll({
         title: m.title,
