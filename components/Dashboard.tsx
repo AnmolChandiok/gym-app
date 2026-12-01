@@ -6,7 +6,7 @@ import { applyTheme, getTheme } from "@/lib/theme";
 import Icon from "./Icon";
 import { Section, ThemeToggle } from "./ui";
 import ImportPlan from "./ImportPlan";
-import AiNotify from "./AiNotify";
+import AiNotify, { AiPush } from "./AiNotify";
 
 interface Planned {
   slot: string;
@@ -43,7 +43,12 @@ interface Data {
   configured: boolean;
   reminders: boolean;
   essentialsOnly: boolean;
-  ai?: { on: boolean; spice: number; ready: boolean };
+  ai?: {
+    on: boolean;
+    spice: number;
+    ready: boolean;
+    push?: { on: boolean; perWindow: number; am: [string, string]; pm: [string, string]; midday: boolean; personal: string };
+  };
   phones: { id: string; label: string; service: string; added: string }[];
   today: Planned[];
   skipped: string[];
@@ -227,6 +232,8 @@ export default function Dashboard() {
         <div className="cols">
           <div className="col">
             <ImportPlan appKey={key ?? ""} settings={data.settings} onToast={setToast} onChanged={() => load(key ?? "")} />
+
+            <AiPush appKey={key ?? ""} ready={!!data.ai?.ready} push={data.ai?.push} onToast={setToast} onChanged={() => load(key ?? "")} />
 
             <AiNotify appKey={key ?? ""} on={!!data.ai?.on} spice={data.ai?.spice ?? 2} ready={!!data.ai?.ready} onToast={setToast} onChanged={() => load(key ?? "")} />
 

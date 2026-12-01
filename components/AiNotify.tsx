@@ -5,6 +5,9 @@ import Icon from "./Icon";
 import { Section } from "./ui";
 
 const SLOTS: [string, string][] = [
+  ["aiGymAM", "AI gym push · morning"],
+  ["aiGymPM", "AI gym push · evening"],
+  ["aiMid", "AI check-in · midday"],
   ["morning", "Wake-up"],
   ["breakfast", "Breakfast protein"],
   ["water", "Water"],
@@ -134,6 +137,89 @@ export default function AiNotify({
           )}
         </div>
       )}
+    </Section>
+  );
+}
+
+/** Dashboard → AI gym pushes: Gemini-only, from all your data, in the morning and evening windows. */
+export function AiPush({
+  appKey,
+  ready,
+  push,
+  onToast,
+  onChanged,
+}: {
+  appKey: string;
+  ready: boolean;
+  push?: { on: boolean; perWindow: number; am: [string, string]; pm: [string, string]; midday: boolean; personal: string };
+  onToast: (m: string) => void;
+  onChanged: () => void;
+}) {
+  const [personal, setPersonal] = useState(push?.personal ?? "");
+  const [busy, setBusy] = useState(false);
+  const p = push ?? { on: true, perWindow: 3, am: ["04:00", "08:00"] as [string, string], pm: ["18:00", "20:00"] as [string, string], midday: true, personal: "" };
+  const save = async (value: Record<string, unknown>, msg?: string) => {
+    setBusy(true);
+    const r = await fetch("/api/save", { method: "POST", headers: { "content-type": "application/json", "x-app-key": appKey }, body: JSON.stringify({ type: "settings", value }) }).catch(() => null);
+    setBusy(false);
+    if (!r?.ok) return onToast("Couldn't save. Try again.");
+    if (msg) onToast(msg);
+    onChanged();
+  };
+  const time = (k: string, v: string) => (
+    <input type="time" value={v} disabled={busy} onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && save({ [k]: e.target.value })} />
+  );
+  return (
+    <Section
+      title="AI gym pushes"
+      footer="Written only by Gemini when they're sent, from all your data: gym history, the days you skip, weight pace vs goal, protein, sleep. Savage on purpose. They stop for the day once your gym visit is logged. If Gemini can't answer, it tries again 15 minutes later instead of sending a canned message."
+    >
+      <label className="row">
+        <div className="grow">
+          <div>Brutal personal gym pushes</div>
+          <div className="secondary small">{p.on ? `${p.perWindow} each morning and evening window` : "Off"}</div>
+        </div>
+        <input type="checkbox" role="switch" className="switch" aria-label="AI gym pushes" checked={p.on} disabled={!ready || busy} onChange={(e) => save({ aiPushOn: e.target.checked })} />
+      </label>
+      <div className="row ai-window">
+        <span className="grow">Morning</span>
+        {time("aiAmFrom", p.am[0])}
+        <span className="secondary">to</span>
+        {time("aiAmTo", p.am[1])}
+      </div>
+      <div className="row ai-window">
+        <span className="grow">Evening</span>
+        {time("aiPmFrom", p.pm[0])}
+        <span className="secondary">to</span>
+        {time("aiPmTo", p.pm[1])}
+      </div>
+      <div className="row nudge-gap" role="radiogroup" aria-label="Pushes per window">
+        <span className="grow">Per window</span>
+        {[2, 3, 4].map((n) => (
+          <button key={n} role="radio" aria-checked={p.perWindow === n} className={`chip ${p.perWindow === n ? "on" : ""}`} disabled={busy} onClick={() => save({ aiPushPerWindow: n })}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <label className="row">
+        <div className="grow">
+          <div>Midday check-ins (12:30, 3:30)</div>
+          <div className="secondary small">Gemini picks your weakest number and hits it</div>
+        </div>
+        <input type="checkbox" role="switch" className="switch" aria-label="Midday AI check-ins" checked={p.midday} disabled={!ready || busy} onChange={(e) => save({ aiMidday: e.target.checked })} />
+      </label>
+      <div className="ai-personal">
+        <b>What drives you (optional)</b>
+        <span className="secondary small">Your why, what hurts, who you want to prove wrong, past attempts. Gemini uses it to make pushes land harder.</span>
+        <textarea
+          rows={3}
+          maxLength={600}
+          value={personal}
+          placeholder="e.g. Tired of being the biggest guy in every photo. Want to run with my kids. Quit 3 times before at week 2."
+          onChange={(e) => setPersonal(e.target.value)}
+          onBlur={() => personal !== (p.personal ?? "") && save({ aiPersonal: personal.trim() }, "Saved. The next pushes will use it.")}
+        />
+      </div>
     </Section>
   );
 }

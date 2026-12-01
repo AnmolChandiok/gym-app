@@ -1,5 +1,5 @@
 import { authorized } from "@/lib/auth";
-import { claimReminder, getHome, loadState, releaseReminder, setHome } from "@/lib/db";
+import { claimReminder, getHome, kvGet, kvSet, loadState, releaseReminder, setHome } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueNotifications } from "@/lib/notify";
@@ -30,12 +30,35 @@ export async function GET(req: Request) {
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const [h, m] = t.split(":").map(Number);
   // Focus reminders only go out while you're at home (s.home comes from the home geofence).
-  const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly, home: !!s.home?.atHome });
+  const due = dueNotifications(s, date, h * 60 + m, { essentialsOnly: s.settings.essentialsOnly, home: !!s.home?.atHome, atGym: !!presence.atGym });
   const results = [];
-  const recent = s.settings.aiNotify ? (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`) : [];
+  const recent = (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`);
   const home = await getHome();
   let focusSent = false;
+  let aiSent = false;
+  const lastAi = (await kvGet<number>("gym:aipush:last").catch(() => null)) ?? 0;
   for (const r of due) {
+    // AI-only gym pushes: written by Gemini from all your data, never a library message.
+    // One per run, 30+ minutes apart; if Gemini can't write it, the next run tries again.
+    if (r.aiOnly) {
+      if (aiSent || Date.now() - lastAi < 30 * 60_000) continue;
+      if (!(await claimReminder(date, r.id))) continue;
+      const ai = await aiRewrite(r.slot, r, s, date, { recent, id: r.id });
+      if (!ai) {
+        await releaseReminder(date, r.id);
+        results.push({ id: r.id, ai: null, skipped: "Gemini didn't answer; will retry" });
+        continue;
+      }
+      const res = await sendToAll({ title: ai.title, body: ai.body, url: r.url, tag: r.id });
+      if (!res.sent) await releaseReminder(date, r.id);
+      else {
+        aiSent = true;
+        await kvSet("gym:aipush:last", Date.now());
+        recent.unshift(`${ai.title} — ${ai.body}`);
+      }
+      results.push({ id: r.id, ai: ai.model, ...res });
+      continue;
+    }
     // Focus reminders: one per run, and at least 45 minutes after the last one.
     const isFocus = r.slot.startsWith("focus");
     if (isFocus && (focusSent || (home.lastFocusAt && Date.now() - home.lastFocusAt < 45 * 60_000))) continue;

@@ -6,6 +6,7 @@ import { nextMilestone, streakDays } from "./focus";
 import { listSent } from "./db";
 import { ask, FAST_MODELS } from "./coach/gemini";
 import type { AppState } from "./types";
+import { deepFacts } from "./deep-facts";
 
 /**
  * Gemini rewrites a notification at send time: same job, today's real numbers, a fresh angle
@@ -14,6 +15,12 @@ import type { AppState } from "./types";
  */
 
 const PURPOSE: Record<string, string> = {
+  aiGymAM:
+    "MORNING GYM PUSH (between 4 and 8 AM). Get him out of bed and into the gym, or make him lock in today's session right now. He reads this half-asleep: it must jolt him awake.",
+  aiGymPM:
+    "EVENING GYM PUSH (between 6 and 8 PM): the after-work excuse window, where his sessions usually die. Get him into the gym NOW, tonight, with today's workout.",
+  aiMid:
+    "MIDDAY CHECK-IN: read ALL his data and pick the ONE thing that hurts his goal most right now (skipped gym days, protein gap, steps, water, weight not moving, sleep, the weekday he always skips). Hit that one thing with his own numbers and tell him the fix for today.",
   morning: "Wake-up message: set the tone for today and name today's plan.",
   weigh: "Monday weigh-in: step on the scale now, before food or water.",
   cheat: "6 clean days done: the cheat MEAL is unlocked. One meal, not a day; dinner stays clean.",
@@ -87,12 +94,14 @@ export async function aiRewrite(
   original: { title: string; body: string },
   s: AppState,
   date: string,
-  opts: { spice?: number; extra?: Record<string, unknown>; recent?: string[] } = {},
+  opts: { spice?: number; extra?: Record<string, unknown>; recent?: string[]; id?: string } = {},
 ): Promise<{ title: string; body: string; model: string } | null> {
   if (!process.env.GEMINI_API_KEY) return null;
   const focus = slot.startsWith("focus");
+  const personal = slot.startsWith("ai"); // AI-only pushes: written from scratch, from all his data
   // Focus messages: firm and honest, never a roast about this; shame makes relapses worse.
-  const spice = Math.min(focus ? 2 : 3, Math.max(1, Math.round(opts.spice ?? s.settings.aiSpice ?? 2)));
+  // AI gym pushes are always savage (he asked for it to hurt); focus stays firm, never a roast.
+  const spice = personal && slot !== "aiMid" ? 3 : Math.min(focus ? 2 : 3, Math.max(1, Math.round(opts.spice ?? s.settings.aiSpice ?? 2)));
   const recent = opts.recent ?? (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`);
   const system = `You write ONE iPhone push notification for Anmol's gym app. He is 139 kg, fighting to reach his goal weight, trains at Cult Rajouri Garden, Delhi.
 
@@ -114,10 +123,38 @@ FOCUS messages (his no-fap / self-control streak) — extra rules:
 - Use his streak numbers (focusStreakDays, urgesBeaten, nextStreakMilestone). If myReasons is given, you may echo it.
 - Give ONE concrete action for the next 2 minutes (phone outside the room, leave the room, 20 push-ups, cold water, lights on).`
       : ""
+  }${
+    personal
+      ? `
+PERSONAL PUSH — extra rules:
+- Write it from scratch. It must only make sense for Anmol today: use 2+ specific facts from his data (e.g. days since gym, gym days in the last 14, the weekday he usually skips, kg lost vs needed pace, weeks left to his goal date, protein hit 3/7 days).
+- Brutal and honest: hold up the gap between what he says he wants (goalWeightKg by goalDate) and what his numbers show he's doing. Make him feel that gap. Then one line that makes him move in the next 10 minutes.
+- If wentToGymToday is true, don't push the gym; push the next weakest number instead.
+- If it's a rest day (isGymDay false) and he's behind his weekly target, push him to go anyway; if he's on target, push steps/protein instead.
+- If personalFuel is given, it's what drives or hurts him in his own words: use it, sharply.
+- Don't open with "N din se gym gayab" unless the angle is about gym days; lead with the given angle.`
+      : ""
   }`;
-  const user = `Job: ${PURPOSE[slot] ?? "Gym reminder."}
-Original message (same job, use it only as a hint): ${original.title} — ${original.body}
-Facts: ${JSON.stringify(facts(s, date, opts.extra ?? {}))}
+  // Each personal push leads with a different angle, so they don't all say "N days since gym".
+  let angle = "";
+  if (personal) {
+    const f = deepFacts(s, date);
+    const angles = [
+      f.usuallySkips && `the weekday he keeps skipping: ${f.usuallySkips}`,
+      typeof f.actualPaceKgPerWeek === "number" && `his pace (${f.actualPaceKgPerWeek} kg/week) vs the pace he needs (−${f.neededPaceKgPerWeek} kg/week) to hit ${f.goalWeightKg} kg by ${f.goalDate}; at this pace: ${f.atThisPaceWeeksToGoal} weeks`,
+      `gym days: only ${f.gymDaysLast14} in the last 14 days and ${f.gymDaysLast30} in 30, target is ${f.gymTargetPerWeek} a week`,
+      `the weeks left (${f.weeksLeftToGoalDate}) vs the ${f.kgToGo} kg still to go`,
+      `today's exact workout (${f.todaysWorkout}) and how short it is compared with a whole day of excuses`,
+      `protein: target hit ${f.proteinTargetHitLast7Days} days this week`,
+      typeof f.avgSleepLast7 === "number" && f.avgSleepLast7 < 7 && `sleep: ${f.avgSleepLast7} h average, and how that feeds the excuse`,
+      f.personalFuel && `his own words: "${f.personalFuel}"`,
+    ].filter(Boolean) as string[];
+    let h = 0;
+    for (const c of `${date}:${opts.id ?? slot}:${Date.now() >> 22}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    angle = angles[h % angles.length];
+  }
+  const user = `Job: ${PURPOSE[slot] ?? "Gym reminder."}${angle ? `\nLead with this angle (and back it with one more fact): ${angle}` : ""}
+${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, ...(angle.startsWith("his own words") ? {} : { personalFuel: undefined }) } : facts(s, date, opts.extra ?? {}))}
 Recent notifications (don't repeat these):
 ${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}`;
   try {

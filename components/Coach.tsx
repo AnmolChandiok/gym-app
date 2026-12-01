@@ -153,7 +153,7 @@ export default function Coach({ s, save, today, appKey }: { s: AppState; save: S
     const id = chat.id;
     const onVis = () => document.visibilityState === "visible" && fetchChat(id).catch(() => {});
     document.addEventListener("visibilitychange", onVis);
-    const t = pending ? window.setInterval(() => document.visibilityState === "visible" && fetchChat(id).catch(() => {}), 1500) : 0;
+    const t = pending ? window.setInterval(() => document.visibilityState === "visible" && fetchChat(id).catch(() => {}), 1000) : 0;
     return () => {
       document.removeEventListener("visibilitychange", onVis);
       if (t) clearInterval(t);

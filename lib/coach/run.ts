@@ -42,9 +42,9 @@ export async function answer(chatId: string, pendingId: string) {
     const today = todayIST();
     const [state, plan] = await Promise.all([loadState(), listPlan()]);
     const users = history.filter((m) => m.role === "user");
-    let vids = searchVideos(lastUser.text, 3);
+    let vids = searchVideos(lastUser.text, 2);
     const prev = users.at(-2)?.text;
-    if (vids.length < 2 && prev) vids = [...vids, ...searchVideos(prev, 2).filter((v) => !vids.some((x) => x.id === v.id))].slice(0, 3);
+    if (vids.length < 2 && prev) vids = [...vids, ...searchVideos(prev, 2).filter((v) => !vids.some((x) => x.id === v.id))].slice(0, 2);
     const system = systemPrompt(state, today, plan) + (vids.length ? `\n\n---\n\n${videoContext(vids)}` : "");
 
     const recent = history.slice(-12);
@@ -61,7 +61,7 @@ export async function answer(chatId: string, pendingId: string) {
     }
     while (contents.length && contents[0].role !== "user") contents.shift();
 
-    const { text, model } = await ask(system, contents, 44_000);
+    const { text, model } = await ask(system, contents, 44_000, { hedgeMs: 4_000 });
     const { text: clean, log } = cleanReply(text);
     result = { text: clean, model, log, status: "done", sources: vids.map((v) => ({ id: v.id, title: v.title })) };
   } catch (e) {
