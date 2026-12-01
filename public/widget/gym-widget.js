@@ -248,18 +248,40 @@ function glass(stack, radius = 16) {
 }
 
 /** A button: SF Symbol + label in a capsule. Taps run the action (medium/large widgets). */
-function button(parent, symbol, label, action, { primary = false, size = 11 } = {}) {
+function button(parent, symbol, label, action, { primary = false, size = 13, width = 0, url = null } = {}) {
   const p = parent.addStack();
-  p.cornerRadius = 13;
-  p.setPadding(6, 8, 6, 9);
+  p.cornerRadius = 17;
+  p.size = new Size(width, 34); // 34 pt tall: big enough to hit with a thumb on the Home Screen
   p.centerAlignContent();
   if (primary) p.backgroundColor = C.lime;
-  else glass(p, 13);
+  else glass(p, 17);
+  p.addSpacer();
   sym(p, symbol, size, primary ? C.ink : C.white);
-  p.addSpacer(4);
-  text(p, label, size, primary ? C.ink : C.white, "semibold");
+  p.addSpacer(5);
+  text(p, label, size, primary ? C.ink : C.white, "bold");
+  p.addSpacer();
   if (action) p.url = runUrl(action);
+  else if (url) p.url = url;
   return p;
+}
+
+/**
+ * The three buttons: Water, Protein (asks which food), and the day's main action:
+ * Check in on gym days, ✓ Gym once done, Clean day on rest days.
+ */
+function actionRow(parent, d, width) {
+  const gap = 8;
+  const bw = Math.floor((width - 2 * gap) / 3);
+  const r = row(parent);
+  button(r, "drop.fill", "+0.5 L", "water", { width: bw });
+  r.addSpacer(gap);
+  button(r, "fork.knife", "Protein", "protein", { width: bw });
+  r.addSpacer(gap);
+  if (d.gymToday) button(r, "checkmark", "Gym", null, { primary: true, width: bw, url: APP });
+  else if (d.gymDayToday || d.atGym) button(r, "figure.walk.arrival", "Check in", "checkin", { primary: true, width: bw });
+  else if (!d.eating) button(r, "checkmark.circle", "Clean day", "clean", { primary: true, width: bw });
+  else button(r, "arrow.up.forward.app", "Open", null, { primary: true, width: bw, url: APP });
+  return r;
 }
 
 /** This week as seven capsules with the day letter; filled lime = went to the gym. */
@@ -278,13 +300,19 @@ function weekStrip(parent, week, w, h) {
       c.borderWidth = 1.5;
     }
     c.addSpacer();
-    text(c, d.d, Math.round(h * 0.5), d.gym ? C.ink : d.today ? C.white : d.future ? C.faint : C.dim, "bold");
+    if (d.gym) sym(c, "checkmark", Math.max(11, Math.round(h * 0.55)), C.ink);
+    else text(c, d.d, Math.max(11, Math.round(h * 0.52)), d.today ? C.white : C.dim, "bold");
     c.addSpacer();
     if (i < 6) s.addSpacer(Math.max(3, Math.round(w * 0.22)));
   });
   return s;
 }
 
+const updated = (d) => {
+  if (!d.time) return "";
+  const [h, m] = d.time.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
 const fmtK = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
 
@@ -310,7 +338,7 @@ function stat(parent, symbol, color, value, target, unit, label) {
   top.centerAlignContent();
   sym(top, symbol, 11, color);
   top.addSpacer(4);
-  text(top, label, 10, C.dim, "semibold");
+  text(top, label, 11, color, "semibold");
   s.addSpacer(2);
   const v = s.addStack();
   v.bottomAlignContent();
@@ -344,12 +372,12 @@ function smallGym(d) {
   const top = row(w);
   sym(top, g.symbol, 15, C.lime);
   top.addSpacer();
-  text(top, `${d.gymDaysThisWeek}/${d.gymPerWeek}`, 12, C.dim, "bold");
+  text(top, `${d.gymDaysThisWeek}/${d.gymPerWeek} this week`, 11, C.dim, "bold");
+  w.addSpacer(10);
+  weekStrip(w, d.week, 17, 17);
   w.addSpacer();
   text(w, g.big, 24, g.color, "heavy");
   text(w, g.sub, 11, C.dim, "semibold");
-  w.addSpacer(10);
-  weekStrip(w, d.week, 15, 15);
   return w;
 }
 
@@ -371,7 +399,7 @@ function smallFood(d) {
   top.addSpacer();
   w.addSpacer();
   const items = d.food || [];
-  if (!items.length) text(w, "Nothing yet today", 11, C.faint, "semibold");
+  if (!items.length) text(w, "Nothing yet today", 11, C.dim, "semibold");
   items.slice(0, 2).forEach((f) => {
     const r = row(w);
     text(r, f.name, 11, C.dim, "semibold");
@@ -389,7 +417,7 @@ function smallFocus(d) {
   const top = row(w);
   sym(top, "lock.fill", 13, C.lime);
   top.addSpacer(5);
-  text(top, "MIND CONTROL", 10, C.lime, "bold");
+  text(top, "MIND CONTROL", 11, C.lime, "bold");
   top.addSpacer();
   w.addSpacer();
   const big = row(w);
@@ -403,7 +431,7 @@ function smallFocus(d) {
   w.addSpacer(6);
   image(w, bar(f.progress, 140, 6, C.lime, new Color("#FFFFFF", 0.14)), 140, 6);
   w.addSpacer(5);
-  text(w, f.line, 10, C.dim, "semibold");
+  text(w, f.line, 11, C.dim, "semibold");
   return w;
 }
 
@@ -423,29 +451,21 @@ function medium(d) {
   text(h, g.big, 21, g.color, "heavy");
   text(left, g.sub, 11, C.dim, "semibold");
   left.addSpacer(8);
-  weekStrip(left, d.week, 17, 17);
+  weekStrip(left, d.week, 19, 19);
   left.addSpacer(6);
   const f = focusInfo(d);
   const fl = left.addStack();
   fl.centerAlignContent();
-  sym(fl, "lock.fill", 10, C.dim);
+  sym(fl, "lock.fill", 11, C.dim);
   fl.addSpacer(4);
-  text(fl, `${f.days}d mind control · ${d.protein}/${d.proteinTarget}g`, 10, C.dim, "semibold");
+  text(fl, `${f.days}d mind control · updated ${updated(d)}`, 11, C.dim, "semibold");
   top.addSpacer();
   // right: rings
   const rb = top.addStack();
   rb.size = new Size(84, 84);
   rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 84);
   w.addSpacer();
-  const acts = row(w);
-  button(acts, "drop.fill", "+0.5 L", "water");
-  acts.addSpacer(5);
-  button(acts, "takeoutbag.and.cup.and.straw.fill", "Whey", "whey");
-  acts.addSpacer(5);
-  button(acts, "circle.fill", "Eggs", "eggs");
-  acts.addSpacer();
-  if (d.gymToday) button(acts, "checkmark", "Gym", null, { primary: true });
-  else button(acts, "figure.walk.arrival", "Check in", "checkin", { primary: true });
+  actionRow(w, d, 330);
   return w;
 }
 
@@ -460,17 +480,19 @@ function large(d) {
   const date = new Date(`${d.today}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
   text(head, date.toUpperCase(), 11, C.dim, "bold");
   head.addSpacer();
+  text(head, `Updated ${updated(d)}`, 11, C.dim, "semibold");
   const e = EAT[d.eating];
   if (e) {
+    head.addSpacer(8);
     const chip = head.addStack();
     chip.backgroundColor = new Color(e[2].hex, 0.18);
     chip.cornerRadius = 10;
     chip.setPadding(4, 8, 4, 9);
     chip.centerAlignContent();
-    sym(chip, e[1], 10, e[2]);
+    sym(chip, e[1], 11, e[2]);
     chip.addSpacer(4);
-    text(chip, e[0], 10, e[2], "bold");
-  } else button(head, "checkmark", "Mark clean", "clean", { size: 10 });
+    text(chip, e[0], 11, e[2], "bold");
+  }
   w.addSpacer(10);
 
   // hero: status + week | rings
@@ -484,7 +506,7 @@ function large(d) {
   text(t, g.big, 26, g.color, "heavy");
   text(hl, g.sub, 12, C.dim, "semibold");
   hl.addSpacer(10);
-  weekStrip(hl, d.week, 20, 20);
+  weekStrip(hl, d.week, 21, 21);
   hero.addSpacer();
   const rb = hero.addStack();
   rb.size = new Size(96, 96);
@@ -511,13 +533,13 @@ function large(d) {
   food.size = new Size(160, 74);
   const fh = food.addStack();
   fh.centerAlignContent();
-  sym(fh, "fork.knife", 10, C.lime);
+  sym(fh, "fork.knife", 11, C.lime);
   fh.addSpacer(5);
-  text(fh, "ATE TODAY", 9, C.lime, "bold");
+  text(fh, "ATE TODAY", 11, C.lime, "bold");
   fh.addSpacer();
   food.addSpacer(4);
   const items = d.food || [];
-  if (!items.length) text(food, "Nothing yet · tap Whey ↓", 11, C.faint, "semibold");
+  if (!items.length) text(food, "Nothing yet · tap Whey ↓", 11, C.dim, "semibold");
   items.slice(0, 3).forEach((it) => {
     const r = food.addStack();
     text(r, it.name, 11, C.dim, "semibold");
@@ -534,48 +556,26 @@ function large(d) {
   fc.size = new Size(160, 74);
   const fch = fc.addStack();
   fch.centerAlignContent();
-  sym(fch, "lock.fill", 10, C.lime);
+  sym(fch, "lock.fill", 11, C.lime);
   fch.addSpacer(5);
-  text(fch, "MIND CONTROL", 9, C.lime, "bold");
+  text(fch, "MIND CONTROL", 11, C.lime, "bold");
   fch.addSpacer();
-  text(fch, `best ${f.best}`, 9, C.dim, "bold");
+  text(fch, `best ${f.best}`, 11, C.dim, "bold");
   const fb = fc.addStack();
   fb.bottomAlignContent();
   text(fb, f.days, 24, C.white, "heavy");
   fb.addSpacer(4);
   text(fb, f.days === 1 ? "day" : "days", 11, C.dim, "bold");
   fb.addSpacer();
-  text(fb, f.urges, 9, C.dim, "semibold");
+  text(fb, f.urges, 11, C.dim, "semibold");
   fc.addSpacer(4);
   image(fc, bar(f.progress, 136, 5, C.lime, new Color("#FFFFFF", 0.14)), 136, 5);
   fc.url = runUrl("urge");
   w.addSpacer(10);
 
-  // next up
-  if (d.todo) {
-    const tr = row(w);
-    sym(tr, d.todo.now ? "bolt.fill" : "clock.fill", 11, C.lime);
-    tr.addSpacer(5);
-    text(tr, d.todo.now ? "NOW" : d.todo.time, 10, C.lime, "bold");
-    tr.addSpacer(6);
-    text(tr, d.todo.title, 12, C.white, "semibold");
-    tr.addSpacer();
-    text(tr, `${d.todoDone}/${d.todoTotal}`, 10, C.dim, "bold");
-    w.addSpacer(9);
-  }
 
   // buttons
-  const acts = row(w);
-  button(acts, "drop.fill", "+0.5L", "water", { size: 10 });
-  acts.addSpacer(4);
-  button(acts, "takeoutbag.and.cup.and.straw.fill", "Whey", "whey", { size: 10 });
-  acts.addSpacer(4);
-  button(acts, "circle.fill", "Eggs", "eggs", { size: 10 });
-  acts.addSpacer(4);
-  button(acts, "square.fill", "Paneer", "paneer", { size: 10 });
-  acts.addSpacer();
-  if (d.gymToday) button(acts, "checkmark", "Gym", null, { primary: true, size: 10 });
-  else button(acts, "figure.walk.arrival", "Check in", "checkin", { primary: true, size: 10 });
+  actionRow(w, d, 330);
   w.addSpacer(10);
 
   // weight
@@ -584,7 +584,7 @@ function large(d) {
   wr.addSpacer(5);
   text(wr, `${d.weight} → ${d.goalWeight} kg`, 12, C.white, "bold");
   wr.addSpacer();
-  text(wr, `${d.toGo} kg to go`, 10, C.dim, "semibold");
+  text(wr, `${d.toGo} kg to go`, 11, C.dim, "semibold");
   w.addSpacer(5);
   image(w, bar(d.goalPct / 100, 330, 5, C.lime, new Color("#FFFFFF", 0.12)), 330, 5);
   return w;
@@ -601,7 +601,13 @@ function lockRect(d) {
   text(a, `· ${d.gymDaysThisWeek}/${d.gymPerWeek} wk`, 12, C.dim, "semibold");
   a.addSpacer();
   text(w, `${d.protein}/${d.proteinTarget} g · ${d.water}/${d.waterTarget} L`, 12, C.white, "semibold");
-  text(w, d.focus ? `🔒 ${d.focus.days}d · ${d.toGo} kg to go` : `${d.toGo} kg to go`, 11, C.dim, "semibold");
+  const l3 = row(w);
+  if (d.focus) {
+    sym(l3, "lock.fill", 11, C.dim);
+    l3.addSpacer(4);
+  }
+  text(l3, d.focus ? `${d.focus.days}d · ${d.toGo} kg to go` : `${d.toGo} kg to go`, 11, C.dim, "semibold");
+  l3.addSpacer();
   return w;
 }
 
@@ -619,7 +625,7 @@ function lockCircle(d) {
   r1.addSpacer();
   const r2 = s.addStack();
   r2.addSpacer();
-  text(r2, "g", 9, C.white, "semibold");
+  text(r2, "g", 11, C.white, "semibold");
   r2.addSpacer();
   s.addSpacer();
   return w;
@@ -628,7 +634,7 @@ function lockCircle(d) {
 function lockInline(d) {
   const w = new ListWidget();
   const g = d.gymToday ? "Gym ✓" : d.daysSinceGym === null ? "No gym yet" : `${d.daysSinceGym}d since gym`;
-  text(w, `${g} · ${d.protein}/${d.proteinTarget}g${d.focus ? ` · 🔒${d.focus.days}d` : ""}`, 12, C.white);
+  text(w, `${g} · ${d.protein}/${d.proteinTarget}g${d.focus ? ` · mind ${d.focus.days}d` : ""}`, 12, C.white);
   return w;
 }
 
@@ -653,7 +659,7 @@ async function build(family, param) {
   w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
   if (d.stale && !family.startsWith("accessory")) {
     w.addSpacer(2);
-    text(w, "offline · last data", 9, C.dim);
+    text(w, "offline · last data", 11, C.dim);
   }
   return w;
 }
@@ -668,14 +674,26 @@ if (config.runsInWidget) {
   try {
     const key = await getKey();
     if (!key) throw new Error("Enter your password first: open Gym in Scriptable and tap ▶.");
-    msg = await act(key, action);
+    let a = action;
+    if (a === "protein") {
+      const pick = new Alert();
+      pick.title = "Add protein";
+      const opts = [["whey", "🥤 Whey scoop · 24 g"], ["eggs", "🥚 3 eggs · 18 g"], ["paneer", "🧀 Paneer 100 g · 18 g"], ["soya", "🫘 Soya chunks 50 g · 26 g"], ["dahi", "🥣 Dahi 200 g · 7 g"]];
+      opts.forEach(([, l]) => pick.addAction(l));
+      pick.addCancelAction("Cancel");
+      const i = await pick.present();
+      a = i < 0 ? null : opts[i][0];
+    }
+    msg = a ? await act(key, a) : null;
   } catch (e) {
     msg = `Didn't save: ${e.message}`;
   }
-  const n = new Notification();
-  n.title = "Gym";
-  n.body = msg;
-  await n.schedule();
+  if (msg) {
+    const n = new Notification();
+    n.title = "Gym";
+    n.body = msg;
+    await n.schedule();
+  }
   App.close();
 } else {
   const menu = new Alert();
