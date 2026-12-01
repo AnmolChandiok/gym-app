@@ -12,6 +12,7 @@ const SLOT_LABELS: Record<string, string> = {
   morning: "Wake-up", weigh: "Monday weigh-in", cheat: "Cheat meal unlocked", breakfast: "Breakfast protein", water: "Water",
   gap: "Gym gap warning", coach: "Coach lesson", lunch: "Lunch protein", walk: "Walk", gym: "Gym day", rest: "Recovery day",
   dinner: "Dinner protein", close: "Close the day", sleep: "Sleep",
+  aiGymAM: "AI gym push · morning", aiGymPM: "AI gym push · evening", aiMid: "AI check-in · midday",
   focusArrive: "Focus · got home", focusEvening: "Focus · evening (home only)", focusLate: "Focus · late (home only)", focusNight: "Focus · night (home only)", plusone: "+1 gym day", presence: "+1 gym day", test: "Test", custom: "Custom",
 };
 
@@ -29,9 +30,9 @@ export async function GET(req: Request) {
   const nextRun = Math.ceil((now + 1) / 15) * 15;
   const sentToday = history.filter((x) => x.date === date);
   const planned = planNotifications(s, date, opts).map((n) => {
-    const log = sentToday.find((x) => x.slot === n.slot);
+    const log = sentToday.find((x) => x.slot === n.id);
     const status = log ? (log.sent > 0 ? "sent" : "failed") : now >= n.at + 90 ? "missed" : now >= n.at ? "due" : "upcoming";
-    return { ...n, label: SLOT_LABELS[n.slot] ?? n.slot, status, sentAt: log?.at ?? null };
+    return { ...n, label: SLOT_LABELS[n.slot] ?? SLOT_LABELS[n.slot.replace(/\d+$/, "")] ?? n.slot, status, sentAt: log?.at ?? null };
   });
   const dailySlots = ["morning", "breakfast", "water", "coach", "lunch", "walk", "gym", "rest", "dinner", "close", "sleep"];
   const skipped = dailySlots.filter((k) => !planned.some((p) => p.slot === k) && !(k === "gym" && planned.some((p) => p.slot === "rest")) && !(k === "rest" && planned.some((p) => p.slot === "gym")));
@@ -45,7 +46,12 @@ export async function GET(req: Request) {
     configured: pushConfigured,
     reminders: s.settings.reminders,
     essentialsOnly: s.settings.essentialsOnly,
-    ai: { on: s.settings.aiNotify, spice: s.settings.aiSpice, ready: !!process.env.GEMINI_API_KEY },
+    ai: {
+      on: s.settings.aiNotify,
+      spice: s.settings.aiSpice,
+      ready: !!process.env.GEMINI_API_KEY,
+      push: { on: s.settings.aiPushOn, perWindow: s.settings.aiPushPerWindow, am: [s.settings.aiAmFrom, s.settings.aiAmTo], pm: [s.settings.aiPmFrom, s.settings.aiPmTo], midday: s.settings.aiMidday, personal: s.settings.aiPersonal },
+    },
     phones: phones
       .map((p) => ({
         id: createHash("sha256").update(p.endpoint).digest("hex").slice(0, 16),
@@ -57,7 +63,7 @@ export async function GET(req: Request) {
     today: planned,
     skipped: skipped.map((k) => SLOT_LABELS[k] ?? k),
     week,
-    history: history.slice(0, 100).map((x) => ({ ...x, label: SLOT_LABELS[x.slot] ?? x.slot })),
+    history: history.slice(0, 100).map((x) => ({ ...x, label: SLOT_LABELS[x.slot] ?? SLOT_LABELS[x.slot.replace(/\d+$/, "")] ?? x.slot })),
     nextRun: `${String(Math.floor(nextRun / 60) % 24).padStart(2, "0")}:${String(nextRun % 60).padStart(2, "0")}`,
     plan: plan.slice(0, 20),
     settings: { proteinTarget: s.settings.proteinTarget, kcalTarget: s.settings.kcalTarget, waterTarget: s.settings.waterTarget, stepsTarget: s.settings.stepsTarget, gymPerWeek: s.settings.gymPerWeek, gymTime: s.settings.gymTime, goalWeight: s.settings.goalWeight, goalDate: s.settings.goalDate },

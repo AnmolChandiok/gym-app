@@ -4,9 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isoDate } from "@/lib/dates";
 import type { AppState, PlanUpdate, Settings } from "@/lib/types";
 import Today, { type PresenceView } from "./Today";
-import Logs from "./Logs";
-import Progress from "./Progress";
-import Coach from "./Coach";
+import dynamic from "next/dynamic";
+
+// Only Today ships in the first download; the other tabs load in the background right after.
+const loadLogs = () => import("./Logs");
+const loadProgress = () => import("./Progress");
+const loadCoach = () => import("./Coach");
+const TabLoading = () => <div className="tab-loading" aria-busy="true" />;
+const Logs = dynamic(loadLogs, { loading: TabLoading });
+const Progress = dynamic(loadProgress, { loading: TabLoading });
+const Coach = dynamic(loadCoach, { loading: TabLoading });
 import Icon from "./Icon";
 import { gymDecision, nowMinutes } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
@@ -166,7 +173,7 @@ export default function App() {
       setError("Couldn't load your data. Check your connection.");
       return;
     }
-    let j: { state: AppState; storageMissing?: boolean };
+    let j: { state: AppState; storageMissing?: boolean; plan?: PlanUpdate[] };
     try {
       j = await res.json();
     } catch {
@@ -177,10 +184,7 @@ export default function App() {
     }
     setState(j.state);
     writeCache(j.state);
-    fetch("/api/plan", { headers: { "x-app-key": k } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((p) => p && setPlan(p.updates))
-      .catch(() => {});
+    if (j.plan) setPlan(j.plan);
     setStorageMissing(Boolean(j.storageMissing));
     setNeedKey(false);
     setError(null);
@@ -189,6 +193,9 @@ export default function App() {
   useEffect(() => {
     const k = readKey();
     setKey(k);
+    // Show the last saved data at once; fresh numbers replace it a moment later.
+    const cached = readCache();
+    if (cached) setState((cur) => cur ?? cached);
     load(k);
     registerServiceWorker();
     applyTheme(getTheme());
@@ -388,6 +395,21 @@ export default function App() {
     const t = setTimeout(() => setNotice(null), 4500);
     return () => clearTimeout(t);
   }, [notice]);
+
+  // Fetch the other tabs' code once Today is on screen, so switching tabs is instant.
+  useEffect(() => {
+    if (!state) return;
+    const go = () => {
+      loadLogs();
+      loadCoach();
+      loadProgress();
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const id = ric ? ric(go) : window.setTimeout(go, 1200);
+    return () => {
+      if (!ric) clearTimeout(id);
+    };
+  }, [!!state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (key === null) return null;
 

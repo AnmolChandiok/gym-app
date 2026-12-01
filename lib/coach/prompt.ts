@@ -99,6 +99,6 @@ export function videoContext(vs: Video[]): string {
   return [
     "# Mukesh sir's videos on this topic",
     "Auto-captions, mostly Hindi in Devanagari with English gym words spelled phonetically (\"मसाला\" usually means muscle, \"रैप\" means rep). Read through caption errors to what he meant; never quote a garbled line as a real quote.",
-    ...vs.map((v) => `## [${v.id}] ${v.title} (${v.date})\n${v.text.slice(0, 6000)}`),
+    ...vs.map((v) => `## [${v.id}] ${v.title} (${v.date})\n${v.text.slice(0, 3500)}`),
   ].join("\n\n");
 }

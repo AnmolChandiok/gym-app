@@ -75,6 +75,15 @@ export interface Settings {
   focusNudges: boolean;
   focusNudgeGap: number; // minutes between pop-ups
   focusNudgeAfterOnly: boolean; // only after focusFrom (otherwise the whole time you're home)
+  /** Gym pushes written only by Gemini from all your data, in two windows, plus midday check-ins. */
+  aiPushOn: boolean;
+  aiPushPerWindow: number; // 1–4 per window
+  aiAmFrom: string; // "04:00"
+  aiAmTo: string; // "08:00"
+  aiPmFrom: string; // "18:00"
+  aiPmTo: string; // "20:00"
+  aiMidday: boolean; // 2 AI check-ins in the middle of the day
+  aiPersonal: string; // what drives / hurts you, in your words (Gemini uses it)
 }
 
 /** A to-do that comes from an imported plan (or anything else you add). */
@@ -157,6 +166,14 @@ export const DEFAULT_SETTINGS: Settings = {
   focusNudges: true,
   focusNudgeGap: 5,
   focusNudgeAfterOnly: false,
+  aiPushOn: true,
+  aiPushPerWindow: 3,
+  aiAmFrom: "04:00",
+  aiAmTo: "08:00",
+  aiPmFrom: "18:00",
+  aiPmTo: "20:00",
+  aiMidday: true,
+  aiPersonal: "",
 };
 
 export interface PlanUpdate {

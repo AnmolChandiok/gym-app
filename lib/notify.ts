@@ -10,6 +10,7 @@ import { nextMilestone, streakDays } from "./focus";
 export interface Notification {
   id: string; // unique per day (used to send each one only once)
   slot: string;
+  aiOnly?: boolean; // written only by Gemini when sent; skipped (retried) if Gemini can't
   index?: number; // which message from the slot's list (for testing variety)
   at: number; // minutes after midnight, India time
   title: string;
@@ -87,6 +88,39 @@ function hhmmLabel(hhmm: string) {
 }
 
 /** Every notification planned for a day, with live numbers, in time order. */
+const AI_PLACEHOLDER = { title: "Personal push", body: "Gemini writes this from your data when it's sent." };
+
+/**
+ * AI-only gym pushes: evenly spread through the morning (4–8 AM) and evening (6–8 PM) windows,
+ * plus two midday check-ins. They stop for the day once the gym is logged (or you're there).
+ */
+function aiPushes(s: AppState, date: string, opts: { atGym?: boolean }): Notification[] {
+  const st = s.settings;
+  if (!st.aiPushOn) return [];
+  const out: Notification[] = [];
+  const went = gymDates(s).includes(date) || !!opts.atGym;
+  const n = Math.min(4, Math.max(1, Math.round(st.aiPushPerWindow || 3)));
+  const windows: [string, string, string][] = [
+    ["aiGymAM", st.aiAmFrom, st.aiAmTo],
+    ["aiGymPM", st.aiPmFrom, st.aiPmTo],
+  ];
+  for (const [slot, from, to] of windows) {
+    if (went) continue;
+    const a = mins(from);
+    const b = mins(to);
+    if (!(b > a)) continue;
+    const step = (b - a) / n;
+    for (let i = 0; i < n; i++) {
+      const at = Math.round(a + i * step);
+      out.push({ id: `${slot}${i + 1}`, slot, aiOnly: true, at, ...AI_PLACEHOLDER, url: "/" });
+    }
+  }
+  if (st.aiMidday) {
+    for (const [i, t] of [["1", "12:30"], ["2", "15:30"]] as const) out.push({ id: `aiMid${i}`, slot: "aiMid", aiOnly: true, at: mins(t), ...AI_PLACEHOLDER, url: "/" });
+  }
+  return out;
+}
+
 function focusVars(s: AppState) {
   const f = s.focus;
   const days = streakDays(f);
@@ -122,7 +156,7 @@ function focusNotifications(s: AppState, date: string, day: number): Notificatio
   return out;
 }
 
-export function planNotifications(s: AppState, date: string, opts: { essentialsOnly?: boolean; home?: boolean } = {}): Notification[] {
+export function planNotifications(s: AppState, date: string, opts: { essentialsOnly?: boolean; home?: boolean; atGym?: boolean } = {}): Notification[] {
   const st = s.settings;
   const day = daysBetween(EPOCH, date);
   const { protein } = proteinOn(s, date);
@@ -176,7 +210,8 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
     out.push({ id: slot, slot, at, index: m.index, title: m.title, body: m.body, url: m.src ? `https://www.youtube.com/watch?v=${m.src}` : url });
   };
 
-  add("morning", mins("06:45"), "/");
+  const ai = st.aiPushOn;
+  if (!ai) add("morning", mins("06:45"), "/");
   if (isMonday(date) && !s.weigh[date]) add("weigh", mins("07:00"), "/?go=weigh", {}, Math.floor(day / 7), true);
   if (cs === 6 && !d.cheat) add("cheat", mins("09:00"), "/", {}, day, true);
   if (protein < 40) add("breakfast", mins("08:00"), "/?go=food", { need: 40 - protein }, day, true);
@@ -185,18 +220,19 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
   add("coach", mins("11:30"), "/");
   if (protein < 85) add("lunch", mins("13:30"), "/?go=food", { need: 85 - protein });
   if (steps < 4000) add("walk", mins("16:00"), "/");
-  if (gd.gym && !wentToday) add("gym", Math.max(0, mins(st.gymTime) - 30), "/?go=workout", {}, day, true);
+  if (gd.gym && !wentToday && !ai) add("gym", Math.max(0, mins(st.gymTime) - 30), "/?go=workout", {}, day, true);
   if (!gd.gym && !wentToday) add("rest", mins("18:00"), "/");
   if (protein < st.proteinTarget) add("dinner", mins("20:00"), "/?go=food");
   if (typeof d.clean !== "boolean" && !d.cheat) add("close", mins("22:00"), "/?go=close", {}, day, true);
   add("sleep", mins("22:45"), "/");
   if (opts.home) out.push(...focusNotifications(s, date, day));
+  out.push(...aiPushes(s, date, opts));
 
   return out.sort((a, b) => a.at - b.at);
 }
 
 /** Notifications due now: started within the last 90 minutes. */
-export function dueNotifications(s: AppState, date: string, now: number, opts: { essentialsOnly?: boolean; home?: boolean } = {}) {
+export function dueNotifications(s: AppState, date: string, now: number, opts: { essentialsOnly?: boolean; home?: boolean; atGym?: boolean } = {}) {
   return planNotifications(s, date, opts).filter((n) => now >= n.at && now < n.at + 90);
 }
 
