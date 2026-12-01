@@ -2,69 +2,69 @@
  "focusArrive": [
   {
    "t": "Home. Day {streak}. Guard it.",
-   "b": "You're home and the evening starts now. This is exactly when the streak gets tested. Phone stays out of the bedroom tonight."
+   "b": "Ghar aa gaye ho aur shaam shuru. Yahi toh streak ka asli test hai. Phone aaj raat bedroom ke andar nahi aana chahiye."
   },
   {
    "t": "Day {streak} 🔒 Evening shift starts",
-   "b": "Ghar aa gaye, {name}. Office ki thakaan + akela room = trap. Shower, dinner, then something useful. You know the drill."
+   "b": "Ghar aa gaye, {name}. Office ki thakaan + akela room = trap. Shower lo, dinner karo, phir kuch useful karo. Rule pata hai na?"
   },
   {
    "t": "Welcome home, champ",
-   "b": "Day {streak}. The hardest part of the day isn't the gym, it's the next 3 hours at home. Win them."
+   "b": "Day {streak}. Din ka sabse tough part gym nahi, ghar ke yeh next 3 ghante hain. Inhe jeeto."
   },
   {
    "t": "{toNext} days to day {next}",
-   "b": "Home now. Every evening you win is a brick. Don't hand tonight to a 5-minute impulse."
+   "b": "Ghar aa gaye. Shaam ka har ek ghanta ek brick hai. Aaj ki raat kisi chote impulse ko mat de dena."
   },
   {
    "t": "Mind control: ON",
-   "b": "Day {streak}, {name}. Before you lie down: phone on charge outside the room. That one move kills 80% of bad nights."
+   "b": "Day {streak}, {name}. Letne se pehle: phone room ke bahar charge pe lagao. Yeh ek move 80% buri raatein bacha lega."
   },
   {
    "t": "Evening check-in 🧠",
-   "b": "You're home. Plan the night now, before the urge plans it for you: dinner, protein, walk, book, sleep by 11."
+   "b": "Ghar aa gaye ho. Abhi plan karlo warna urge khud plan kar legi: dinner, protein, walk, book, aur 11 baje tak sleep."
   },
   {
    "t": "Ghar pe ho. Dimaag pe control?",
-   "b": "Day {streak}. Bored + alone + phone = old habit. Change one: sit in the living room, not on the bed."
+   "b": "Day {streak}. Bored + alone + phone = purani aadat. Ek cheez badlo: bed pe nahi, living room mein baitho."
   },
   {
    "t": "Streak alive: {streak} days",
-   "b": "{urges} urges beaten so far. Tonight add one more to that number, not one more reset."
+   "b": "{urges} urges hara di hain abhi tak. Aaj raat ek aur add karo, ek aur reset nahi."
   },
   {
    "t": "New evening, same rule",
-   "b": "Bed is for sleep. Scrolling in bed is where the streak dies. Keep the phone at the table tonight."
+   "b": "Bed sone ke liye hai. Bed pe scroll karne se streak marti hai. Phone ko aaj table pe hi chhodna."
   },
   {
    "t": "Home team: you",
-   "b": "Day {streak}. Nobody's watching, which is exactly why it counts. Discipline is what you do when no one sees."
+   "b": "Day {streak}. Koi nahi dekh raha, isiliye yeh matter karta hai. Discipline woh hai jo tab karo jab koi na dekhe."
   }
  ],
  "focusEvening": [
   {
-   "t": "Day {streak}. Still yours.",
-   "b": "Evening urge window is open. If it hits: stand up, leave the room, 20 push-ups. It passes in 10 minutes. Always."
+   "t": "Day {streak}. Tera hi hai.",
+   "b": "Evening urge window khuli hai. Agar aaye: utho, room chhodo, 20 push-ups maaro. 10 minute mein bhaag jaayegi. Pakka."
   },
   {
-   "t": "Urge ≠ order",
-   "b": "Feeling it doesn't mean doing it. Notice it, name it, and walk away from the screen. Day {streak} stays."
+   "t": "Urge ≠ order 🛑",
+   "b": "Feel hone ka matlab ye nahi ki karna hi hai. Dekho, pehchaano, aur screen se door ho jao. Day {streak} safe rahega."
   },
   {
    "t": "{toNext} days to {next}",
-   "b": "You've come {streak} days. A 5-minute impulse doesn't get to erase that. Lights on, phone down."
+   "b": "{streak} din aaye ho yaar. 5 minute ka impulse ise mita nahi sakta. Light on karo, phone neeche rakho."
   },
   {
    "t": "Mind > impulse 🧠",
-   "b": "{name}, boredom is the real trigger. Give the evening a job: walk 15 min, call someone, prep tomorrow's food."
+   "b": "{name}, bore hona hi asli villain hai. Sham ko kaam do: 15 min walk, kisi ko call, ya kal ka khana prep karo."
   },
   {
-   "t": "Quick reality check",
-   "b": "The old habit costs energy, focus and the gym the next day. The streak gives all three back. Choose tomorrow's you."
+   "t": "Ek reality check le lo",
+   "b": "Purani aadat se energy, focus aur agle din ka gym jaata hai. Streak ye sab wapas deti hai. Kal wale 'you' ko chuno."
   },
   {
    "t": "Day {streak} 🔥",
-   "b": "Best ever: {best} days. You're {streak} in. Tonight is how you beat your own record."
+   "b": "Best ever: {best} days. Aur abhi {streak} chal raha hai. Aaj raat hi apna record todna hai."
   },
   {
    "t": "Bhai, phone side kar",
@@ -72,75 +72,75 @@
   },
   {
    "t": "The 10-minute rule",
-   "b": "When the urge comes, set a 10-minute timer and do anything else. It fades before the timer ends. Every single time."
+   "b": "Jab urge aaye, 10 minute ka timer lagao aur kuch bhi karo. Timer khatam hone se pehle gayab ho jayegi. Har baar."
   },
   {
    "t": "Rewiring in progress",
-   "b": "Every evening you don't give in, the urge gets weaker. Day {streak}. The pathway is fading. Keep starving it."
+   "b": "Jis sham tum nahi mante, urge aur weak hoti hai. Day {streak}. Rasta dheere dheere mit raha hai. Use starve karte raho."
   },
   {
-   "t": "Not tonight.",
-   "b": "Two words. Say them when it shows up. Then get up and move. {urges} wins already, you know how."
+   "t": "Not tonight. 🚫",
+   "b": "Bas do shabd. Jab wo aaye bol do. Phir utho aur move karo. {urges} pehle hi jeet chuka hai, result pata hai."
   }
  ],
  "focusLate": [
   {
    "t": "Danger hour 🔒",
-   "b": "Late night + tired + alone = where streaks die. Phone out of the bedroom now. Day {streak} is worth it."
+   "b": "Late night + tired + alone = streak khatam. Phone abhi bedroom se bahar nikal. Day {streak} matter karta hai!"
   },
   {
    "t": "Lights out plan",
-   "b": "{name}, brush, phone on charge outside, lights off. Nothing good happens on a screen after 10:30."
+   "b": "{name}, brush kar, phone charge pe bahar rakh, lights off. 10:30 ke baad phone pe kuch acha nahi hota."
   },
   {
-   "t": "Day {streak}. Don't trade it.",
-   "b": "You'll forget the 5 minutes. You'll remember resetting the counter. Close the apps, go to sleep."
+   "t": "Day {streak}. Mat gawaana.",
+   "b": "Tu 5 min baad bhool jaayega par counter reset hone ka dukh rahega. Apps band kar, so ja."
   },
   {
    "t": "Still standing: {streak} days",
-   "b": "This is the hour you've lost before. Not tonight. Stand up, cold water on the face, bed without the phone."
+   "b": "Yehi wo time hai jab pehle haara tha. Aaj nahi! Uth, muh pe thanda paani maar, bina phone ke so ja."
   },
   {
    "t": "Kal ka tu thank you bolega",
-   "b": "Tomorrow-you wants energy for the gym and a clear head. Tonight-you just has to put the phone down."
+   "b": "Kal subah gym ke liye energy chahiye. Aaj raat bas phone ko side rakhna hai."
   },
   {
-   "t": "Tired brain lies",
-   "b": "It'll say 'just once'. It said that last time too. Day {streak}, {toNext} to {next}. Sleep is the win."
+   "t": "Tired brain jhooth bolta hai",
+   "b": "Ye bolega 'bas ek baar'. Last time bhi yahi bola tha. Day {streak}, {toNext} to {next}. Sona hi jeet hai."
   },
   {
    "t": "Mind control check 🧠",
-   "b": "Is the phone in your hand in bed? That's the setup. Fix the setup, keep the streak."
+   "b": "Phone haath mein hai kya bed pe? Yehi trap hai. Setup fix kar, streak bacha."
   },
   {
    "t": "Ek kaam kar",
-   "b": "Phone room ke bahar. Bas itna. Baaki sab aasaan ho jaayega. Day {streak} ko kal tak le ja."
+   "b": "Phone room ke bahar. Bas itna. Baaki sab set hai. Day {streak} ko kal tak pahuncha."
   },
   {
    "t": "Urge? 90 seconds.",
-   "b": "Open the app, tap SOS, do what it says. 90 seconds and it's gone. You've beaten it {urges} times."
+   "b": "App khol, SOS daba, jo bole wo kar. 90 secs mein gayab. Tu pehle bhi {urges} baar hara chuka hai ise!"
   },
   {
    "t": "Discipline after dark",
-   "b": "Anyone can be disciplined at 10 AM. The ones who change are disciplined at 11 PM. Day {streak}."
+   "b": "Subah 10 baje sab disciplined hote hain. Asli hero raat ko 11 baje wala hai. Day {streak}!"
   }
  ],
  "focusNight": [
   {
    "t": "Bed. Now. 🌙",
-   "b": "Day {streak} almost locked in. Phone away, eyes closed. Tomorrow it says {streak}+1."
+   "b": "Day {streak} almost locked in. Phone rakh, aankh band kar. Kal {streak}+1 hoga."
   },
   {
    "t": "Last call",
-   "b": "Midnight scrolling is the trap door. Close it, {name}. Sleep protects the streak and the gym tomorrow."
+   "b": "Midnight scrolling trap hai, {name}. Band kar, sleep streak aur kal ka gym dono bachayega."
   },
   {
    "t": "One more day in the bank",
-   "b": "If the phone is still in your hand, that's the only risk left today. Put it down and you've won."
+   "b": "Agar phone abhi bhi haath mein hai toh wahi risk hai. Rakh de, aaj ka din jeet gaya."
   },
   {
    "t": "Day {streak} → day {streak}+1",
-   "b": "You're a few hours from another day added. Sleep is the easiest way to win them."
+   "b": "Bas kuch ghante bache hain ek aur din add hone mein. Sona hi sabse easy win hai."
   },
   {
    "t": "Raat ho gayi bhai",
@@ -148,69 +148,69 @@
   },
   {
    "t": "Proud of today?",
-   "b": "Then protect it. Nothing after 11:30 is worth resetting {streak} days for."
+   "b": "Toh ise protect kar. 11:30 ke baad kuch bhi {streak} days reset karne layak nahi hai."
   },
   {
    "t": "Final boss: the phone",
-   "b": "It's not the urge, it's the screen in bed. Remove the screen, the urge has nothing to hold on to."
+   "b": "Urge nahi, bed pe screen problem hai. Screen hata, urge apne aap khatam."
   },
   {
    "t": "Lock it in 🔒",
-   "b": "{streak} days. Best {best}. Sleep now and wake up one day closer to {next}."
+   "b": "{streak} days. Best {best}. So ja bhai taaki {next} ke ek din aur paas pahunch sake."
   }
  ],
  "focusNudge": [
   {
-   "t": "You don't need it.",
-   "b": "Day {streak}. Close this app if it's leading there. The urge passes in 10 minutes."
+   "t": "Tujhe nahi chahiye.",
+   "b": "Day {streak}. App band kar, urge 10 minute me bhaag jayegi bro."
   },
   {
-   "t": "No. Not tonight.",
-   "b": "{streak} days clean. Put the phone down and walk out of the room."
+   "t": "Na bhai, aaj nahi.",
+   "b": "{streak} days clean. Phone side me rakh aur room se bahar nikal."
   },
   {
-   "t": "You're home. Stay sharp.",
-   "b": "Bored scrolling is how it starts. Day {streak}. Use the phone for something on purpose, or put it away."
+   "t": "Ghar pe ho, bach ke reh.",
+   "b": "Boredom me hi urge aati hai. Day {streak}. Phone purposeful use kar ya rakh de."
   },
   {
    "t": "Mind control check 🧠",
-   "b": "What did you open this for? If it's the urge: no. Day {streak}, {toNext} to {next}."
+   "b": "Kyu khola app? Agar urge hai toh no. Day {streak}, {toNext} to {next}."
   },
   {
-   "t": "Not worth it.",
-   "b": "5 minutes of nothing vs {streak} days of work. You already know the answer."
+   "t": "Bilkul worth nahi hai.",
+   "b": "5 minute ka maza vs {streak} days ki mehnat. Answer pata hai tujhe."
   },
   {
-   "t": "Day {streak}. Keep it.",
-   "b": "Phone on the table, not in bed. That one rule protects the streak."
+   "t": "Day {streak}. Maintain kar.",
+   "b": "Phone table pe rakho, bed pe nahi. Streak bachegi."
   },
   {
-   "t": "You've beaten it {urges} times",
-   "b": "One more. Close the app, stand up, drink a glass of water."
+   "t": "{urges} baar hara chuka hai",
+   "b": "Ek baar aur. App band kar, uth aur paani pi le."
   },
   {
    "t": "Hold the line, {name}",
-   "b": "Day {streak}. The urge lies: 'just once'. There is no just once."
+   "b": "Day {streak}. Urge jhoot bolti hai 'bas ek baar'. Kuch nahi hota waisa."
   },
   {
-   "t": "Scrolling alone at home?",
-   "b": "That's the setup. Change it: lights on, leave the room, 20 push-ups."
+   "t": "Akela scroll kar raha hai?",
+   "b": "Scene tight hai bhai. Lights on kar, room badal, 20 push-ups maar."
   },
   {
-   "t": "Remember why",
+   "t": "Yaad rakh kyu shuru kiya",
    "b": "{reasons}"
   },
   {
    "t": "Day {streak} ≠ day 0",
-   "b": "Don't trade it. Close this, open the Gym app, tap SOS if you need it."
+   "b": "Trade mat kar. Ye band kar, Gym app khol, SOS daba agar zaroorat ho."
   },
   {
-   "t": "Stop. Breathe.",
-   "b": "4 in, 4 hold, 6 out. Twice. Then decide. You don't need it."
+   "t": "Ruk. Saans le.",
+   "b": "4 in, 4 hold, 6 out. Do baar. Phir soch. Nahi chahiye tujhe ye."
   },
   {
-   "t": "Discipline is a choice",
-   "b": "Made right now, at this screen. Day {streak}. Choose it again."
+   "t": "Discipline teri choice hai",
+   "b": "Abhi is screen pe decide kar. Day {streak}. Phir se choose kar."
   },
   {
    "t": "Ghar pe ho, focus pe raho",
@@ -225,20 +225,20 @@
    "b": "{streak} din ki mehnat ek click pe mat uda. Chal uth, paani pi."
   },
   {
-   "t": "Energy save kar",
+   "t": "Energy save kar bhai",
    "b": "Kal gym hai. Day {streak}. Phone rakh aur kuch aur kar."
   },
   {
-   "t": "Your future self is watching",
-   "b": "Day {streak}. Make him proud, not disappointed. Close it."
+   "t": "Future self dekh raha hai",
+   "b": "Day {streak}. Usse proud feel kara, disappoint nahi. Close it."
   },
   {
    "t": "Urge ≠ need",
-   "b": "You feel it, you don't need it. {streak} days prove you can say no."
+   "b": "Feel ho raha hai, zaroorat nahi hai. {streak} days prove karte hain tu mana kar sakta hai."
   },
   {
    "t": "Best: {best} days",
-   "b": "You're at {streak}. Beat your record, not your progress."
+   "b": "Tu abhi {streak} pe hai. Record tod, apni progress nahi."
   }
  ]
 }

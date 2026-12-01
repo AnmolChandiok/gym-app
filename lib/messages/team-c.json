@@ -2,59 +2,59 @@
  "gym": [
   {
    "t": "Bag. Shoes. Bottle. Go 🎒",
-   "b": "{name}, Day {day} is {dayTitle} at {gymTime}. Pack it in 3 minutes and you're already halfway to Cult."
+   "b": "{name}, Day {day} hai {dayTitle} ke liye {gymTime} par. 3 minute mein pack kar, aadha kaam done!"
   },
   {
-   "t": "The hardest rep is the door",
-   "b": "Not the last set. Not the cable row. Walking into Cult is the heavy one. Lift it by {gymTime}."
+   "t": "Sabse hard rep: darwaaza",
+   "b": "Last set nahi. Cable row nahi. Cult ke andar ghusna is the heavy one. Lift it by {gymTime}."
   },
   {
-   "t": "Traffic excuse: pre-denied",
-   "b": "Rajouri Garden traffic is bad, yes. Leave now and it's just one podcast episode. {dayTitle} is waiting."
+   "t": "Traffic excuse: rejected",
+   "b": "Rajouri ka traffic bura hai, pata hai. Abhi nikal, ek podcast ka game hai bas. {dayTitle} is waiting."
   },
   {
-   "t": "Tired? Good. Come anyway",
-   "b": "Tired walks in, energy walks out. That's the deal every single time. Day {day}, {gymTime}, bhai."
+   "t": "Tired? Good. Chal fir bhi",
+   "b": "Thakawat andar aati hai, energy bahar jaati hai. Har baar ka scene hai. Day {day}, {gymTime}, bhai."
   },
   {
-   "t": "Breaking: Cult asks about you 📰",
-   "b": "Sources at the front desk say the cable machine keeps asking where {name} is. Show up at {gymTime}."
+   "t": "Breaking: Cult missing you 📰",
+   "b": "Front desk wale bol rahe hain cable machine puch rahi hai {name} kahan hai. Pahunch {gymTime} par."
   },
   {
-   "t": "Days since last session: {since}",
-   "b": "Let's not let that number grow up. Shoes on, Day {day} at {gymTime}."
+   "t": "Din bina gym ke: {since}",
+   "b": "Is number ko aur mat badhane de. Shoes pehn, Day {day} hai {gymTime} par."
   },
   {
-   "t": "Future you sent a voice note",
-   "b": "He says: \"Thanks for going on that boring weekday.\" Don't make him delete it. {dayTitle} at {gymTime}."
+   "t": "Future you ka voice note",
+   "b": "Bol raha hai: \"Thank God us boring weekday par gaya tha.\" Delete mat karwane de. {dayTitle} at {gymTime}."
   },
   {
    "t": "And he's off the sofa!",
-   "b": "Commentators can't believe it: {name} laces up with 30 to spare. Can he reach Cult before {gymTime}?"
+   "b": "Commentators shock mein hain: {name} ne 30 mins pehle shoes pehn liye. Pahunch payega {gymTime} tak?"
   },
   {
    "t": "30-minute warning ⏰",
-   "b": "{gymTime} is close. Fill the bottle, grab the towel, stop scrolling, seriously. This alert expires when you stand up."
+   "b": "{gymTime} paas hai. Bottle bhar, towel utha, scroll karna band kar. Stand up, warna miss ho jayega."
   },
   {
-   "t": "Raining? You're not made of sugar",
-   "b": "Umbrellas exist. Autos exist. Cult has a roof. Day {day} happens rain or shine, yaar."
+   "t": "Barish? Cheeni ke thodi ho",
+   "b": "Chhatre bhi hain, autos bhi hain. Cult ke upar roof hai. Day {day} happens rain or shine, yaar."
   },
   {
-   "t": "Work ran late? Still go",
-   "b": "Work will be there tomorrow. Your {dayTitle} session won't wait around. Close the laptop, chal."
+   "t": "Work late? Fir bhi chal",
+   "b": "Kaam kal bhi rahega. Tera {dayTitle} session wait nahi karega. Laptop band kar, chal."
   },
   {
    "t": "Dare of the day",
-   "b": "I dare you to be at the front desk before {gymTime}. Loser buys chai. You're the only player, so win it."
+   "b": "Challenge hai ki {gymTime} se pehle front desk par milega. Loser chai pilayega. Tu akela player hai, jeet ja."
   },
   {
    "t": "Checklist, bhai:",
-   "b": "1. Shoes 2. Towel 3. Water 4. Headphones 5. Leave. Step 5 is the only one that actually counts."
+   "b": "1. Shoes 2. Towel 3. Water 4. Headphones 5. Nikal. Step 5 hi asli count hota hai."
   },
   {
-   "t": "Plot twist: you actually go",
-   "b": "The couch had a whole plan for tonight. Ruin it. Day {day} at {gymTime}."
+   "t": "Plot twist: tu sach mein gaya",
+   "b": "Sofa ka pura plan tha aaj raat ka. Barbaad kar de. Day {day} at {gymTime}."
   },
   {
    "t": "Your knees are on board",
@@ -62,1101 +62,1101 @@
   },
   {
    "t": "Cult misses you, man",
-   "b": "The leg press has been lonely. The lat pulldown wrote poetry. Come back at {gymTime} and cheer them up."
+   "b": "Leg press akela feel kar raha hai. Lat pulldown ne poem likh di. Wapas aa {gymTime} par aur hasa unhe."
   },
   {
-   "t": "Today's menu: {dayTitle}",
-   "b": "Served fresh at Cult Rajouri Garden, {gymTime}. Chef recommends you arrive on time."
+   "t": "Aaj ka menu: {dayTitle}",
+   "b": "Served fresh at Cult Rajouri Garden, {gymTime}. Chef bolta hai time par pahuncho."
   },
   {
-   "t": "Don't negotiate with the sofa",
-   "b": "It wins every damn argument if you start one. Just stand up. Bag. Door. Day {day}."
+   "t": "Sofa se deal mat kar",
+   "b": "Har baar argument jeet jayega wo. Bas uth ja. Bag. Door. Day {day}."
   },
   {
    "t": "Scoreboard check",
-   "b": "Days since your last session: {since}. Walking in today resets it to zero. Easiest win on the table."
+   "b": "Bina gym ke din: {since}. Aaj andar ghuste hi zero ho jayega. Sabse easy win hai table par."
   },
   {
-   "t": "Pre-game: one song, then go 🎧",
-   "b": "Pick your hype track, hit play, and be out the door before it ends. {gymTime} is calling."
+   "t": "Pre-game: ek gana, fir nikal 🎧",
+   "b": "Apna hype track laga, play daba, aur song khatam hone se pehle bahar. {gymTime} is calling."
   },
   {
-   "t": "Just the warm-up. Promise.",
-   "b": "Tell yourself you'll only do the warm-up. You won't stop there. Nobody ever does. Day {day}."
+   "t": "Bas warm-up. Promise.",
+   "b": "Khud se bol bas warm-up karega. Wahan nahi rukega tu. Koi nahi rukta. Day {day}."
   },
   {
    "t": "Delhi traffic vs you: round 1",
-   "b": "Leave now and you win by 10 minutes. Leave at {gymTime} and traffic wins. Don't let traffic win."
+   "b": "Abhi nikalega toh 10 min pehle jeetega. {gymTime} par nikla toh traffic jeetega. Mat jeetne de."
   },
   {
-   "t": "Hell yes, it's a gym day",
-   "b": "Day {day}. {dayTitle}. {gymTime}. Three facts, zero excuses. Go do the badass thing."
+   "t": "Hell yes, gym day hai",
+   "b": "Day {day}. {dayTitle}. {gymTime}. Teen facts, zero excuses. Jaa kar badass cheez kar."
   },
   {
-   "t": "Mummy would say go",
-   "b": "And she'd pack you a banana for the road. Be your own mummy today: bag packed, out by {gymTime}."
+   "t": "Mummy bolti jaana chahiye",
+   "b": "Aur raste ke liye ek kela bhi pack karti. Khud ki mummy ban ja aaj: bag packed, out by {gymTime}."
   },
   {
-   "t": "Last over, need 6 runs 🏏",
-   "b": "Match on the line and the batsman is you. Single to the door, boundary at the gym. Day {day}, {gymTime}."
+   "t": "Last over, 6 runs chahiye 🏏",
+   "b": "Match line par hai aur batsman tu hai. Darwaze tak single, gym tak boundary. Day {day}, {gymTime}."
   },
   {
-   "t": "You promised Monday-you",
-   "b": "Remember telling yourself you'd go all 3 days? This is one of them. {dayTitle}, {gymTime}."
+   "t": "Monday-wala waada yaad hai?",
+   "b": "Told yourself 3 days jaana hai? Yeh wahi din hai. {dayTitle}, {gymTime}."
   },
   {
-   "t": "Gym bag still in the corner?",
-   "b": "It's been watching you. Make eye contact, pick it up, walk out. That's the workout before the workout."
+   "t": "Gym bag abhi bhi corner mein?",
+   "b": "Tujhe hi dekh raha hai. Eye contact banao, uthao aur nikal lo. Yeh workout se pehle ka workout hai."
   },
   {
-   "t": "No mood? Mood is overrated",
-   "b": "Mood shows up 10 minutes after you start, never before. Get to Cult and wait for it there."
+   "t": "Mood nahi hai? Mood overrated hai",
+   "b": "Mood start karne ke 10 minute baad aata hai, pehle nahi. Cult pahunch aur wahi wait kar."
   },
   {
    "t": "Quick math",
-   "b": "One hour at Cult is about 4% of your day, for a stronger {name}. Ekdum sasta deal."
+   "b": "Cult mein ek hour matlab din ka sirf 4%, ek strong {name} ke liye. Ekdum sasta deal."
   },
   {
    "t": "Bell's ringing 🔔",
-   "b": "Day {day} is in the ring. You don't need a knockout, just show up for every round. {gymTime}."
+   "b": "Day {day} ring mein hai. Knockout nahi chahiye, bas har round ke liye aaja. {gymTime}."
   },
   {
-   "t": "Message from December 2027",
-   "b": "\"Bhai, this was the day. The random weekday you went anyway. Thanks.\" Signed, you. {dayTitle} at {gymTime}."
+   "t": "December 2027 ka message",
+   "b": "\"Bhai, yahi wo din tha. Jab tu bina mood ke gaya tha. Thanks.\" Signed, you. {dayTitle} at {gymTime}."
   },
   {
-   "t": "Excuse buffet is closed",
-   "b": "Too tired, too hot, too late, too busy: all sold out. Only one item left: {dayTitle} at {gymTime}."
+   "t": "Excuse buffet closed hai",
+   "b": "Too tired, too hot, too late: sab bik gaya. Sirf ek item bacha hai: {dayTitle} at {gymTime}."
   },
   {
-   "t": "Shoes first, thoughts later",
-   "b": "Don't think about the whole session. Just put your shoes on. The rest follows. Day {day}."
+   "t": "Shoes pehle, thoughts baad mein",
+   "b": "Poore session ke baare mein mat soch. Bas shoes pehn le. Baaki sab set hai. Day {day}."
   },
   {
-   "t": "Your date with the cable machine",
-   "b": "It's ready at {gymTime}. It doesn't care what you wear. Just don't ghost it."
+   "t": "Cable machine ke sath date",
+   "b": "{gymTime} pe ready hai. Use farq nahi padta tune kya pehna hai. Bas use ghost mat karna."
   },
   {
-   "t": "Ghosting the gym? Not today",
-   "b": "Days since you two last talked: {since}. Text back with a visit. Cult Rajouri Garden, {gymTime}."
+   "t": "Gym ko ghost? Not today",
+   "b": "Days since you two last talked: {since}. Visit karke reply de. Cult Rajouri Garden, {gymTime}."
   },
   {
    "t": "Countdown: T-minus 30",
-   "b": "29 minutes to get ready, 1 minute to doubt yourself. Skip the doubt part. {dayTitle} starts at {gymTime}."
+   "b": "29 minutes ready hone ke liye, 1 minute doubt ke liye. Doubt skip kar. {dayTitle} starts at {gymTime}."
   },
   {
-   "t": "Fill the bottle first",
-   "b": "Fill your water bottle right now. Once it's full, you're committed. That's the rule. Day {day}."
+   "t": "Pehle bottle bhar",
+   "b": "Apni water bottle abhi bhar le. Ek baar bhar gayi, matlab committed hai. Yeh rule hai. Day {day}."
   },
   {
-   "t": "Cricket called. You're opening",
-   "b": "Openers don't wait for the perfect pitch. Pad up, walk out, face the first ball at {gymTime}."
+   "t": "Cricket called. Tu opening karega",
+   "b": "Openers perfect pitch ka wait nahi karte. Pad pehn, bahar jaa, {gymTime} pe pehla ball face kar."
   },
   {
-   "t": "Small ask, big payoff",
-   "b": "One hour. Machines you already know. A shower after that feels like a reward. {dayTitle}, chalo."
+   "t": "Chhoti si baat, bada fayda",
+   "b": "Ek hour. Jaane-pehchaane machines. Uske baad ka shower reward jaisa lagta hai. {dayTitle}, chalo."
   },
   {
-   "t": "Laptop closed yet?",
-   "b": "Emails can sit. Meetings can run late without you. {gymTime} is yours, {name}. Take it."
+   "t": "Laptop band hua ki nahi?",
+   "b": "Emails wait kar sakte hain. {gymTime} tera hai, {name}. Take it."
   },
   {
-   "t": "Tonight's headline",
-   "b": "\"Local legend skips nothing, hits {dayTitle} right on schedule.\" Make it true by {gymTime}."
+   "t": "Aaj ki headline",
+   "b": "\"Local legend kuch skip nahi karta, {dayTitle} time pe hit karta hai.\" Make it true by {gymTime}."
   },
   {
-   "t": "Don't be a damn statistic",
-   "b": "Loads of people quit by week 6. You're not loads of people. Day {day} at {gymTime}, bhai."
+   "t": "Damn statistic mat ban",
+   "b": "Bahut log week 6 tak quit kar dete hain. Tu unme se nahi hai. Day {day} at {gymTime}, bhai."
   },
   {
-   "t": "It's a {dayTitle} kind of day",
-   "b": "The kind where you walk in a little stiff and walk out a little taller. {gymTime}, Cult. Be there."
+   "t": "Aaj {dayTitle} wala din hai",
+   "b": "Jab thoda stiff andar jao aur thoda tall baahar aao. {gymTime}, Cult. Be there."
   },
   {
-   "t": "Remember how good after feels?",
-   "b": "That post-workout drive home, buzzing. It's about 90 minutes away. Start the clock now."
+   "t": "Baad ki khushi yaad hai?",
+   "b": "Workout ke baad drive karke ghar jaana, wo vibe. Bas 90 minutes door hai. Clock start kar."
   },
   {
-   "t": "Walking in = 80% of it",
-   "b": "The other 20% is sets. You've done the sets a hundred times. Just do the walking in. Day {day}."
+   "t": "Walking in = 80% kaam done",
+   "b": "Baaki 20% sets hain. Tune sets sau baar kiye hain. Bas andar walk karke jaana hai. Day {day}."
   },
   {
-   "t": "Two choices, {name}",
-   "b": "Regret on the couch or relief on the drive home. Same evening either way. {gymTime}."
+   "t": "Do choices, {name}",
+   "b": "Couch pe regret ya drive home pe relief. Shaam same hi hai. {gymTime}."
   },
   {
    "t": "Snack check 🍌",
-   "b": "Hungry? Have a banana now, then go. Don't let an empty stomach become the excuse. {dayTitle} at {gymTime}."
+   "b": "Bhookh lagi hai? Ek banana kha, fir nikal. Khali pet ko excuse mat banne de. {dayTitle} at {gymTime}."
   },
   {
-   "t": "Your playlist is getting dusty",
-   "b": "Those gym songs miss you. Give them a reason to play tonight. Out the door by {gymTime}."
+   "t": "Playlist dust kha rahi hai",
+   "b": "Gym songs tujhe miss kar rahe hain. Aaj raat play hone ka mauka de. Out the door by {gymTime}."
   },
   {
-   "t": "The weights won't lift themselves",
-   "b": "They just sit there until someone shows up. Be the someone. Day {day}."
+   "t": "Weights khud nahi uthenge",
+   "b": "Wahi rakhe rahenge jab tak koi na aaye. Wo koi tu ban. Day {day}."
   },
   {
-   "t": "Breaking: excuse factory shuts down",
-   "b": "Workers report zero excuses left in stock. {name} has nothing to say except \"on my way\". {gymTime}."
+   "t": "Breaking: excuse factory band",
+   "b": "Workers ne bola stock mein koi excuse nahi bacha. {name} ke paas sirf \"on my way\" hai. {gymTime}."
   },
   {
-   "t": "Step 1: stand up",
-   "b": "Step 2: shoes. Step 3: keys. Step 4: you're at Cult wondering why you ever hesitated. {gymTime}."
+   "t": "Step 1: utho",
+   "b": "Step 2: shoes. Step 3: keys. Step 4: Cult pahunch ke socho ki kyu socha tha aane ka. {gymTime}."
   },
   {
-   "t": "Hot take",
-   "b": "The gym is the only meeting that always makes your day better. Don't decline it. {dayTitle}, {gymTime}."
+   "t": "Hot take 🔥",
+   "b": "Gym hi ekmatra meeting hai jo din bana deti hai. Decline mat karo. {dayTitle}, {gymTime}."
   },
   {
    "t": "Weather report 🌦️",
-   "b": "Forecast for Rajouri Garden: 100% chance of {name} at Cult by {gymTime}. Don't make the forecaster look bad."
+   "b": "Delhi forecast: 100% chance of {name} at Cult by {gymTime}. Weather ko galat mat prove karo."
   },
   {
-   "t": "Do it for the chai after",
-   "b": "Workout first, chai second. Chai tastes better when it's earned. Day {day} at {gymTime}."
+   "t": "Chai ke liye grind",
+   "b": "Workout pehle, chai baad mein. Mehnat ke baad wali chai ka taste hi alag hai. Day {day} at {gymTime}."
   },
   {
-   "t": "Zero to one",
-   "b": "You don't need a great session. You need a session. One beats zero every damn time. {dayTitle}."
+   "t": "Zero se better hai one",
+   "b": "Great session nahi chahiye, bas ek session chahiye. One hamesha zero se better hai. {dayTitle}."
   },
   {
-   "t": "Who's driving tonight? You.",
-   "b": "Not your mood, not your tiredness. You. Steer yourself to Cult by {gymTime}."
+   "t": "Steering kiske hath mein?",
+   "b": "Mood ya thakan ke nahi, tumhare apne hath mein. Cult aao {gymTime} tak."
   },
   {
-   "t": "Pack the bag like you mean it",
-   "b": "Fresh tee, towel, shaker with a whey scoop, earphones. Ready bag means no escape route. Day {day}."
+   "t": "Bag pack karo chupchap",
+   "b": "Fresh tee, towel, whey wala shaker, earphones. Ready bag matlab no escape. Day {day}."
   },
   {
    "t": "Wedding season energy 💃",
-   "b": "Those baraat dance moves need legs and lungs. Training builds both. {dayTitle} at {gymTime}, bhai."
+   "b": "Baraat mein dance ke liye legs aur lungs dono chahiye. Training karo. {dayTitle} at {gymTime}, bhai."
   },
   {
-   "t": "Raise your hand if you're going",
-   "b": "Nobody's watching, raise it anyway. Now use that same hand to grab your keys. {gymTime}."
+   "t": "Haath upar karo",
+   "b": "Koi nahi dekh raha, fir bhi karo. Ab usi hath se keys uthao. {gymTime}."
   },
   {
-   "t": "Your streak wants a word",
-   "b": "It's nervous. It heard you're thinking about skipping. Calm it down: check in at Cult today."
+   "t": "Streak ka panic",
+   "b": "Streak darr gayi hai, suna tum skip karne ki soch rahe ho. Usse shant karo: Cult check-in today."
   },
   {
-   "t": "Tired is a feeling, not a plan",
-   "b": "Feelings pass in 10 minutes. Plans hold for months. Stick to the plan: Day {day} at {gymTime}."
+   "t": "Tiredness bas feeling hai",
+   "b": "Feelings 10 minute mein jati hain, plans mahino chlte hain. Stick to plan: Day {day} at {gymTime}."
   },
   {
-   "t": "Nobody regrets this hour",
-   "b": "Nobody in history has said \"I wish I'd skipped the gym that day.\" Don't be the first. {dayTitle}."
+   "t": "Koi regret nahi karta",
+   "b": "History mein kisi ne nahi bola \"kaash gym skip kar leta\". Pehle tum mat bano. {dayTitle}."
   },
   {
    "t": "Mini-challenge 🎯",
-   "b": "Add one rep to your first exercise. Just one. That's the whole mission for {dayTitle} tonight."
+   "b": "Pehle exercise mein bas ek rep extra maro. Bas ek. Yahi mission hai {dayTitle} ke liye."
   },
   {
-   "t": "Uber, metro, scooter, whatever",
-   "b": "Pick the vehicle, skip the debate. Cult Rajouri Garden, {gymTime}. Arriving is the only goal."
+   "t": "Uber, metro, kuch bhi lo",
+   "b": "Vehicle chuno, debate nahi. Cult Rajouri Garden, {gymTime}. Pahunchna main goal hai."
   },
   {
-   "t": "Damn right it's gym time",
-   "b": "Day {day}. You planned this. Past you booked it, present you delivers. Go."
+   "t": "Damn right gym time",
+   "b": "Day {day}. Plan kiya tha tumne. Past wale ne book kiya, present wala deliver karega. Go."
   },
   {
-   "t": "Little reminder from me",
-   "b": "You've stopped before. Every session you show up for is how this time is different. {gymTime}, yaar."
+   "t": "Chota sa reminder",
+   "b": "Pehle bhi chhoda hai. Aaj har session jo attend karoge wahi farq layega. {gymTime}, yaar."
   },
   {
-   "t": "Show up messy",
-   "b": "Bad sleep, messy day, low energy? Show up anyway. Messy sessions still count in full. Day {day}."
+   "t": "Messy aao par aao",
+   "b": "Bad sleep, kharab din, low energy? Phir bhi aao. Messy sessions bhi count hote hain. Day {day}."
   },
   {
-   "t": "Your back will thank you",
-   "b": "Core and cable work keeps that lower back happy. Skipping keeps it grumpy. {dayTitle} at {gymTime}."
+   "t": "Back bolegi thank you",
+   "b": "Core aur cable work lower back ko khush rakhta hai. Skipping se wo gussa hogi. {dayTitle} at {gymTime}."
   },
   {
    "t": "Imagine the check-in ping",
-   "b": "That little +1 you get after 15 minutes at Cult? Feels great. Go earn it by {gymTime}."
+   "b": "Cult mein 15 minute baad wo chota sa +1 notification? Bahut sahi lagta hai. Earn it by {gymTime}."
   },
   {
    "t": "Kya scene hai tonight?",
-   "b": "Scene is simple: you, Cult, {dayTitle}, {gymTime}. Everything else can wait an hour."
+   "b": "Scene simple hai: tum, Cult, {dayTitle}, {gymTime}. Baki sab ek ghante baad."
   },
   {
-   "t": "If it's raining, even better",
-   "b": "Rainy evenings mean fewer people at the gym. All the machines, no waiting. Day {day}."
+   "t": "Barish ho toh aur badiya",
+   "b": "Barish mein gym mein bheed kam hoti hai. Saari machines khali, no waiting. Day {day}."
   },
   {
-   "t": "Stiff from last time?",
-   "b": "Warm up slow and see how it feels. Most days it feels better 10 minutes in. {dayTitle}, {gymTime}."
+   "t": "Kal se body stiff hai?",
+   "b": "Warm-up slow karo aur dekho. 10 minute baad sab theek ho jata hai. {dayTitle}, {gymTime}."
   },
   {
-   "t": "This is your sign",
-   "b": "Asked the universe for a sign? Here it is, sent by your own app. Day {day} at {gymTime}."
+   "t": "Yeh raha apka sign",
+   "b": "Universe se sign maang rahe the? Yeh lo, khud ke app se bheja hai. Day {day} at {gymTime}."
   },
   {
    "t": "Live from your living room",
-   "b": "\"He's eyeing the remote... no! He grabs the gym bag! What a turnaround!\" Make it real by {gymTime}."
+   "b": "\"Remote ki taraf dekh rahe hain... nahi! Gym bag utha liya! Kya turnaround!\" Make it real by {gymTime}."
   },
   {
-   "t": "One hour. That's it.",
-   "b": "No lifestyle overhaul tonight. Just one hour of {dayTitle}. Then dinner. Then sleep. Easy."
+   "t": "Ek ghanta. Bas.",
+   "b": "Koi lifestyle change nahi chahiye aaj. Bas ek ghanta {dayTitle}. Fir dinner. Fir sleep. Easy."
   },
   {
    "t": "Discipline > motivation",
-   "b": "Motivation clocks out early. Discipline works the night shift. Send discipline to Cult at {gymTime}."
+   "b": "Motivation toh bhaag jaati hai, discipline night shift maarta hai. Cult nikal {gymTime} par."
   },
   {
    "t": "Lazy? Hell no, not today",
-   "b": "Lazy is allowed on rest days. Today is Day {day}. Different rules. Out the door, {name}."
+   "b": "Rest day par aaram chalega. Aaj Day {day} hai, naye rules. Ghar se nikal, {name}."
   },
   {
    "t": "Leave 10 minutes early",
-   "b": "Beat the signal chaos. Early start, calm warm-up, better session. {gymTime} sharp."
+   "b": "Traffic se bachna hai. Early start, aaram se warm-up, mast session. {gymTime} sharp."
   },
   {
    "t": "Your excuses called in sick",
-   "b": "All of them, at once. Weird as hell. Guess there's no reason not to go. {gymTime}."
+   "b": "Saare ke saare ek saath. Ajeeb scene hai. Matlab jaane ka koi excuse nahi bacha. {gymTime}."
   },
   {
    "t": "Press start 🎮",
-   "b": "Like a video game, the hardest part is pressing start. After that it's just levels. Level 1: the door."
+   "b": "Video game ki tarah, shuru karna hi sabse tough hai. Baad mein toh bas levels hain. Level 1: door."
   },
   {
    "t": "Gym clothes on = 50% done",
-   "b": "Change now, even if you haven't decided. Clothes on almost always means you go. {gymTime}."
+   "b": "Abhi change kar le bhai. Kapde pehn liye matlab aadha kaam ho gaya. {gymTime}."
   },
   {
    "t": "Fun fact",
-   "b": "The best mood of your week usually shows up right after a session. Go collect it. {dayTitle}."
+   "b": "Hafte ka best mood workout ke theek baad hi aata hai. Jaa kar collect kar le. {dayTitle}."
   },
   {
    "t": "Not a request. A dare. 😤",
-   "b": "Make it to Cult before {gymTime} and I'll stop sending these for tonight. Deal?"
+   "b": "{gymTime} se pehle Cult pahunch ja, phir raat ko yeh notifications nahi bhejunga. Deal?"
   },
   {
    "t": "Maggi can wait",
-   "b": "Two-minute noodles, sixty-minute workout. Do the long one first, then eat something better. Day {day}."
+   "b": "Do minute wali Maggi, saath minute ka workout. Pehle workout, phir kuch tasty khana. Day {day}."
   },
   {
    "t": "Somebody's gotta use the cables",
-   "b": "Might as well be a badass like you. They're free at {gymTime}, probably. Go find out."
+   "b": "Tere jaisa badass hi karega. {gymTime} par free milengi, jaakar check kar le."
   },
   {
    "t": "Think of it as therapy",
-   "b": "Bad day? Leave it on the cable stack. Good day? Make it better. Either way: {dayTitle}."
+   "b": "Bad day? Cable stack par nikal de. Good day? Aur accha bana le. Jo bhi ho: {dayTitle}."
   },
   {
    "t": "Bas, enough scrolling",
-   "b": "That reel will still be funny in an hour. The gym window won't. Phone down, bag up."
+   "b": "Woh reel ek ghante baad bhi funny rahegi. Gym ka time nahi. Phone rakh, bag utha."
   },
   {
    "t": "The streak is a team sport",
-   "b": "You, your coach and this annoying app. We all showed up. Your turn: Day {day} at {gymTime}."
+   "b": "Tu, tera coach aur yeh annoying app. Sabne aana hai. Ab teri baari: Day {day} at {gymTime}."
   },
   {
    "t": "Don't chase perfect",
-   "b": "Light weights, good form, done in an hour. A boring session still moves you forward. {dayTitle}."
+   "b": "Light weights, accha form, ek ghante mein khatam. Boring session bhi aage toh badhayega. {dayTitle}."
   },
   {
    "t": "Quick question",
-   "b": "Are you going to Cult tonight? Answer with your feet. Deadline: {gymTime}."
+   "b": "Aaj raat Cult aa raha hai ya nahi? Apne pairon se jawab de. Deadline: {gymTime}."
   },
   {
    "t": "This one's a free hit",
-   "b": "Cricket fans know: free hit means no risk, all reward. Tonight's {dayTitle} is exactly that."
+   "b": "Cricket fans jante hain: free hit matlab no risk, full reward. Aaj ka {dayTitle} wahi hai."
   },
   {
    "t": "Gym in 30. You in?",
-   "b": "Reply by walking out the door. No \"maybe\", no \"in a bit\". {gymTime}, Day {day}."
+   "b": "Bas ghar se nikal ke reply de. Koi \"maybe\" ya \"thodi der mein\" nahi. {gymTime}, Day {day}."
   },
   {
    "t": "Respect the rotation",
-   "b": "A, B, C. Today it's {day}. Miss it and the whole rhythm limps. Keep it rolling, bhai."
+   "b": "A, B, C. Aaj {day} hai. Miss kiya toh pura rhythm kharab ho jayega. Chalta rehne de, bhai."
   },
   {
    "t": "Shit, is it that time already?",
-   "b": "Yep. {gymTime} is close. Grab the bag, you can wake up properly during the warm-up."
+   "b": "Haan bhai. {gymTime} hone wala hai. Bag utha, warm-up karte karte fully wake up ho jayega."
   },
   {
    "t": "Pre-answered excuse",
-   "b": "Whatever excuse pops up in the next 10 minutes has already been answered: go anyway. Day {day}."
+   "b": "Agle 10 minute mein jo bhi excuse aaye, uska jawab ek hi hai: jaana hi hai. Day {day}."
   },
   {
    "t": "Earn the dinner",
-   "b": "Rajma chawal tastes like a trophy after a workout. Go win it first. {dayTitle} at {gymTime}."
+   "b": "Workout ke baad rajma chawal ka maza hi alag hai. Pehle jeet ke aa. {dayTitle} at {gymTime}."
   },
   {
    "t": "One promise kept",
-   "b": "Each session is a promise you kept to yourself. Rack up another one tonight, {name}."
+   "b": "Har session khud se kiya ek waada hai. Aaj raat ek aur poora kar le, {name}."
   },
   {
    "t": "Chal, uth ja bhai",
-   "b": "Seriously, up. 30 minutes to {gymTime}. You can complain on the way, I'll allow it."
+   "b": "Seriously, uth ja. {gymTime} mein 30 minutes bache hain. Raste mein complain kar lena, allowed hai."
   },
   {
    "t": "Your coach is checking the log",
-   "b": "Make the log say something good tonight. Check in at Cult for {dayTitle}."
+   "b": "Aaj log mein kuch solid entry honi chahiye. {dayTitle} ke liye Cult mein check-in kar."
   },
   {
    "t": "Stairs, then sets",
-   "b": "Take the stairs at Cult as your warm-up. Then let {dayTitle} handle the rest."
+   "b": "Cult ki seedhiyaan chadhte hi warm-up ho jayega. Baaki sab {dayTitle} sambhal lega."
   }
  ],
  "rest": [
   {
    "t": "Rest day, not rust day",
-   "b": "Muscles grow while you recover. Help them out: a 30-minute walk, some stretching, protein. {next} is coming."
+   "b": "Muscles grow recovery ke time pe. Help karo: 30-min walk, stretching, protein. {next} aa raha hai bhai."
   },
   {
    "t": "Steps so far: {steps}",
-   "b": "A 35-minute walk this evening gets you close to 8,000. Shoes on, podcast in, go."
+   "b": "Aaj shaam 35-min walk se 8,000 steps done ho jayenge. Shoes pehno, podcast lagao, nikal pado."
   },
   {
    "t": "Recovery is part of the plan",
-   "b": "Today's workout is rest. Do it properly: walk, stretch, protein, in bed by 11. {next} will feel it."
+   "b": "Aaj ka workout rest hai. Dhang se karo: walk, stretch, protein, 11 baje tak bed. {next} me maza aayega."
   },
   {
    "t": "Not a cheat day, bhai",
-   "b": "Rest day means rest for muscles, not for discipline. Same clean food, same 160 g protein, {name}."
+   "b": "Rest day matlab muscles ke liye rest, discipline ke liye nahi. Same clean food, same 160 g protein, {name}."
   },
   {
    "t": "Breaking: muscles under construction 🚧",
-   "b": "Crews report heavy repairs from your last session. Supply them protein and sleep. They'll be ready for {next}."
+   "b": "Last session ke baad heavy repairs chal rahe hain. Protein aur sleep do. {next} ke liye ready ho jayenge."
   },
   {
    "t": "Hips feeling tight?",
-   "b": "10 minutes on the floor: hip flexor stretch, figure-4, child's pose. Your left hip will send a thank-you note."
+   "b": "10 minutes floor pe: hip flexor stretch, figure-4, child's pose. Left hip thank you bolega."
   },
   {
    "t": "Foam roller is calling",
-   "b": "Roll the upper back and glutes for 5 minutes. Slow, easy, no heroics. Cheaper than a massage."
+   "b": "Upper back aur glutes 5 min roll karo. Slow, easy, no heroics. Massage se sasta hai."
   },
   {
    "t": "Walk after dinner tonight",
-   "b": "20 minutes walking after rajma chawal beats 20 minutes on the sofa. Digestion and step count both win."
+   "b": "Rajma chawal ke baad 20 min walk beats 20 min sofa. Digestion aur step count dono win."
   },
   {
    "t": "Coming up: {next}",
-   "b": "Today's job is to arrive there fresh. Walk, stretch, hydrate, sleep. Recovery is the warm-up."
+   "b": "Aaj ka kaam hai fresh pahunchna. Walk, stretch, hydrate, sleep. Recovery hi warm-up hai."
   },
   {
    "t": "Chai walk, anyone? ☕",
-   "b": "Walk to get chai, walk back the long way. Easy 30 minutes, and the chai tastes earned."
+   "b": "Chai ke liye walk karo, lamba rasta lo. Easy 30 mins, aur chai ka asli maza aayega."
   },
   {
    "t": "Rest is not a reward",
-   "b": "It's a tool. Use it right: move gently, eat protein, sleep 7+ hours. Then {next} gets the best version of you."
+   "b": "Ye ek tool hai. Sahi se use karo: light move, protein, 7+ hours sleep. Phir {next} best version dega."
   },
   {
    "t": "The 6 clean days rule",
-   "b": "Rest days count toward your clean streak. Don't break it on a lazy evening. Cheat meal after 6 clean days, and just one."
+   "b": "Rest days bhi clean streak me count hote hain. Lazy evening pe mat todo. 6 clean days ke baad cheat meal, bas ek."
   },
   {
    "t": "Lazy evening alert",
-   "b": "Sofa + phone + snacks = a damn danger zone. Swap one: phone for shoes. Walk 30 minutes, then relax for real."
+   "b": "Sofa + phone + snacks = danger zone. Ek swap karo: phone hatao, shoes pehno. 30 min walk, phir chill."
   },
   {
    "t": "{steps} steps and counting",
-   "b": "Wherever that number is, add a 30-40 minute walk. Easy pace, earbuds in, Delhi evening air."
+   "b": "Jitne bhi hue hain, 30-40 min walk aur add karo. Easy pace, earbuds in, Delhi ki shaam."
   },
   {
    "t": "Protein check, rest edition",
-   "b": "Muscles rebuild on rest days, so 160 g still matters. Paneer, dahi, soya, eggs. Pick two tonight."
+   "b": "Rest days pe bhi muscles rebuild hote hain, toh 160 g matters. Paneer, dahi, soya, eggs. Aaj do pick karo."
   },
   {
    "t": "Recovery mode: ON 🔋",
-   "b": "Charge levels rising. Help them: water, stretching, early bed. You'll walk into {next} at full battery."
+   "b": "Battery charge ho rahi hai. Help karo: water, stretching, early bed. {next} full charge pe chalega."
   },
   {
    "t": "Today's training: chill (properly)",
-   "b": "Not Netflix chill. Walk 30 minutes, stretch 10, protein dinner, phone down by 10:30. That's the session."
+   "b": "Netflix wala chill nahi. Walk 30 min, stretch 10, protein dinner, 10:30 pe phone off. Ye hai session."
   },
   {
    "t": "Lower back love",
-   "b": "Cat-cow, knees-to-chest, gentle twists. 5 minutes. Your lower back works hard for you. Return the favour."
+   "b": "Cat-cow, knees-to-chest, gentle twists. 5 mins. Lower back hard kaam karti hai, favor return karo."
   },
   {
    "t": "Quiet days do the heavy lifting",
-   "b": "The lifting broke the muscle down. Today builds it back. Don't skip the rebuilding part, {name}."
+   "b": "Lifting ne muscle toda tha, aaj wapas banega. Rebuilding part skip mat karo, {name}."
   },
   {
    "t": "Don't let rest become a gap",
-   "b": "One rest day is training. Three in a row is a habit. You rest today and you're back for {next}. Locked."
+   "b": "Ek rest day training hai, teen consecutive aadat. Aaj rest karo aur {next} ke liye wapas aao. Locked."
   },
   {
    "t": "Evening walk dare",
-   "b": "Walk until a podcast episode ends. No checking the time. Bet it's 35 minutes and you won't even notice."
+   "b": "Jab tak podcast episode khatam na ho, walk karo. Time mat dekho. 35 min honge pata bhi nahi chalega."
   },
   {
    "t": "Sleep is free gains",
-   "b": "Bed by 11 tonight. No membership needed, works every single time. {next} needs that sleep."
+   "b": "Aaj raat 11 baje tak bed pe. Koi membership nahi chahiye, har baar kaam karta hai. {next} ko need hai."
   },
   {
    "t": "Mummy-approved rest day",
-   "b": "Ghar ka khana, a walk around the colony, early sleep. Honestly, she's been right about this all along."
+   "b": "Ghar ka khana, colony me walk, early sleep. Sachi me, mummy hamesha se theek kehti thi."
   },
   {
    "t": "What's for dinner?",
-   "b": "Make it protein-first: dal, paneer bhurji or chole with roti, dahi on the side. Rest day, same rules."
+   "b": "Protein-first rakho: dal, paneer bhurji ya chole with roti, side me dahi. Rest day, same rules."
   },
   {
    "t": "Pro tip for tomorrow-you",
-   "b": "Stretch tonight and you'll feel looser next session. Hamstrings, hips, chest. 10 minutes, done."
+   "b": "Aaj stretch karoge toh next session me looser feel karoge. Hamstrings, hips, chest. 10 mins, done."
   },
   {
    "t": "Rest day checklist",
-   "b": "1. Walk 30-40 min 2. Stretch 10 min 3. Hit protein 4. 4 L water 5. Bed by 11. Five ticks, full credit."
+   "b": "1. Walk 30-40 min 2. Stretch 10 min 3. Hit protein 4. 4 L water 5. Bed by 11. Paanch tick, full credit."
   },
   {
    "t": "Hell yeah, rest day",
-   "b": "Enjoy it. Just enjoy it like an athlete: walk, stretch, eat right. Not like a guy at a wedding buffet."
+   "b": "Enjoy it. Bas athlete ki tarah: walk, stretch, sahi khao. Wedding buffet wale uncle ki tarah nahi."
   },
   {
    "t": "Scoreboard: {steps} steps",
-   "b": "Rest day still has a step goal. 8,000 is the target and the evening walk is the closer. Bring it home."
+   "b": "Rest day ka bhi step goal hai. 8,000 target hai aur evening walk finisher hai. Leke aa usko."
   },
   {
    "t": "Your body's doing paperwork",
-   "b": "All the repair forms from your last session are being processed. Help it along with sleep and protein."
+   "b": "Tere last session ke sare repair forms process ho rahe hain. Sleep aur protein se thodi help kar de."
   },
   {
    "t": "No gym? No problem",
-   "b": "The gym is off for you today, but the park isn't. 30-minute walk, easy pace. That's active recovery."
+   "b": "Aaj gym off hai par park nahi. 30-minute walk, easy pace. Yahi hai active recovery."
   },
   {
    "t": "Mithai box spotted? 👀",
-   "b": "Rest day isn't a free pass to the sweet box. That's what the cheat meal after 6 clean days is for. Not tonight."
+   "b": "Rest day sweet box ka free pass nahi hai. Cheat meal toh 6 clean days ke baad milti hai. Aaj nahi."
   },
   {
    "t": "Stretch while you watch",
-   "b": "TV on? Floor, not sofa. Hip and hamstring stretches for one episode. Multitasking king."
+   "b": "TV on hai? Sofa nahi, floor pe baitho. Ek episode ke liye hip aur hamstring stretch karo. Multitasking king."
   },
   {
    "t": "The secret ingredient is rest",
-   "b": "Everyone loves the workout. The pros love the recovery. Be a pro tonight, {name}."
+   "b": "Workout sabko pasand hai. Pros ko recovery pasand hai. Aaj pro bano, {name}."
   },
   {
    "t": "Rest day ≠ day off",
-   "b": "Day off from the weights, not from yourself. Walk, eat clean, sleep on time. That's the deal, {name}."
+   "b": "Weights se off hai, khud se nahi. Walk karo, clean khao, time pe so jao. Yahi deal hai, {name}."
   },
   {
    "t": "Water check 💧",
-   "b": "How close are you to 4 L? Finish it early in the evening so you're not up at 3 AM for the bathroom."
+   "b": "4 L ke kitne paas ho? Shaam ko hi khatam karo taaki raat ko 3 baje washroom ke liye na uthna pade."
   },
   {
    "t": "Recovery report",
-   "b": "Muscles: rebuilding. Joints: resting. Steps: {steps}. Missing: your evening walk. Fix that last one."
+   "b": "Muscles: rebuilding. Joints: resting. Steps: {steps}. Missing: tumhari evening walk. Ye fix karo."
   },
   {
    "t": "Walk it out",
-   "b": "30 to 40 minutes, any pace that still lets you talk. Call a friend while you walk. Two tasks, one walk."
+   "b": "30 se 40 min, koi bhi pace jisme baat ho sake. Walk karte hue kisi dost ko call laga lo. Do kaam, ek walk."
   },
   {
    "t": "Lowkey the most important day",
-   "b": "Your next session is only as good as today's damn rest. Sleep by 11, eat your protein, walk a bit."
+   "b": "Tera agla session tabhi badiya hoga jab aaj theek se rest karega. 11 baje tak so ja, protein khaa, walk kar."
   },
   {
    "t": "Couch has rules today",
-   "b": "You can sit on it AFTER the walk. That's the law of rest day. Shoes first, sofa second."
+   "b": "Sofa pe walk ke BAAD hi baith sakte ho. Yahi rest day ka rule hai. Pehle joote, fir sofa."
   },
   {
    "t": "Gains are cooking 🍲",
-   "b": "Lifting put the dish on the stove. Rest day is the slow cook. Don't open the lid with junk food."
+   "b": "Lifting ne stove pe khana chadhaya hai. Rest day slow cook hai. Junk food se lid mat kholna."
   },
   {
    "t": "Dear left hip,",
-   "b": "Today we stretch you gently and walk you easy. Nothing heavy. Signed, {name}, who needs you happy for {next}."
+   "b": "Aaj hum tujhe gently stretch karenge aur aaram se chalayenge. Kuch heavy nahi. Signed, {name}, jise {next} ke liye tu fit chahiye."
   },
   {
    "t": "Soya chunks for the win",
-   "b": "50 g gives you 26 g of protein. Rest day muscles want it. Throw it in a pulao or sabzi tonight."
+   "b": "50 g mein 26 g protein milta hai. Rest day pe muscles ko yahi chahiye. Pulao ya sabzi mein daal le aaj."
   },
   {
    "t": "Shit, did you sit all day?",
-   "b": "Happens to everyone. Fix it with a 30-minute walk before dinner. Your back will loosen right up."
+   "b": "Sabke sath hota hai. Dinner se pehle 30-minute walk karke fix kar lo. Back bilkul relax ho jayegi."
   },
   {
    "t": "Recovery is a skill",
-   "b": "Anyone can go hard. Few people rest well. Practise the rare skill tonight: walk, stretch, sleep early."
+   "b": "Hard workout sab kar lete hain. Rest kam log karte hain. Aaj ye rare skill try karo: walk, stretch, jaldi so jao."
   },
   {
    "t": "Message from {next}",
-   "b": "\"Please show up rested. Walk today, stretch, sleep by 11. I've got heavy plans for you.\""
+   "b": "\"Please rested aana. Aaj walk karo, stretch karo, 11 baje so jao. Maine tere liye heavy plans banaye hain.\""
   },
   {
    "t": "Don't skip the boring shit",
-   "b": "Walking and stretching aren't exciting. They're why your knees and back stay happy. Do the boring stuff."
+   "b": "Walking aur stretching boring lagte hain. Inhi ki wajah se tere ghutne aur back khush rehte hain. Ye boring cheezein karo."
   },
   {
    "t": "Rest days have missions too",
-   "b": "Mission: 30-minute walk. Bonus mission: 10 minutes of stretching. Secret mission: no late-night Maggi."
+   "b": "Mission: 30-minute walk. Bonus mission: 10 minutes stretching. Secret mission: raat ko Maggi nahi khani."
   },
   {
    "t": "Quiet flex",
-   "b": "Resting properly when you could slack off is a flex nobody sees. You'll feel it at {next} though."
+   "b": "Jab lazy feel ho aur tab bhi proper rest lo, toh wo asli flex hai jo koi nahi dekhta. Par {next} pe feel hoga."
   },
   {
    "t": "Evening air, Delhi style",
-   "b": "Check the AQI first. If it's okay, walk 30 minutes outside. If not, pace the house or a mall. Steps are steps."
+   "b": "Pehle AQI check karo. Sahi hai toh 30 min baahar walk karo. Nahi toh ghar ya mall mein chakkard lagao. Steps steps hote hain."
   },
   {
    "t": "Damn, look at you resting",
-   "b": "Like a pro athlete. Now finish the job: protein dinner, 10-minute stretch, phone away by 10:30."
+   "b": "Ekdum pro athlete ki tarah. Ab kaam khatam karo: protein dinner, 10-min stretch, 10:30 pe phone side mein."
   },
   {
-   "t": "Plot twist: rest is training",
-   "b": "Muscles don't grow in the gym. They grow tonight while you sleep. Get to bed by 11, {name}."
+   "t": "Plot twist: rest hi training hai",
+   "b": "Muscles gym mein nahi grow hote. Woh aaj raat sleep ke time grow honge. 11 baje tak bed pe jao, {name}."
   },
   {
    "t": "No weights, still work",
-   "b": "Light walk, deep breathing, slow stretches. It's a workout for the recovery side of your body."
+   "b": "Light walk, deep breathing, slow stretches. Yeh aapke body ke recovery side ke liye ek solid workout hai."
   },
   {
    "t": "Rest-day food rules",
-   "b": "Same as always: protein first, roti in control, no fried snack \"because it's rest day\". That logic is a trap."
+   "b": "Same as always: protein first, roti in control, \"rest day hai\" bolke koi fried snack nahi. Yeh trap hai."
   },
   {
    "t": "Hips, back, hamstrings",
-   "b": "The holy trinity of tight. Give each one 3 minutes on the floor tonight. Total: 9 minutes. You can spare 9."
+   "b": "The holy trinity of tight. Aaj raat floor pe sabko 3 minutes do. Total: 9 minutes. 9 minutes toh nikal hi sakte ho."
   },
   {
    "t": "Recharge, don't rot",
-   "b": "There's a difference between resting and melting into the couch. Walk 30, then rest guilt-free."
+   "b": "Rest karne mein aur couch pe melt hone mein farak hota hai. 30 mins walk karo, phir guilt-free rest karo."
   },
   {
    "t": "How's {steps} looking?",
-   "b": "Good start or not, an after-dinner walk fixes it. Roll it up to 8,000 and sleep easy."
+   "b": "Good start hai ya nahi, after-dinner walk sab fix kar degi. 8,000 steps poore karo aur aram se so jao."
   },
   {
    "t": "Fake news: rest day = cheat day",
-   "b": "Our fact-checkers rate this FALSE. Cheat meal comes after 6 clean days. Today stays clean."
+   "b": "Humaare fact-checkers ne isko FALSE bola hai. Cheat meal 6 clean days ke baad aati hai. Aaj clean hi rahega."
   },
   {
    "t": "One easy walk, that's it",
-   "b": "Not a hike. Not a run. A 30-minute walk at chatting pace. The easiest win you'll get all week."
+   "b": "Koi hike nahi. Koi run nahi. Chatting pace pe 30-minute walk. Poore hafte ka sabse easy win."
   },
   {
    "t": "Your next date: {next}",
-   "b": "Be the guy who turns up rested and ready. Bed by 11 tonight, and eat the protein."
+   "b": "Woh banda bano jo rested aur ready aaye. Aaj raat 11 baje tak bed pe jao, aur protein khao."
   },
   {
    "t": "Treat your body like a phone",
-   "b": "Plug it in tonight. Sleep is the charger, protein is the fast-charge. Don't show up to {next} at 20%."
+   "b": "Aaj raat plug-in karo. Sleep charger hai, protein fast-charge hai. {next} pe 20% battery ke sath mat aana."
   },
   {
    "t": "Gentle is the word today",
-   "b": "Gentle walk, gentle stretch, gentle on the oil. Save the intensity for {next}."
+   "b": "Gentle walk, gentle stretch, tel kam rakho. Intensity {next} ke liye bacha ke rakho."
   },
   {
    "t": "Roast incoming 🔥",
-   "b": "If your step count is lower than your screen time in minutes, that's a sign. Currently: {steps} steps. Walk 30, bhai."
+   "b": "Agar step count screen time se kam hai, toh yeh sign hai. Abhi ke steps: {steps}. 30 mins walk karo, bhai."
   },
   {
    "t": "Cricket tea break 🏏",
-   "b": "Even Test players get tea breaks. That's today. Drink it, rest, then walk back out for {next}."
+   "b": "Test players ko bhi tea break milti hai. Aaj wahi hai. Chai piyo, rest karo, aur phir {next} ke liye wapas aao."
   },
   {
    "t": "Recovery is not optional",
-   "b": "Skip rest and the body sends you a hell of an invoice later. Pay it now: sleep, protein, a bit of walking."
+   "b": "Rest skip kiya toh body baad mein bhayankar bill bhejegi. Abhi pay karo: sleep, protein, thodi si walk."
   },
   {
    "t": "Weekly plan check",
-   "b": "3 sessions a week means rest days are scheduled, not stolen. You're right on plan. Next up: {next}."
+   "b": "Hafte mein 3 sessions matlab rest days planned hote hain, chori kiye hue nahi. Aap bilkul on plan ho. Next up: {next}."
   },
   {
    "t": "Bonus: walk with family",
-   "b": "Take mummy or a friend for an evening walk. Gossip burns nothing, but the walking does."
+   "b": "Mummy ya kisi friend ko evening walk pe le jao. Gossip se kuch nahi jalta, par walking se jalta hai."
   },
   {
    "t": "Hell of a week so far",
-   "b": "You've been showing up. Today, show up for recovery the same way. Walk, stretch, early sleep."
+   "b": "Aapne consistently show up kiya hai. Aaj recovery ke liye bhi waise hi show up karo. Walk, stretch, jaldi sleep."
   },
   {
    "t": "Body says thanks",
-   "b": "For the rest, the water and the protein. It also says: please walk a little, I get stiff."
+   "b": "Rest, water aur protein ke liye. Saath mein yeh bhi kehti hai: thoda walk bhi karo, stiffness aa rahi hai."
   },
   {
    "t": "Dahi bowl o'clock",
-   "b": "Rest day snack upgrade: dahi with some fruit, or a whey shake. Protein in, cravings out."
+   "b": "Rest day snack upgrade: kuch fruit ke sath dahi, ya whey shake. Protein andar, cravings bahar."
   },
   {
    "t": "Low effort, high reward",
-   "b": "A walk, some stretches, an early bed. Three things, zero sweat, big impact on {next}."
+   "b": "Ek walk, thode stretches, early bed. Teen cheezein, zero sweat, {next} pe bada impact."
   },
   {
    "t": "Stiff back? Move it gently",
-   "b": "An easy walk and a few knees-to-chest stretches. Keep it comfortable, nothing forced. {name}, 15 minutes."
+   "b": "Easy walk aur thode knees-to-chest stretches. Comfortable rakho, kuch force mat karo. {name}, 15 minutes."
   },
   {
    "t": "The 10:30 phone curfew",
-   "b": "Phone on charge in another room by 10:30, lights out by 11. Best recovery tool you own, and it's free."
+   "b": "10:30 tak phone dusre room mein charge pe lagao, 11 baje lights out. Best recovery tool, woh bhi free."
   },
   {
    "t": "Stop. Stretch. Breathe.",
-   "b": "Two minutes right now: reach overhead, fold forward, slow breaths. Good start. Do 10 more after your walk."
+   "b": "Abhi 2 minutes: upar haath stretch karo, aage bend karo, slow breaths. Good start. Walk ke baad 10 aur karo."
   },
   {
    "t": "Recovery bingo",
-   "b": "Walk 30 min. Stretch. 160 g protein. 4 L water. Bed by 11. Get all five tonight and you win bingo, {name}."
+   "b": "Walk 30 min. Stretch. 160g protein. 4L water. 11 baje bed. Aaj raat paacho karo aur bingo jeeto, {name}."
   },
   {
    "t": "Steps at 6 PM: {steps}",
-   "b": "The evening is where 8,000 gets made. A walk after chai and another after dinner. Split it, easy."
+   "b": "Shaam ko hi 8,000 steps bante hain. Chai ke baad ek walk aur dinner ke baad dusri. Split karo, easy hai."
   },
   {
-   "t": "Not lazy. Strategic.",
-   "b": "Resting today is a strategy, as long as it comes with a walk and clean food. Lazy has no damn plan. You do."
+   "t": "Lazy nahi. Strategic.",
+   "b": "Aaj rest karna ek strategy hai, bas walk aur clean food ke sath. Lazy hone ka koi plan nahi hota, tera hai."
   },
   {
    "t": "Rest day dare 🎯",
-   "b": "Touch your toes, or get closer than last time. 5 minutes of hamstring stretching. Report back to yourself."
+   "b": "Toes touch kar, ya last time se closer ja. 5 minutes hamstring stretching. Khud ko report de."
   },
   {
-   "t": "Don't undo the hard work",
-   "b": "One junk dinner won't ruin you, but it's not in the plan either. Stick to clean, it's one evening."
+   "t": "Hard work waste mat kar",
+   "b": "Ek junk dinner tujhe barbaad nahi karega, par plan mein bhi nahi hai. Clean khaa, bas ek evening ki baat hai."
   },
   {
    "t": "Bas, aaj aaram",
    "b": "Aaram with discipline though. 30-minute walk, protein dinner, early bed. Aaram, athlete style."
   },
   {
-   "t": "Muscle repair shop is open",
-   "b": "Hours: tonight while you sleep. Payment: protein and 7+ hours in bed. Book your slot by 11 PM."
+   "t": "Muscle repair shop khul gayi",
+   "b": "Timing: aaj raat jab tu soyega. Payment: protein aur 7+ hours bed mein. 11 PM tak slot book kar."
   },
   {
    "t": "Countdown to {next}",
-   "b": "Every hour until then counts as recovery if you eat well and sleep. Make them count, {name}."
+   "b": "Tab tak ka har hour recovery hai agar aaccha khaa aur so gaya. Make them count, {name}."
   },
   {
-   "t": "Rest day, still a winner",
-   "b": "Winners rest on purpose, then come back sharper. You're doing both this week, {name}."
+   "t": "Rest day, phir bhi winner",
+   "b": "Winners jaan bujh ke rest karte hain, phir sharper aate hain. Tu dono kar raha hai, {name}."
   },
   {
    "t": "Sweet tooth attack?",
-   "b": "Try a protein fix: dahi with a little honey, or a whey shake. Save the real sweets for the cheat meal."
+   "b": "Protein fix try kar: dahi thoda honey ke sath, ya whey shake. Real sweets cheat meal ke liye rakh."
   },
   {
-   "t": "Breaking: sofa files complaint 📰",
-   "b": "Sofa says {name} left for a 30-minute walk and it felt abandoned. This newsroom sides with {name}."
+   "t": "Breaking: sofa ne ki complaint 📰",
+   "b": "Sofa bol raha hai {name} 30-minute walk ke liye gaya aur usko akela chhod diya. Ye newsroom {name} ke sath hai."
   },
   {
    "t": "Hydration station",
-   "b": "Recovering muscles need water. Get your 4 L in before late evening so your sleep stays smooth."
+   "b": "Recovering muscles ko paani chahiye. Shaam tak 4 L khatam kar taaki sleep smooth rahe."
   },
   {
    "t": "Pro move: prep for {next}",
-   "b": "Lay out gym clothes and pack the bag tonight. Future you walks out the door with zero friction."
+   "b": "Gym clothes nikal ke bag pack kar le aaj raat. Future wala tu bina kisine ke seedha baahar jayega."
   },
   {
    "t": "Small things, big days",
-   "b": "What you do today makes the big days possible. Walk, stretch, sleep. Repeat every rest day."
+   "b": "Aaj jo karega usse hi big days possible honge. Walk, stretch, sleep. Har rest day repeat kar."
   },
   {
-   "t": "Yaar, just walk a bit",
-   "b": "No pressure, no sweat. Just 30 minutes of strolling. Hips, knees and step count all get happier."
+   "t": "Yaar, bas thoda walk kar",
+   "b": "Koi pressure nahi, koi sweat nahi. Bas 30 minutes strolling. Hips, knees aur step count sab khush."
   },
   {
-   "t": "Rest isn't weakness",
-   "b": "The strongest badasses in any gym are the ones who rest smart. Join the club tonight."
+   "t": "Rest weakness nahi hai",
+   "b": "Gym ke sabse tagde log woh hain jo smart rest karte hain. Aaj raat club join kar."
   },
   {
-   "t": "Parking far is cardio",
-   "b": "Doing errands? Park far, take the stairs, walk to the shop. Sneaky steps add up fast on rest days."
+   "t": "Door park karna bhi cardio hai",
+   "b": "Kaam se gaya hai? Door park kar, stairs le, shop tak walk kar. Rest days pe sneaky steps fast add hote hain."
   },
   {
-   "t": "One clean day closer",
-   "b": "Every clean rest day adds to the 6-day count for your cheat meal. Don't reset it tonight."
+   "t": "Ek clean day aur paas",
+   "b": "Har clean rest day tera 6-day cheat meal count badhata hai. Aaj raat ise reset mat karna."
   },
   {
    "t": "Zero-weight workout",
-   "b": "Shoulder rolls, hip circles, neck stretches. 5 minutes, zero equipment. Your joints love this stuff."
+   "b": "Shoulder rolls, hip circles, neck stretches. 5 minutes, zero equipment. Tere joints ko ye pasand hai."
   },
   {
    "t": "Recovery is the long game",
-   "b": "December 2027 gets built on nights like this. Walk, eat right, sleep. Boring and powerful."
+   "b": "December 2027 aisi raaton pe banta hai. Walk, eat right, sleep. Boring par powerful."
   },
   {
-   "t": "No Maggi at midnight",
-   "b": "Hungry at 11 PM? Glass of milk or some paneer, then lights out. Maggi will survive without you."
+   "t": "Raat ko Maggi nahi",
+   "b": "11 PM ko bhookh lagi? Glass milk ya thoda paneer, phir lights out. Maggi tere bina jee legi."
   },
   {
    "t": "Netflix and stretch",
-   "b": "One episode, on the floor, stretching the whole time. Hips, back, hamstrings. Best combo in the house."
+   "b": "Ek episode, floor pe, poora time stretching. Hips, back, hamstrings. Best combo in the house."
   },
   {
-   "t": "Your joints are clapping 👏",
-   "b": "Knees, hip, lower back: all on a day off from loading. Keep them moving gently with a walk."
+   "t": "Tere joints clapp kar rahe hain 👏",
+   "b": "Knees, hip, lower back: sab heavy lifting se off hain. Walk ke sath gently move karte reh."
   },
   {
-   "t": "Rest like it's your job",
-   "b": "Because it kind of is. The gym is the interview, recovery is the actual work. Clock in tonight."
+   "t": "Rest aise kar jaise job hai",
+   "b": "Kyunki almost wahi hai. Gym interview hai, recovery actual kaam hai. Aaj raat clock in kar."
   },
   {
    "t": "Muscles grow in silence",
-   "b": "No noise, no sweat, just protein, water and sleep. Let them grow tonight, {name}."
+   "b": "Koi shor nahi, koi sweat nahi, bas protein, paani aur sleep. Aaj raat unhe grow hone de, {name}."
   },
   {
    "t": "Badass recovery plan",
-   "b": "Step 1: walk 35 min. Step 2: stretch 10. Step 3: protein dinner. Step 4: bed by 11. Badass, but quiet."
+   "b": "Step 1: walk 35 min. Step 2: stretch 10. Step 3: protein dinner. Step 4: bed by 11. Badass, par quiet."
   },
   {
    "t": "Dinner walk, round two",
-   "b": "Finished dinner? Get up and walk 15 minutes now. Easy on the stomach, great for the step count."
+   "b": "Dinner ho gaya? Uth aur 15 minutes walk kar abhi. Stomach ke liye aasaan, step count ke liye mast."
   },
   {
    "t": "Real talk, rest edition",
-   "b": "Rest days are where people slip. Not you. Walk, eat clean, sleep. Show up to {next} like clockwork."
+   "b": "Rest days me hi log slip hote hain. Tu nahi! Walk kar, clean khaa, sleep le. {next} ko time pe gym pahunch ja! 💪"
   }
  ],
  "plusone": [
   {
-   "t": "+1. Logged. Legend. 🏆",
-   "b": "That's {week}/{weekTarget} this week and {month} this month. The gap pattern just lost another round."
+   "t": "+1 Logged. Legend! 🏆",
+   "b": "Yeh hai {week}/{weekTarget} is week ka aur {month} is month ka. Purana pattern phir haar gaya!"
   },
   {
    "t": "Scoreboard update",
-   "b": "This week: {week}/{weekTarget}. This month: {month}. Weekly streak: {streak}. Numbers going the right way, bhai."
+   "b": "Is week: {week}/{weekTarget}. Is month: {month}. Weekly streak: {streak}. Numbers bilkul sahi ja rahe hain bhai."
   },
   {
-   "t": "BREAKING: He showed up 📰",
-   "b": "Eyewitnesses at Cult Rajouri Garden confirm the check-in. Gym days this month: {month}. Crowd goes wild."
+   "t": "BREAKING: Banda aa gaya 📰",
+   "b": "Cult Rajouri Garden pe check-in confirm ho gaya hai. Is month ke gym days: {month}. Crowd pagal ho rahi hai."
   },
   {
    "t": "Plus one, minus excuses",
-   "b": "Another session in the bank. That's {week} of {weekTarget} this week. Keep stacking."
+   "b": "Ek aur workout bank mein. Is week ka {week} of {weekTarget} ho gaya. Bas aise hi stack karte raho."
   },
   {
    "t": "And the trophy goes to... 🥇",
-   "b": "You. Category: Showing Up When It Counted. This week's tally: {week}/{weekTarget}."
+   "b": "Tumhe! Category: Jab zarurat thi tab aa gaye. Is week ka tally: {week}/{weekTarget}."
   },
   {
    "t": "Check-in confirmed ✅",
-   "b": "The app saw it. Your coach will see it. Most importantly, you did it. Month count: {month}."
+   "b": "App ne dekh liya. Coach bhi dekh lega. Sabse important, tumne kar diya. Month count: {month}."
   },
   {
-   "t": "That's how it's done",
-   "b": "No drama, no excuses, you just walked in. {week}/{weekTarget} this week. Now enjoy the session."
+   "t": "Bhai ne aag laga di",
+   "b": "No drama, no excuses, seedha andar aa gaye. Is week {week}/{weekTarget}. Ab session enjoy karo."
   },
   {
    "t": "Hell yes, +1",
-   "b": "You're in. The hardest part is done. Now make the next 45 minutes count. Week: {week}/{weekTarget}."
+   "b": "Aandar aa gaye ho, sabse mushkil kaam done. Agle 45 minutes count karao. Week: {week}/{weekTarget}."
   },
   {
-   "t": "Six! Over the boundary 🏏",
-   "b": "Clean hit, crowd on its feet. Gym days this month: {month}, and the innings is just warming up."
+   "t": "Six! Boundary ke bahar 🏏",
+   "b": "Sahi shot, crowd khadi ho gayi. Is month ke gym days: {month}, aur innings abhi shuru hui hai."
   },
   {
    "t": "Streak status: alive",
-   "b": "Weekly streak: {streak}. Keep feeding it and it keeps growing. Today it ate well."
+   "b": "Weekly streak: {streak}. Isko khilate raho yeh badhti rahegi. Aaj isne mast khana khaya."
   },
   {
    "t": "Achievement unlocked 🎮",
-   "b": "\"Walked Through The Door\". Rarity: harder than it looks. Progress this week: {week}/{weekTarget}."
+   "b": "\"Walked Through The Door\". Rarity: jitna sochne mein lagta hai usse zyada hard. Is week: {week}/{weekTarget}."
   },
   {
-   "t": "The gap just got punched",
-   "b": "Every check-in is a jab at the old pattern. Month total: {month}. Keep swinging."
+   "t": "Gap pe pad gaya mukka",
+   "b": "Har check-in purane pattern pe ek jab hai. Month total: {month}. Swing karte raho."
   },
   {
    "t": "Ding! Session logged 🔔",
-   "b": "Fresh in your stats: one more gym day. Tally this week: {week} out of {weekTarget}."
+   "b": "Stats mein fresh entry: ek aur gym day. Is week ka tally: {week} out of {weekTarget}."
   },
   {
-   "t": "Mummy would be proud",
-   "b": "And she'd tell the whole family WhatsApp group. Gym days this month: {month}. Brag-worthy."
+   "t": "Mummy ko proud feel karvao",
+   "b": "Woh toh pure family WhatsApp group pe daal dengi. Is month ke gym days: {month}. Brag karne layak."
   },
   {
-   "t": "Put it on the fridge",
-   "b": "Like a school report card. Week: {week}/{weekTarget}. Month: {month}. Gold star energy."
+   "t": "Fridge pe chipka do",
+   "b": "School ke report card ki tarah. Week: {week}/{weekTarget}. Month: {month}. Gold star energy!"
   },
   {
    "t": "Badass behaviour detected",
-   "b": "Showing up on a normal weekday when nobody's watching? That's the stuff. {week}/{weekTarget} this week."
+   "b": "Normal weekday pe jab koi nahi dekh raha tab gym aana? Yeh cheez alag hai. Is week {week}/{weekTarget}."
   },
   {
    "t": "We have liftoff 🚀",
-   "b": "Check-in complete, session underway. Gym days this month: {month}. Next stop: the end of this set."
+   "b": "Check-in complete, session shuru. Is month ke gym days: {month}. Agla stop: is set ka end."
   },
   {
    "t": "Ek aur! Chalo!",
-   "b": "One more gym day in the books. Week: {week}/{weekTarget}. You're making this look normal, which is the whole point."
+   "b": "Ek aur gym day books mein. Week: {week}/{weekTarget}. Tum isko normal bana rahe ho, aur wahi toh main point hai."
   },
   {
-   "t": "Plot twist: it's a habit now",
-   "b": "Look at the numbers: {month} gym days this month, weekly streak at {streak}. This isn't luck anymore."
+   "t": "Plot twist: ab habit ban gayi",
+   "b": "Numbers dekho: is month ke {month} gym days, aur weekly streak {streak} pe. Yeh ab luck nahi hai."
   },
   {
-   "t": "Proof it's different this time",
-   "b": "The old pattern never had numbers like this. Month: {month}. Weekly streak: {streak}."
+   "t": "Proof is baar alag scene hai",
+   "b": "Purane pattern ke paas kabhi aise numbers nahi the. Month: {month}. Weekly streak: {streak}."
   },
   {
    "t": "Fake trophy, real effort 🏆",
-   "b": "Imaginary gold cup presented for today's check-in. The effort was very real. This week: {week}/{weekTarget}."
+   "b": "Aaj ke check-in ke liye imaginary gold cup. Par effort ekdum real tha. Is week: {week}/{weekTarget}."
   },
   {
    "t": "Damn, look at that",
-   "b": "Another gym day logged. Now at {week} this week, target {weekTarget}. Do your sets, then go home proud."
+   "b": "Ek aur gym day logged. Ab is week {week}, target {weekTarget}. Apne sets lagao aur proud hoke ghar jao."
   },
   {
-   "t": "Commentary box goes nuts",
-   "b": "\"He's done it again! The consistency is unreal!\" Gym days this month: {month}. Nobody can sit down."
+   "t": "Commentary box mein shor",
+   "b": "\"Bande ne phir se kar diya! Consistency unreal hai!\" Is month ke gym days: {month}. Koi apni seat pe nahi baith pa raha."
   },
   {
-   "t": "That's a wrap on excuses",
-   "b": "Whatever tried to stop you today, it lost. Week tally now {week}/{weekTarget}."
+   "t": "Bahaane khatam, kaam shuru",
+   "b": "Aaj tumhe rokne ke liye jo bhi aaya tha, woh haar gaya. Week ka tally ab {week}/{weekTarget}."
   },
   {
    "t": "Week progress bar",
-   "b": "[{week}/{weekTarget}] and filling up. You're the one loading it, one session at a time."
+   "b": "[{week}/{weekTarget}] aur bhar raha hai. Tum hi isko load kar rahe ho, ek ek session karke."
   },
   {
-   "t": "Hat-trick watch",
-   "b": "Target is {weekTarget} a week and you're on {week}. Every ball you bowl counts toward the hat-trick."
+   "t": "Hat-trick watch 🏏",
+   "b": "Target hai {weekTarget} a week aur tu hai {week} pe. Har ek workout hai hat-trick ke liye!"
   },
   {
-   "t": "+1 pun incoming",
-   "b": "You're officially plus-one-derful. Sorry. But also: {month} this month. Not sorry about that."
+   "t": "+1 pun incoming 🤡",
+   "b": "Tu officially plus-one-derful hai. Sorry yaar! But {month} ho gaye is month. Uske liye not sorry."
   },
   {
-   "t": "Gym days this month: {month}",
-   "b": "Write that number down. Next month, beat it. That's the only competition that matters."
+   "t": "Gym days this month: {month} 📊",
+   "b": "Yeh number yaad rakh. Next month isko beat karna hai. Sirf ishi se competition hai bhai."
   },
   {
    "t": "Clap clap clap 👏",
-   "b": "Standing ovation from the app. You made it in. Weekly streak sitting at {streak}. Keep it standing."
+   "b": "App ki taraf se standing ovation! Weekly streak apni {streak} pe hai. Isko girne mat de."
   },
   {
-   "t": "Logged and loaded",
-   "b": "Session counted. Now go load the stack. This week: {week} of {weekTarget}."
+   "t": "Logged and loaded 💪",
+   "b": "Session count ho gaya. Ab jaake weights utha. Is week: {week} of {weekTarget}."
   },
   {
-   "t": "The streak says thanks",
-   "b": "It was nervous for a sec. Now it's chilling. Weekly streak: {streak}. Feed it again next session."
+   "t": "Streak bol rahi hai thanks 🙏",
+   "b": "Thodi der ke liye darr gayi thi, ab chill hai. Weekly streak: {streak}. Next session mein aur feed kar."
   },
   {
-   "t": "You vs the old pattern",
-   "b": "Today's score: You 1, Old Pattern 0. Season tally this month: {month}. Running away with it."
+   "t": "You vs old lazy you ⚡",
+   "b": "Aaj ka score: You 1, Old Lazy You 0. Is month ka total: {month}. Full domination!"
   },
   {
-   "t": "Hell of a habit you're building",
-   "b": "Month: {month}. Week: {week}/{weekTarget}. This isn't motivation anymore, it's who you are."
+   "t": "Sahi aadat daal raha hai tu 🔥",
+   "b": "Month: {month}. Week: {week}/{weekTarget}. Yeh ab motivation nahi, teri aadat ban chuki hai."
   },
   {
-   "t": "Ring the bell, bhai",
-   "b": "Gym day logged. If Cult had a bell for this, you'd be ringing it. Month: {month}."
+   "t": "Ring the bell, bhai 🔔",
+   "b": "Gym day logged! Agar yahan bell hoti toh tu hi baja raha hota. Month: {month}."
   },
   {
    "t": "Certified gym guy 📜",
-   "b": "Official certificate of attendance issued. Valid today only. Renew next session. Week: {week}/{weekTarget}."
+   "b": "Attendance ka official certificate mil gaya. Valid sirf aaj ke liye. Week: {week}/{weekTarget}."
   },
   {
-   "t": "Delhi traffic: 0. You: 1",
-   "b": "Made it through the roads and the excuses. Gym days this month: {month}."
+   "t": "Delhi traffic: 0. You: 1 🚗",
+   "b": "Traffic aur saare excuses ko hara ke aa gaya gym. Gym days this month: {month}."
   },
   {
-   "t": "That +1 hits different",
-   "b": "Small number, big meaning. You're at {week}/{weekTarget} this week and climbing."
+   "t": "Woh +1 hits different ✨",
+   "b": "Chota number, bada impact. Tu {week}/{weekTarget} pe hai is week aur upar jaa raha hai."
   },
   {
    "t": "Chai's on me (metaphorically) ☕",
-   "b": "Celebrate later with a post-workout chai, less sugar. You've earned it. Month count: {month}."
+   "b": "Post-workout chai se celebrate kar, kam sugar ke saath. Month count: {month}."
   },
   {
-   "t": "Ekdum solid",
-   "b": "Logged, counted, celebrated. Weekly streak: {streak}. This is what not quitting looks like."
+   "t": "Ekdum solid bhai 💯",
+   "b": "Logged, counted, celebrated! Weekly streak: {streak}. Yeh hota hai asli consistency."
   },
   {
-   "t": "Stats don't lie",
-   "b": "Week: {week}/{weekTarget}. Month: {month}. Streak: {streak}. December 2027 is built from numbers like these."
+   "t": "Stats kabhi jhooth nahi bolte 📈",
+   "b": "Week: {week}/{weekTarget}. Month: {month}. Streak: {streak}. Future aise hi banta hai."
   },
   {
-   "t": "Rare sighting: consistency 📈",
-   "b": "Spotted at Cult Rajouri Garden. Experts say it's becoming common. Gym days this month: {month}."
+   "t": "Rare sighting: consistency 🎯",
+   "b": "Spotted at Cult! Experts bol rahe hain ab yeh aam baat ho gayi hai. Gym days this month: {month}."
   },
   {
-   "t": "The door rep: completed",
-   "b": "The hardest rep of the day is done. Everything after is bonus. Week: {week}/{weekTarget}."
+   "t": "The door rep: completed 🚪",
+   "b": "Din ka sabse mushkil rep done. Baaki sab toh bonus hai. Week: {week}/{weekTarget}."
   },
   {
-   "t": "Shit just got consistent",
-   "b": "Look at you, logging days like it's nothing. Month total: {month}. Keep it boring and regular."
+   "t": "Shit just got consistent 😎",
+   "b": "Dekh le bhai, aaram se days log kar raha hai. Month total: {month}. Aise hi chalaate jaa."
   },
   {
-   "t": "Victory lap? After the sets",
-   "b": "First do the workout you came for. Then take a lap of honour. Week: {week}/{weekTarget}."
+   "t": "Victory lap? After the sets 🏃‍♂️",
+   "b": "Pehle workout khatam kar, phir hero waali lap maariyo. Week: {week}/{weekTarget}."
   },
   {
-   "t": "High five through the screen ✋",
-   "b": "Consider it delivered. Gym days this month: {month}. Next high five, next session."
+   "t": "High five through screen ✋",
+   "b": "Le high five deliver ho gaya! Gym days this month: {month}. Agla high five agle session mein."
   },
   {
-   "t": "Brick by brick",
-   "b": "Each check-in is a brick. Gym days this month: {month}. The building's getting tall."
+   "t": "Brick by brick 🧱",
+   "b": "Har check-in ek eent hai. Gym days this month: {month}. Building strong ban rahi hai."
   },
   {
-   "t": "Weekly streak: {streak}",
-   "b": "Every week you hit {weekTarget}, that number grows. Don't let it break this week."
+   "t": "Weekly streak: {streak} 🔥",
+   "b": "Har week jab {weekTarget} hit karega, yeh number badhega. Is week tutne mat dena."
   },
   {
-   "t": "Your coach just smiled",
-   "b": "Probably. Logged sessions make coaches happy. This week: {week} out of {weekTarget}."
+   "t": "Coach ka smile guaranteed hai 😊",
+   "b": "Pakka! Logged sessions dekh ke coach khush ho jaate hain. This week: {week} out of {weekTarget}."
   },
   {
-   "t": "Bas, that's the spirit",
-   "b": "Showed up, checked in, no fuss. Gym days this month: {month}. Now go enjoy the pump."
+   "t": "Bas, yahi spirit chahiye 🚀",
+   "b": "Aaya, check-in kiya, no bakwas. Gym days this month: {month}. Jaa ke pump enjoy kar."
   },
   {
    "t": "Party in the app 🎉",
-   "b": "Confetti for one more session. Week: {week}/{weekTarget}. Month: {month}. Dance later, lift now."
+   "b": "Ek aur session ke liye confetti! Week: {week}/{weekTarget}. Month: {month}. Naach baad mein, lift pehle."
   },
   {
-   "t": "Bonus point unlocked",
-   "b": "For showing up when skipping was easier. +1 discipline. This week: {week}/{weekTarget}."
+   "t": "Bonus point unlocked 🔥",
+   "b": "Jab skip karna easy tha tab bhi gym aya! +1 discipline. This week: {week}/{weekTarget}. 💪"
   }
  ],
  "gap": [
   {
-   "t": "Day {since}. Today breaks it.",
-   "b": "{name}, the gap is the enemy, not you. One session today, even 30 minutes, and the gap is over."
+   "t": "Day {since}. Todays the day.",
+   "b": "{name}, gap enemy hai, tu nahi. Aaj bas 30 minutes workout kar, gap khatam."
   },
   {
-   "t": "{since} days. Let's end it.",
-   "b": "No guilt, no lecture. Just a plan: Cult today, 30 minutes, any machines you like. Gap closed."
+   "t": "{since} days. Khatam karte hain.",
+   "b": "Koi guilt nahi. Simple plan: aaj Cult, 30 minutes, jo man kare wo machines. Gap closed."
   },
   {
    "t": "Real talk, bhai",
-   "b": "It's been {since} days. You know this pattern and how it ends if we let it run. Today we don't let it."
+   "b": "{since} days ho gaye. Tujhe pata hai ye pattern kahan jaata hai. Aaj rukne ka nahi."
   },
   {
-   "t": "The gap is getting comfy",
-   "b": "{since} days and it's put its feet up on your sofa. Kick it out tonight with a short session."
+   "t": "Gap bada comfy ho raha hai",
+   "b": "{since} days se sofa pe pair pasare baitha hai. Aaj raat short session se bahar nikal usko."
   },
   {
-   "t": "30 minutes counts. Fully.",
-   "b": "No need for a perfect comeback. Walk in, do 3 machines, walk out. That's a restart, and it counts."
+   "t": "30 minutes count hote hain. Fully.",
+   "b": "Perfect comeback ki need nahi. Andar ja, 3 machines kar, wapas aa ja. Restart count hoga."
   },
   {
-   "t": "No guilt. Just go.",
-   "b": "Days off happen. Staying off is a choice. Choose a 30-minute session today, {name}."
+   "t": "No guilt. Bas ja.",
+   "b": "Break aate hain. But dur rehna choice hai. Aaj 30 minutes ka session pakad, {name}."
   },
   {
-   "t": "This is the danger line",
-   "b": "4 days is where the old pattern used to swallow whole months. You're at {since}. Draw the line today."
+   "t": "Yeh danger line hai",
+   "b": "4 days matlab purana pattern poore mahine kha jata tha. Tu {since} pe hai. Line draw kar aaj."
   },
   {
-   "t": "Breaking: gap to end tonight 📰",
-   "b": "Reports say {name} will hit Cult this evening, ending a {since}-day break. Make the news true."
+   "t": "Breaking: gap end tonight 📰",
+   "b": "News hai ki {name} aaj evening Cult ja raha hai, {since}-day break todne. Prove them right."
   },
   {
-   "t": "Hey. I'm not mad.",
-   "b": "Just here to say the gym door still opens. It's been {since} days. 30 minutes tonight resets everything."
+   "t": "Hey. Main gussa nahi hoon.",
+   "b": "Bas yaad dilane aaya ki gym ka door abhi bhi khula hai. {since} days ho gaye. 30 mins sab reset karega."
   },
   {
    "t": "Restart > perfect start",
-   "b": "Don't wait for Monday or for motivation. A short, easy session today beats a perfect plan next week."
+   "b": "Monday ya motivation ka wait mat kar. Aaj ka chhota session next week ke perfect plan se better hai."
   },
   {
    "t": "Damn, {since} days, yaar",
-   "b": "Okay. It happened. Now it ends. Pack the bag this morning so tonight is automatic."
+   "b": "Chal jo hua so hua. Ab end karte hain. Subah hi bag pack kar le taki raat ko automatic gym jaye."
   },
   {
-   "t": "The comeback starts small",
-   "b": "Not a 90-minute warrior session. 30 minutes, light weights. Just break the run of missing, {name}."
+   "t": "Comeback chhota hi hota hai",
+   "b": "90-minute warrior session nahi. 30 minutes, light weights. Yeh miss karne ka streak tod, {name}."
   },
   {
    "t": "Morning plan, {name}",
-   "b": "10 AM: read this. Lunch: protein. Evening: Cult for 30 minutes. Night: sleep proud. Gap over."
+   "b": "10 AM: padh liya. Lunch: protein. Evening: Cult 30 minutes. Night: sleep proud. Gap over."
   },
   {
-   "t": "You've beaten this before",
-   "b": "Every session you've logged was a gap you closed. {since} days is just one more to close. Tonight."
+   "t": "Tu pehle bhi hara chuka hai",
+   "b": "Har logged session ek gap tha jo tune close kiya. {since} days bas ek aur hai. Aaj raat."
   },
   {
-   "t": "Don't let it hit a week",
-   "b": "{since} days now. The longer the gap runs, the louder the excuses get. Quiet them today."
+   "t": "Hafte tak mat jane de",
+   "b": "{since} days ho gaye. Jitna lamba gap hoga, excuses utne loud honge. Aaj chup kara de unhe."
   },
   {
-   "t": "Today matters most",
-   "b": "Day {since} feels heavier than day 1 ever did. That's exactly why today counts. Short session, big win."
+   "t": "Aaj matter karta hai",
+   "b": "Day {since} zyada heavy lag raha hai. Isiliye aaj important hai. Chhota session, bada win."
   },
   {
-   "t": "Pack the bag at 10 AM",
-   "b": "Right now, while you're reading this. Bag by the door means the decision's made. Gym this evening."
+   "t": "10 AM pe bag pack kar",
+   "b": "Abhi, jab padh raha hai. Door ke paas bag matlab decision done. Aaj sham gym."
   },
   {
-   "t": "Your coach hasn't given up",
-   "b": "Neither has this app. Neither should you, {name}. {since} days off, one session to fix it."
+   "t": "Coach ne haar nahi mani",
+   "b": "Na is app ne. Tujhe bhi nahi manni, {name}. {since} days off, ek session sab theek kar dega."
   },
   {
    "t": "Shit happens. Gaps end.",
-   "b": "Work, tiredness, life. Fine. Now it ends with one walk into Cult today, even a 30-minute one."
+   "b": "Work, thakan, life. Thik hai. Ab bas aaj Cult me ek walk se khatam karo, 30 mins bhi chalega."
   },
   {
    "t": "Old pattern alert 🚨",
-   "b": "This is how the long breaks always started. You can see it now, and that's the difference. Go today, {name}."
+   "b": "Lambe breaks aise hi shuru hote hain. Ab tu dekh sakta hai, yhi farak hai. Ja aaj, {name}."
   },
   {
-   "t": "Lower the bar, then step over it",
-   "b": "Forget the full workout. Commit to 20 minutes on the machines. You'll probably stay longer. Either way, it counts."
+   "t": "Bar low kar, step over kar",
+   "b": "Full workout bhul ja. 20 minutes machines pe fix kar. Shayad tu zyada ruk jaye. Kuch bhi ho, count hoga."
   },
   {
-   "t": "The gym didn't go anywhere",
-   "b": "Same machines, same front desk, same spot. It's been {since} days. Walk back in like you never left."
+   "t": "Gym kahin nahi gaya",
+   "b": "Wahi machines, wahi front desk, wahi spot. {since} days ho gaye. Aise wapas ja jaise kabhi gaya hi na ho."
   },
   {
    "t": "Restart menu 📋",
-   "b": "5 minutes on the treadmill, 3 machines, 2 sets each, a stretch, leave. 30 minutes. That's today's whole job."
+   "b": "5 mins treadmill, 3 machines, 2 sets each, stretch, bye. 30 mins. Aaj ka kaam khatam."
   },
   {
-   "t": "No shame. Only next steps.",
-   "b": "{since} days doesn't define you. What you do this evening does. Cult, today, any length."
+   "t": "No shame. Sirf next steps.",
+   "b": "{since} days define nahi karte tujhe. Aaj sham kya karega wo karta hai. Cult, aaj, kitna bhi time."
   },
   {
    "t": "Gap killer mission 🎯",
-   "b": "Objective: one check-in at Cult before midnight. Difficulty: just the door. Reward: gap destroyed."
+   "b": "Goal: midnight se pehle Cult me check-in. Difficulty: bas darwaza cross karna. Reward: gap destroyed."
   },
   {
-   "t": "Momentum is waiting",
-   "b": "It's not gone. It's waiting for one push. One session tonight and it starts rolling again, {name}."
+   "t": "Momentum wait kar raha hai",
+   "b": "Kahi gaya nahi hai, bas ek push ki der hai. Aaj raat ek session aur baat set, {name}."
   },
   {
-   "t": "Text from your future self",
-   "b": "\"Thanks for going on day {since}. That's when it really changed.\" Make him right."
+   "t": "Future self ka message",
+   "b": "\"Day {since} pe jaane ke liye shukriya. Wahi se game badla tha.\" Usse galat mat prove hone dena."
   },
   {
-   "t": "Let's make today boring",
-   "b": "Boring in the best way: work, gym for 30, dinner, sleep. Boring days are what end gaps."
+   "t": "Aaj ka din boring banate hain",
+   "b": "Boring matlab best: kaam, 30 min gym, dinner aur sleep. Aise din hi gaps khatam karte hain."
   },
   {
-   "t": "Be honest for 10 seconds",
-   "b": "Is there a real reason not to go today? If not, you already know the answer. Tonight, Cult."
+   "t": "10 second ke liye honest ho ja",
+   "b": "Koi solid reason hai na jaane ka? Nahi hai toh answer pata hai. Aaj raat, Cult."
   },
   {
-   "t": "Hell no, not another day",
-   "b": "{since} days is enough. Tomorrow is not the plan. Today is. 30 minutes counts, {name}."
+   "t": "Hell no, aur gap nahi",
+   "b": "{since} days kaafi hain. Kal ka plan nahi, aaj ka plan hai. 30 minutes bhi matter karte hain, {name}."
   },
   {
    "t": "Same goal, fresh start",
-   "b": "December 2027 is still the target and still very doable. Break the gap today and keep walking."
+   "b": "December 2027 abhi bhi target hai aur ho jayega. Aaj gap todo aur chalte bano."
   },
   {
-   "t": "One session flips the story",
-   "b": "Not a week of perfection. One session turns \"stopped again\" into \"came back fast\". Today."
+   "t": "Ek session poori script badal dega",
+   "b": "Poora week perfect nahi chahiye. Bas ek session \"phir ruk gaya\" ko \"jaldi wapas aa gaya\" bana dega. Aaj."
   },
   {
    "t": "Kya hua, bhai?",
-   "b": "Whatever it was, it's okay. It's been {since} days. Do a small session tonight and call it a comeback."
+   "b": "Jo bhi tha, koi baat nahi. {since} days ho gaye hain. Aaj raat chhota session laga aur comeback announce kar."
   },
   {
-   "t": "Comeback auditions tonight",
-   "b": "At Cult Rajouri Garden this evening. Only requirement: show up. The role is yours if you walk in."
+   "t": "Comeback auditions aaj raat",
+   "b": "Cult Rajouri Garden mein. Sirf ek rule: aa jaana. Tu andar aayega toh role tera hi hai."
   },
   {
-   "t": "The gap is lying to you",
-   "b": "It says you've lost it. You haven't. Your body remembers. Give it 30 minutes today and see, {name}."
+   "t": "Gap jhooth bol raha hai",
+   "b": "Bol raha hai ki tu bhool gaya. Aisa kuch nahi hai, body ko sab yaad hai. Aaj 30 min deke dekh, {name}."
   },
   {
-   "t": "Tonight counts double",
-   "b": "Breaking a {since}-day gap is worth more than a regular session. Biggest win of the month is on the table."
+   "t": "Aaj raat ka double fayda",
+   "b": "{since}-day ka gap todna normal workout se bada hai. Mahine ki sabse badi jeet table par hai."
   }
  ]
 }
