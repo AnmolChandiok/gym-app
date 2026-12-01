@@ -82,6 +82,96 @@ const runUrl = (action) => `scriptable:///run/${encodeURIComponent(Script.name()
 
 // ---------- drawing helpers ----------
 
+// ---------- look ----------
+
+/** Deep green glass background, a little lighter at the top-left like light falling on it. */
+function backdrop(w, tone = "green") {
+  const g = new LinearGradient();
+  g.colors =
+    tone === "lime"
+      ? [new Color("#2F6B4A"), new Color("#123A2A"), new Color("#0C1F17")]
+      : tone === "focus"
+        ? [new Color("#2A2F45"), new Color("#161A28"), new Color("#0D0F17")]
+        : [new Color("#21392D"), new Color("#132019"), new Color("#0B110E")];
+  g.locations = [0, 0.55, 1];
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(1, 1);
+  w.backgroundGradient = g;
+}
+
+/** Apple-style activity rings: protein (lime) outside, water (mint), steps (peach) inside. */
+function rings(values, size) {
+  const colors = [C.lime, C.mint, C.peach];
+  const width = Math.round(size * 0.12);
+  const gap = Math.round(size * 0.025);
+  const dc = new DrawContext();
+  dc.size = new Size(size, size);
+  dc.opaque = false;
+  dc.respectScreenScale = true;
+  const cx = size / 2;
+  values.forEach((value, i) => {
+    const r = size / 2 - width / 2 - i * (width + gap);
+    const arc = (from, to, col) => {
+      const p = new Path();
+      const steps = Math.max(2, Math.ceil((to - from) * 120));
+      for (let k = 0; k <= steps; k++) {
+        const a = -Math.PI / 2 + (from + ((to - from) * k) / steps) * Math.PI * 2;
+        const pt = new Point(cx + r * Math.cos(a), cx + r * Math.sin(a));
+        if (k === 0) p.move(pt);
+        else p.addLine(pt);
+      }
+      dc.addPath(p);
+      dc.setStrokeColor(col);
+      dc.setLineWidth(width);
+      dc.strokePath();
+    };
+    const base = colors[i];
+    arc(0, 1, new Color(base.hex, 0.18));
+    const v = Math.max(0, Math.min(1, value));
+    if (v > 0.004) {
+      arc(0, v, base);
+      // round caps
+      for (const t of [0, v]) {
+        const a = -Math.PI / 2 + t * Math.PI * 2;
+        const cap = new Path();
+        cap.addEllipse(new Rect(cx + r * Math.cos(a) - width / 2, cx + r * Math.sin(a) - width / 2, width, width));
+        dc.addPath(cap);
+        dc.setFillColor(base);
+        dc.fillPath();
+      }
+    } else {
+      // a dot at 12 o'clock so an empty ring still looks intentional
+      const cap = new Path();
+      cap.addEllipse(new Rect(cx - width / 2, cx - r - width / 2, width, width));
+      dc.addPath(cap);
+      dc.setFillColor(new Color(base.hex, 0.55));
+      dc.fillPath();
+    }
+  });
+  return dc.getImage();
+}
+
+function bar(value, w, h, color, track) {
+  const dc = new DrawContext();
+  dc.size = new Size(w, h);
+  dc.opaque = false;
+  dc.respectScreenScale = true;
+  const bg = new Path();
+  bg.addRoundedRect(new Rect(0, 0, w, h), h / 2, h / 2);
+  dc.addPath(bg);
+  dc.setFillColor(track);
+  dc.fillPath();
+  const v = Math.max(0, Math.min(1, value));
+  if (v > 0) {
+    const fg = new Path();
+    fg.addRoundedRect(new Rect(0, 0, Math.max(h, w * v), h), h / 2, h / 2);
+    dc.addPath(fg);
+    dc.setFillColor(color);
+    dc.fillPath();
+  }
+  return dc.getImage();
+}
+
 function ring(value, size, color, track, width) {
   const dc = new DrawContext();
   dc.size = new Size(size, size);
@@ -109,65 +199,17 @@ function ring(value, size, color, track, width) {
   return dc.getImage();
 }
 
-function bar(value, w, h, color, track) {
-  const dc = new DrawContext();
-  dc.size = new Size(w, h);
-  dc.opaque = false;
-  dc.respectScreenScale = true;
-  const bg = new Path();
-  bg.addRoundedRect(new Rect(0, 0, w, h), h / 2, h / 2);
-  dc.addPath(bg);
-  dc.setFillColor(track);
-  dc.fillPath();
-  const v = Math.max(0, Math.min(1, value));
-  if (v > 0) {
-    const fg = new Path();
-    fg.addRoundedRect(new Rect(0, 0, Math.max(h, w * v), h), h / 2, h / 2);
-    dc.addPath(fg);
-    dc.setFillColor(color);
-    dc.fillPath();
-  }
-  return dc.getImage();
-}
-
-/** This week Mon..Sun as dots: filled = went to the gym, ring = today. */
-function weekDots(week, dot, gap) {
-  const n = 7;
-  const dc = new DrawContext();
-  dc.size = new Size(n * dot + (n - 1) * gap, dot);
-  dc.opaque = false;
-  dc.respectScreenScale = true;
-  week.forEach((d, i) => {
-    const x = i * (dot + gap);
-    const p = new Path();
-    p.addRoundedRect(new Rect(x, 0, dot, dot), dot / 2, dot / 2);
-    dc.addPath(p);
-    if (d.gym) {
-      dc.setFillColor(C.lime);
-      dc.fillPath();
-    } else {
-      dc.setFillColor(d.future ? new Color("#FFFFFF", 0.06) : C.track);
-      dc.fillPath();
-    }
-    if (d.today) {
-      const o = new Path();
-      o.addRoundedRect(new Rect(x + 1, 1, dot - 2, dot - 2), dot / 2 - 1, dot / 2 - 1);
-      dc.addPath(o);
-      dc.setStrokeColor(d.gym ? C.ink : C.white);
-      dc.setLineWidth(2);
-      dc.strokePath();
-    }
-  });
-  return dc.getImage();
-}
-
 // Scriptable centres anything added straight to the widget: put such items in their own row.
 const isWidget = (p) => typeof p.layoutVertically !== "function";
 
 function text(stack, s, size, color, weight = "regular") {
   const host = isWidget(stack) ? stack.addStack() : stack;
   const t = host.addText(String(s));
-  t.font = weight === "bold" ? Font.boldRoundedSystemFont(size) : weight === "semibold" ? Font.semiboldRoundedSystemFont(size) : Font.mediumRoundedSystemFont(size);
+  t.font =
+    weight === "heavy" ? Font.heavyRoundedSystemFont(size)
+    : weight === "bold" ? Font.boldRoundedSystemFont(size)
+    : weight === "semibold" ? Font.semiboldRoundedSystemFont(size)
+    : Font.mediumRoundedSystemFont(size);
   t.textColor = color;
   t.lineLimit = 1;
   t.minimumScaleFactor = 0.6;
@@ -181,45 +223,100 @@ function image(stack, img, w, h) {
   if (host !== stack) host.addSpacer();
 }
 
+/** A native iOS SF Symbol, tinted. */
+function sym(stack, name, size, color) {
+  const s = SFSymbol.named(name);
+  if (!s) return;
+  s.applyFont(Font.semiboldSystemFont(size));
+  const i = stack.addImage(s.image);
+  i.imageSize = new Size(size, size);
+  i.tintColor = color;
+}
+
 function row(parent) {
   const r = parent.addStack();
   r.centerAlignContent();
   return r;
 }
 
-/** A rounded pill; with an action it becomes a button (medium/large widgets). */
-function pill(parent, label, { action, bg = C.card, color = C.white, size = 11 } = {}) {
+/** Glass card: faint white fill + hairline border. */
+function glass(stack, radius = 16) {
+  stack.backgroundColor = new Color("#FFFFFF", 0.07);
+  stack.borderColor = new Color("#FFFFFF", 0.1);
+  stack.borderWidth = 1;
+  stack.cornerRadius = radius;
+}
+
+/** A button: SF Symbol + label in a capsule. Taps run the action (medium/large widgets). */
+function button(parent, symbol, label, action, { primary = false, size = 11 } = {}) {
   const p = parent.addStack();
-  p.backgroundColor = bg;
-  p.cornerRadius = 11;
-  p.setPadding(5, 7, 5, 7);
+  p.cornerRadius = 13;
+  p.setPadding(6, 8, 6, 9);
   p.centerAlignContent();
-  text(p, label, size, color, "semibold");
+  if (primary) p.backgroundColor = C.lime;
+  else glass(p, 13);
+  sym(p, symbol, size, primary ? C.ink : C.white);
+  p.addSpacer(4);
+  text(p, label, size, primary ? C.ink : C.white, "semibold");
   if (action) p.url = runUrl(action);
   return p;
 }
 
+/** This week as seven capsules with the day letter; filled lime = went to the gym. */
+function weekStrip(parent, week, w, h) {
+  const s = parent.addStack();
+  s.centerAlignContent();
+  (week || []).forEach((d, i) => {
+    const c = s.addStack();
+    c.size = new Size(w, h);
+    c.cornerRadius = h / 2;
+    c.centerAlignContent();
+    if (d.gym) c.backgroundColor = C.lime;
+    else c.backgroundColor = new Color("#FFFFFF", d.future ? 0.05 : 0.1);
+    if (d.today && !d.gym) {
+      c.borderColor = C.white;
+      c.borderWidth = 1.5;
+    }
+    c.addSpacer();
+    text(c, d.d, Math.round(h * 0.5), d.gym ? C.ink : d.today ? C.white : d.future ? C.faint : C.dim, "bold");
+    c.addSpacer();
+    if (i < 6) s.addSpacer(Math.max(3, Math.round(w * 0.22)));
+  });
+  return s;
+}
+
 const fmtK = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
+const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
 
 function gymStatus(d) {
-  if (d.atGym) return { big: "At Cult", sub: d.atGymMinutesLeft ? `logs in ${d.atGymMinutesLeft} min` : "logging…", color: C.lime };
-  if (d.gymToday) return { big: "Gym ✓", sub: `${d.gymDaysThisWeek}/${d.gymPerWeek} this week`, color: C.lime };
-  if (d.gymDayToday) return { big: "Go today", sub: `Day ${d.nextDay} · ${d.nextDayTitle}`, color: C.white };
-  return { big: "Rest day", sub: d.nextGym ? `Next: ${d.nextGym.title.replace("Gym · ", "")} ${dayName(d.nextGym.date)}` : "Recover well", color: C.white };
+  if (d.atGym) return { big: "At Cult", sub: d.atGymMinutesLeft ? `Logs in ${d.atGymMinutesLeft} min` : "Logging…", symbol: "figure.strengthtraining.traditional", color: C.lime };
+  if (d.gymToday) return { big: "Gym done", sub: `${d.gymDaysThisWeek} of ${d.gymPerWeek} this week`, symbol: "checkmark.seal.fill", color: C.lime };
+  if (d.gymDayToday) return { big: "Go today", sub: `Day ${d.nextDay} · ${d.nextDayTitle}`, symbol: "dumbbell.fill", color: C.white };
+  return { big: "Rest day", sub: d.nextGym ? `Next: ${d.nextGym.title.replace("Gym · ", "")}, ${dayName(d.nextGym.date)}` : "Recover well", symbol: "moon.zzz.fill", color: C.white };
 }
-const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
-const gapLine = (d) => (d.daysSinceGym === null ? "No gym days yet" : d.gymToday ? "Logged today" : d.daysSinceGym === 1 ? "Last gym: yesterday" : `Last gym: ${d.daysSinceGym} days ago`);
-const EAT = { clean: ["Clean ✓", C.lime], off: ["Off plan", C.peach], cheat: ["Cheat meal", C.peach] };
+const EAT = { clean: ["Clean", "checkmark.circle.fill", C.lime], off: ["Off plan", "xmark.circle.fill", C.peach], cheat: ["Cheat", "flame.fill", C.peach] };
 
-function metricRow(parent, label, value, target, unit, color, w) {
-  const r = parent.addStack();
-  r.layoutVertically();
-  const head = r.addStack();
-  text(head, label, 11, C.dim, "semibold");
-  head.addSpacer();
-  text(head, `${value}/${target}${unit}`, 11, C.white, "semibold");
-  r.addSpacer(3);
-  image(r, bar(target ? value / target : 0, w, 6, color, C.track), w, 6);
+function focusInfo(d) {
+  const f = d.focus || { days: 0, best: 0, urges: 0, next: 1, progress: 0 };
+  const line = f.days === 0 ? "Day 0 · fresh start" : `${f.next - f.days} to day ${f.next}`;
+  return { ...f, line, urges: `${f.urges} ${f.urges === 1 ? "urge" : "urges"} beaten` };
+}
+
+/** "0/160 g" style with the first number bright. */
+function stat(parent, symbol, color, value, target, unit, label) {
+  const s = parent.addStack();
+  s.layoutVertically();
+  const top = s.addStack();
+  top.centerAlignContent();
+  sym(top, symbol, 11, color);
+  top.addSpacer(4);
+  text(top, label, 10, C.dim, "semibold");
+  s.addSpacer(2);
+  const v = s.addStack();
+  v.bottomAlignContent();
+  text(v, value, 17, C.white, "bold");
+  text(v, `/${target}${unit}`, 11, C.dim, "semibold");
+  return s;
 }
 
 // ---------- layouts ----------
@@ -227,10 +324,14 @@ function metricRow(parent, label, value, target, unit, color, w) {
 function errorWidget(msg) {
   const w = new ListWidget();
   w.url = APP;
-  w.backgroundColor = C.bg;
-  text(w, "Gym", 15, C.lime, "bold");
-  w.addSpacer(6);
-  const t = text(w, msg, 12, C.white);
+  backdrop(w);
+  const h = row(w);
+  sym(h, "dumbbell.fill", 14, C.lime);
+  h.addSpacer(6);
+  text(h, "Gym", 15, C.lime, "bold");
+  h.addSpacer();
+  w.addSpacer(8);
+  const t = text(w, msg, 12, C.white, "semibold");
   t.lineLimit = 4;
   return w;
 }
@@ -238,118 +339,120 @@ function errorWidget(msg) {
 function smallGym(d) {
   const w = new ListWidget();
   const g = gymStatus(d);
-  w.backgroundColor = d.gymToday ? C.forest : C.bg;
-  w.setPadding(14, 14, 12, 14);
+  backdrop(w, d.gymToday ? "lime" : "green");
+  w.setPadding(14, 14, 14, 14);
   const top = row(w);
-  text(top, "GYM", 11, C.lime, "bold");
+  sym(top, g.symbol, 15, C.lime);
   top.addSpacer();
-  text(top, `${d.gymDaysThisWeek}/${d.gymPerWeek} wk`, 11, C.dim, "semibold");
-  w.addSpacer(8);
-  image(w, weekDots(d.week || [], 14, 5), 128, 14);
+  text(top, `${d.gymDaysThisWeek}/${d.gymPerWeek}`, 12, C.dim, "bold");
   w.addSpacer();
-  text(w, g.big, 24, g.color, "bold");
+  text(w, g.big, 24, g.color, "heavy");
   text(w, g.sub, 11, C.dim, "semibold");
-  w.addSpacer(8);
-  image(w, bar(d.protein / d.proteinTarget, 142, 6, C.lime, C.track), 142, 6);
-  w.addSpacer(3);
-  text(w, `${d.protein}/${d.proteinTarget} g protein`, 10, C.dim, "semibold");
+  w.addSpacer(10);
+  weekStrip(w, d.week, 15, 15);
   return w;
 }
 
 function smallFood(d) {
   const w = new ListWidget();
-  w.backgroundColor = C.bg;
-  w.setPadding(14, 14, 12, 14);
+  backdrop(w);
+  w.setPadding(14, 14, 14, 14);
   const top = row(w);
-  text(top, "PROTEIN", 11, C.lime, "bold");
+  const ringBox = top.addStack();
+  ringBox.size = new Size(54, 54);
+  ringBox.backgroundImage = ring(d.protein / d.proteinTarget, 54, C.lime, new Color(C.lime.hex, 0.18), 7);
+  ringBox.centerAlignContent();
+  sym(ringBox, "fork.knife", 16, C.lime);
+  top.addSpacer(10);
+  const t = top.addStack();
+  t.layoutVertically();
+  text(t, d.protein, 26, C.white, "heavy");
+  text(t, `of ${d.proteinTarget} g`, 11, C.dim, "semibold");
   top.addSpacer();
-  text(top, `${fmtK(d.kcal)} kcal`, 11, C.dim, "semibold");
-  w.addSpacer(6);
-  const big = row(w);
-  text(big, d.protein, 32, C.white, "bold");
-  big.addSpacer(3);
-  text(big, `/${d.proteinTarget} g`, 13, C.dim, "semibold");
-  big.addSpacer();
-  image(w, bar(d.protein / d.proteinTarget, 142, 6, C.lime, C.track), 142, 6);
-  w.addSpacer(8);
+  w.addSpacer();
   const items = d.food || [];
-  if (!items.length) text(w, "Nothing logged yet", 11, C.faint, "semibold");
-  items.slice(0, 3).forEach((f) => {
+  if (!items.length) text(w, "Nothing yet today", 11, C.faint, "semibold");
+  items.slice(0, 2).forEach((f) => {
     const r = row(w);
     text(r, f.name, 11, C.dim, "semibold");
     r.addSpacer();
-    text(r, `${f.protein} g`, 11, C.white, "semibold");
+    text(r, `${f.protein}g`, 11, C.white, "bold");
   });
-  w.addSpacer();
   return w;
 }
 
 function smallFocus(d) {
   const w = new ListWidget();
-  const f = d.focus || { days: 0, best: 0, urges: 0, next: 1, progress: 0 };
-  w.backgroundColor = C.bg;
-  w.setPadding(14, 14, 12, 14);
-  text(w, "🔒 MIND CONTROL", 10, C.lime, "bold");
+  const f = focusInfo(d);
+  backdrop(w, "focus");
+  w.setPadding(14, 14, 14, 14);
+  const top = row(w);
+  sym(top, "lock.fill", 13, C.lime);
+  top.addSpacer(5);
+  text(top, "MIND CONTROL", 10, C.lime, "bold");
+  top.addSpacer();
   w.addSpacer();
   const big = row(w);
-  text(big, f.days, 40, C.white, "bold");
+  text(big, f.days, 44, C.white, "heavy");
   big.addSpacer(4);
-  text(big, f.days === 1 ? "day" : "days", 14, C.dim, "semibold");
+  const u = big.addStack();
+  u.layoutVertically();
+  u.addSpacer(14);
+  text(u, f.days === 1 ? "day" : "days", 14, C.dim, "bold");
   big.addSpacer();
   w.addSpacer(6);
-  image(w, bar(f.progress, 142, 6, C.lime, C.track), 142, 6);
-  w.addSpacer(4);
-  text(w, `${f.next - f.days} to ${f.next} · best ${f.best}`, 10, C.dim, "semibold");
-  text(w, `${f.urges} ${f.urges === 1 ? "urge" : "urges"} beaten`, 10, C.dim, "semibold");
+  image(w, bar(f.progress, 140, 6, C.lime, new Color("#FFFFFF", 0.14)), 140, 6);
+  w.addSpacer(5);
+  text(w, f.line, 10, C.dim, "semibold");
   return w;
 }
 
 function medium(d) {
   const w = new ListWidget();
   const g = gymStatus(d);
-  w.backgroundColor = C.bg;
+  backdrop(w, d.gymToday ? "lime" : "green");
   w.setPadding(14, 16, 12, 16);
-  const cols = w.addStack();
-  // left: gym today + week
-  const left = cols.addStack();
+  const top = row(w);
+  // left: today
+  const left = top.addStack();
   left.layoutVertically();
-  text(left, "GYM", 11, C.lime, "bold");
-  left.addSpacer(2);
-  text(left, g.big, 22, g.color, "bold");
-  text(left, g.sub, 10, C.dim, "semibold");
+  const h = left.addStack();
+  h.centerAlignContent();
+  sym(h, g.symbol, 14, C.lime);
+  h.addSpacer(6);
+  text(h, g.big, 21, g.color, "heavy");
+  text(left, g.sub, 11, C.dim, "semibold");
+  left.addSpacer(8);
+  weekStrip(left, d.week, 17, 17);
   left.addSpacer(6);
-  image(left, weekDots(d.week || [], 12, 4), 108, 12);
-  left.addSpacer(4);
-  if (d.focus) text(left, `🔒 ${d.focus.days}d · best ${d.focus.best}`, 10, C.dim, "semibold");
-  cols.addSpacer();
-  // right: today's numbers
-  const right = cols.addStack();
-  right.layoutVertically();
-  right.size = new Size(150, 0);
-  metricRow(right, "Protein", d.protein, d.proteinTarget, "g", C.lime, 150);
-  right.addSpacer(7);
-  metricRow(right, "Water", d.water, d.waterTarget, "L", C.mint, 150);
-  right.addSpacer(7);
-  metricRow(right, "Steps", fmtK(d.steps), fmtK(d.stepsTarget), "", C.peach, 150);
+  const f = focusInfo(d);
+  const fl = left.addStack();
+  fl.centerAlignContent();
+  sym(fl, "lock.fill", 10, C.dim);
+  fl.addSpacer(4);
+  text(fl, `${f.days}d mind control · ${d.protein}/${d.proteinTarget}g`, 10, C.dim, "semibold");
+  top.addSpacer();
+  // right: rings
+  const rb = top.addStack();
+  rb.size = new Size(84, 84);
+  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 84);
   w.addSpacer();
-  // buttons
   const acts = row(w);
-  pill(acts, "💧 +0.5 L", { action: "water" });
+  button(acts, "drop.fill", "+0.5 L", "water");
   acts.addSpacer(5);
-  pill(acts, "🥤 Whey", { action: "whey" });
+  button(acts, "takeoutbag.and.cup.and.straw.fill", "Whey", "whey");
   acts.addSpacer(5);
-  pill(acts, "🥚 Eggs", { action: "eggs" });
-  acts.addSpacer(5);
-  if (d.gymToday) pill(acts, "✓ Gym", { bg: C.lime, color: C.ink });
-  else pill(acts, "Check in", { action: "checkin", bg: C.lime, color: C.ink });
+  button(acts, "circle.fill", "Eggs", "eggs");
   acts.addSpacer();
+  if (d.gymToday) button(acts, "checkmark", "Gym", null, { primary: true });
+  else button(acts, "figure.walk.arrival", "Check in", "checkin", { primary: true });
   return w;
 }
 
 function large(d) {
   const w = new ListWidget();
   const g = gymStatus(d);
-  w.backgroundColor = C.bg;
+  backdrop(w, d.gymToday ? "lime" : "green");
   w.setPadding(16, 16, 14, 16);
 
   // header
@@ -358,122 +461,135 @@ function large(d) {
   text(head, date.toUpperCase(), 11, C.dim, "bold");
   head.addSpacer();
   const e = EAT[d.eating];
-  if (e) pill(head, e[0], { bg: e[1], color: C.ink, size: 10 });
-  else pill(head, "Mark clean", { action: "clean", size: 10 });
-  w.addSpacer(8);
-
-  // gym row
-  const gr = row(w);
-  const gl = gr.addStack();
-  gl.layoutVertically();
-  text(gl, g.big, 24, g.color, "bold");
-  text(gl, g.sub, 11, C.dim, "semibold");
-  gr.addSpacer();
-  const gw = gr.addStack();
-  gw.layoutVertically();
-  image(gw, weekDots(d.week || [], 15, 5), 135, 15);
-  gw.addSpacer(3);
-  const lbl = gw.addStack();
-  (d.week || []).forEach((x, i) => {
-    const s = lbl.addStack();
-    s.size = new Size(i === 6 ? 15 : 20, 0);
-    text(s, x.d, 9, x.today ? C.white : C.faint, "semibold");
-  });
+  if (e) {
+    const chip = head.addStack();
+    chip.backgroundColor = new Color(e[2].hex, 0.18);
+    chip.cornerRadius = 10;
+    chip.setPadding(4, 8, 4, 9);
+    chip.centerAlignContent();
+    sym(chip, e[1], 10, e[2]);
+    chip.addSpacer(4);
+    text(chip, e[0], 10, e[2], "bold");
+  } else button(head, "checkmark", "Mark clean", "clean", { size: 10 });
   w.addSpacer(10);
+
+  // hero: status + week | rings
+  const hero = row(w);
+  const hl = hero.addStack();
+  hl.layoutVertically();
+  const t = hl.addStack();
+  t.centerAlignContent();
+  sym(t, g.symbol, 18, C.lime);
+  t.addSpacer(7);
+  text(t, g.big, 26, g.color, "heavy");
+  text(hl, g.sub, 12, C.dim, "semibold");
+  hl.addSpacer(10);
+  weekStrip(hl, d.week, 20, 20);
+  hero.addSpacer();
+  const rb = hero.addStack();
+  rb.size = new Size(96, 96);
+  rb.backgroundImage = rings([d.protein / d.proteinTarget, d.water / d.waterTarget, d.steps / d.stepsTarget], 96);
+  w.addSpacer(12);
 
   // numbers
   const nums = row(w);
-  const L = nums.addStack();
-  L.layoutVertically();
-  metricRow(L, "Protein", d.protein, d.proteinTarget, " g", C.lime, 150);
-  L.addSpacer(7);
-  metricRow(L, "Water", d.water, d.waterTarget, " L", C.mint, 150);
+  stat(nums, "fork.knife", C.lime, d.protein, d.proteinTarget, "g", "Protein");
   nums.addSpacer();
-  const R = nums.addStack();
-  R.layoutVertically();
-  metricRow(R, "Steps", fmtK(d.steps), fmtK(d.stepsTarget), "", C.peach, 150);
-  R.addSpacer(7);
-  metricRow(R, "Calories", fmtK(d.kcal), fmtK(d.kcalTarget), "", C.white, 150);
-  w.addSpacer(10);
+  stat(nums, "drop.fill", C.mint, d.water, d.waterTarget, "L", "Water");
+  nums.addSpacer();
+  stat(nums, "figure.walk", C.peach, fmtK(d.steps), fmtK(d.stepsTarget), "", "Steps");
+  nums.addSpacer();
+  stat(nums, "flame.fill", C.white, fmtK(d.kcal), fmtK(d.kcalTarget), "", "kcal");
+  w.addSpacer(12);
 
-  // food + mind control side by side
+  // cards: food | mind control
   const mid = row(w);
   const food = mid.addStack();
   food.layoutVertically();
-  food.backgroundColor = C.card;
-  food.cornerRadius = 14;
-  food.setPadding(8, 10, 8, 10);
-  food.size = new Size(158, 78);
-  text(food, "ATE TODAY", 9, C.lime, "bold");
-  food.addSpacer(3);
+  glass(food);
+  food.setPadding(9, 11, 9, 11);
+  food.size = new Size(160, 74);
+  const fh = food.addStack();
+  fh.centerAlignContent();
+  sym(fh, "fork.knife", 10, C.lime);
+  fh.addSpacer(5);
+  text(fh, "ATE TODAY", 9, C.lime, "bold");
+  fh.addSpacer();
+  food.addSpacer(4);
   const items = d.food || [];
-  if (!items.length) text(food, "Nothing logged yet", 11, C.faint, "semibold");
-  items.slice(0, 3).forEach((f) => {
+  if (!items.length) text(food, "Nothing yet · tap Whey ↓", 11, C.faint, "semibold");
+  items.slice(0, 3).forEach((it) => {
     const r = food.addStack();
-    text(r, f.name, 11, C.dim, "semibold");
+    text(r, it.name, 11, C.dim, "semibold");
     r.addSpacer();
-    text(r, `${f.protein}g`, 11, C.white, "semibold");
+    text(r, `${it.protein}g`, 11, C.white, "bold");
   });
   food.addSpacer();
   mid.addSpacer();
+  const f = focusInfo(d);
   const fc = mid.addStack();
   fc.layoutVertically();
-  fc.backgroundColor = C.card;
-  fc.cornerRadius = 14;
-  fc.setPadding(8, 10, 8, 10);
-  fc.size = new Size(158, 78);
-  const f = d.focus || { days: 0, best: 0, urges: 0, next: 1, progress: 0 };
-  const fh = fc.addStack();
-  text(fh, "🔒 MIND CONTROL", 9, C.lime, "bold");
-  fh.addSpacer();
+  glass(fc);
+  fc.setPadding(9, 11, 9, 11);
+  fc.size = new Size(160, 74);
+  const fch = fc.addStack();
+  fch.centerAlignContent();
+  sym(fch, "lock.fill", 10, C.lime);
+  fch.addSpacer(5);
+  text(fch, "MIND CONTROL", 9, C.lime, "bold");
+  fch.addSpacer();
+  text(fch, `best ${f.best}`, 9, C.dim, "bold");
   const fb = fc.addStack();
   fb.bottomAlignContent();
-  text(fb, f.days, 24, C.white, "bold");
-  fb.addSpacer(3);
-  text(fb, f.days === 1 ? "day" : "days", 11, C.dim, "semibold");
+  text(fb, f.days, 24, C.white, "heavy");
+  fb.addSpacer(4);
+  text(fb, f.days === 1 ? "day" : "days", 11, C.dim, "bold");
   fb.addSpacer();
-  text(fb, `best ${f.best}`, 10, C.dim, "semibold");
+  text(fb, f.urges, 9, C.dim, "semibold");
   fc.addSpacer(4);
-  image(fc, bar(f.progress, 140, 5, C.lime, C.track), 140, 5);
-  fc.addSpacer(3);
-  text(fc, `${f.urges} ${f.urges === 1 ? "urge" : "urges"} beaten · ${f.next - f.days} to ${f.next}`, 9, C.dim, "semibold");
+  image(fc, bar(f.progress, 136, 5, C.lime, new Color("#FFFFFF", 0.14)), 136, 5);
   fc.url = runUrl("urge");
   w.addSpacer(10);
 
-  // do now
+  // next up
   if (d.todo) {
-    const t = row(w);
-    text(t, d.todo.now ? "DO NOW" : `NEXT ${d.todo.time}`, 10, C.lime, "bold");
-    t.addSpacer(6);
-    text(t, d.todo.title, 12, C.white, "semibold");
-    t.addSpacer();
-    text(t, `${d.todoDone}/${d.todoTotal}`, 10, C.dim, "semibold");
-    w.addSpacer(8);
+    const tr = row(w);
+    sym(tr, d.todo.now ? "bolt.fill" : "clock.fill", 11, C.lime);
+    tr.addSpacer(5);
+    text(tr, d.todo.now ? "NOW" : d.todo.time, 10, C.lime, "bold");
+    tr.addSpacer(6);
+    text(tr, d.todo.title, 12, C.white, "semibold");
+    tr.addSpacer();
+    text(tr, `${d.todoDone}/${d.todoTotal}`, 10, C.dim, "bold");
+    w.addSpacer(9);
   }
 
   // buttons
   const acts = row(w);
-  pill(acts, "💧+0.5L", { action: "water", size: 10 });
+  button(acts, "drop.fill", "+0.5L", "water", { size: 10 });
   acts.addSpacer(4);
-  pill(acts, "🥤Whey", { action: "whey", size: 10 });
+  button(acts, "takeoutbag.and.cup.and.straw.fill", "Whey", "whey", { size: 10 });
   acts.addSpacer(4);
-  pill(acts, "🥚Eggs", { action: "eggs", size: 10 });
+  button(acts, "circle.fill", "Eggs", "eggs", { size: 10 });
   acts.addSpacer(4);
-  pill(acts, "🧀Paneer", { action: "paneer", size: 10 });
+  button(acts, "square.fill", "Paneer", "paneer", { size: 10 });
   acts.addSpacer();
-  if (d.gymToday) pill(acts, "✓ Gym", { bg: C.lime, color: C.ink, size: 10 });
-  else pill(acts, "Check in", { action: "checkin", bg: C.lime, color: C.ink, size: 10 });
-  w.addSpacer(8);
+  if (d.gymToday) button(acts, "checkmark", "Gym", null, { primary: true, size: 10 });
+  else button(acts, "figure.walk.arrival", "Check in", "checkin", { primary: true, size: 10 });
+  w.addSpacer(10);
 
   // weight
   const wr = row(w);
+  sym(wr, "scalemass.fill", 11, C.dim);
+  wr.addSpacer(5);
   text(wr, `${d.weight} → ${d.goalWeight} kg`, 12, C.white, "bold");
   wr.addSpacer();
-  text(wr, `${d.toGo} kg to go · ${d.goalPct}%`, 10, C.dim, "semibold");
-  w.addSpacer(4);
-  image(w, bar(d.goalPct / 100, 330, 5, C.lime, C.track), 330, 5);
+  text(wr, `${d.toGo} kg to go`, 10, C.dim, "semibold");
+  w.addSpacer(5);
+  image(w, bar(d.goalPct / 100, 330, 5, C.lime, new Color("#FFFFFF", 0.12)), 330, 5);
   return w;
 }
+
 
 function lockRect(d) {
   const w = new ListWidget();
