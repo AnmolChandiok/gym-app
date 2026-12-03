@@ -91,7 +91,23 @@ const blobToDataUrl = (b: Blob) =>
 
 export default function Coach({ s, save, today, appKey }: { s: AppState; save: Save; today: string; appKey: string | null }) {
   const [chat, setChat] = useState<Chat | null>(null);
-  const [text, setText] = useState("");
+  // Unsent message survives switching tabs or closing the app, like a chat draft.
+  const [text, setTextRaw] = useState(() => {
+    try {
+      return localStorage.getItem("gym-coach-input") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const setText = (v: string | ((t: string) => string)) =>
+    setTextRaw((prev) => {
+      const next = typeof v === "function" ? v(prev) : v;
+      try {
+        if (next) localStorage.setItem("gym-coach-input", next);
+        else localStorage.removeItem("gym-coach-input");
+      } catch {}
+      return next;
+    });
   const [voiceUsed, setVoiceUsed] = useState(false);
   const [image, setImage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);

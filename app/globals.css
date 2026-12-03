@@ -1444,3 +1444,7 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .ai-window input[type="time"] { border: 0; background: var(--fill); color: var(--label); font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 10px; }
 .ai-personal { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 14px; }
 .ai-personal textarea { margin-top: 6px; width: 100%; box-sizing: border-box; border: 0; border-radius: 14px; background: var(--fill); color: var(--label); font: inherit; font-size: 15px; padding: 10px 12px; resize: vertical; outline: 0; line-height: 1.4; }
+.sheet-title-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.save-status { font-size: 11.5px; font-weight: 600; color: var(--secondary); }
+.save-status.saved { color: var(--green); }
+.save-status.local { color: var(--orange); }

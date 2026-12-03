@@ -18,6 +18,7 @@ import Icon from "./Icon";
 import { gymDecision, nowMinutes } from "@/lib/plan";
 import { applyTheme, getTheme } from "@/lib/theme";
 import { applyProgram } from "@/lib/program";
+import { markSynced, toLog, unsyncedDrafts } from "@/lib/workout-draft";
 import { distanceM, locationPermission, registerServiceWorker } from "@/lib/device";
 
 export type SaveOp =
@@ -25,7 +26,12 @@ export type SaveOp =
   | { type: "food" | "workout" | "weigh" | "daily"; date: string; value: unknown }
   | { type: "settings"; value: Partial<Settings> };
 
-export type Save = (op: SaveOp) => Promise<void>;
+/**
+ * Save a change. Resolves true once the server has it.
+ * keepalive: the request survives the page closing (used when Safari goes to the background).
+ * quiet: no error toast and no reload on failure (the caller keeps its own copy and retries).
+ */
+export type Save = (op: SaveOp, opts?: { keepalive?: boolean; quiet?: boolean }) => Promise<boolean>;
 
 const KEY_STORAGE = "gym-app-key";
 const CACHE_STORAGE = "gym-app-last-state";
@@ -368,18 +374,22 @@ export default function App() {
 
   const saveRef = useRef<Save | null>(null);
   const save: Save = useCallback(
-    async (op) => {
+    async (op, opts) => {
       setState((s) => (s ? applyOp(s, op) : s));
       try {
         const res = await fetch("/api/save", {
           method: "POST",
           headers: { "content-type": "application/json", "x-app-key": key ?? "" },
           body: JSON.stringify(op),
+          keepalive: !!opts?.keepalive,
         });
         if (!res.ok) throw new Error(String(res.status));
+        return true;
       } catch {
+        if (opts?.quiet) return false;
         setError("That change didn't save — you're offline or the server didn't answer. It'll reload when you're back online.");
         if (key !== null) load(key);
+        return false;
       }
     },
     [key, load],
@@ -389,6 +399,21 @@ export default function App() {
   useEffect(() => {
     if (state) writeCache(state);
   }, [state]);
+
+  // Workouts saved on the phone but not on the server yet (no signal, app closed mid-save): send them.
+  const draftsSent = useRef(false);
+  useEffect(() => {
+    if (!state || draftsSent.current || offline) return;
+    draftsSent.current = true;
+    for (const [date, d] of unsyncedDrafts()) {
+      saveRef.current?.({ type: "workout", date, value: toLog(d) }, { quiet: true }).then((ok) => ok && markSynced(date, d.at));
+    }
+  }, [state, offline]);
+  useEffect(() => {
+    const again = () => (draftsSent.current = false);
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, []);
 
   useEffect(() => {
     if (!notice) return;
