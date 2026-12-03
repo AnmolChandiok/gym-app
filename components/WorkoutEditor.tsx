@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { clearDraft, markSynced, readDraft, toLog, writeDraft } from "@/lib/workout-draft";
 import { sessionPlan, suggest } from "@/lib/compute";
 import { prettyDate } from "@/lib/dates";
 import { DAY_ORDER, PAIN_LABELS, dayOf } from "@/lib/program";
@@ -32,18 +33,90 @@ export default function WorkoutEditor({
   onClose: () => void;
 }) {
   const existing = s.workout[date];
-  const [day, setDay] = useState<DayKey>(existing?.day ?? sessionPlan(s, date).day);
-  const [sets, setSets] = useState<Record<string, SetLog[]>>(() => existing?.sets ?? initialSets(s, date, day));
-  const [pain, setPain] = useState<WorkoutLog["pain"]>(existing?.pain ?? {});
-  const [note, setNote] = useState(existing?.note ?? "");
+  // Changes the server hasn't confirmed yet (closed Safari, no signal) win over the server copy.
+  const [draft] = useState(() => {
+    const d = readDraft(date);
+    return d && !d.synced ? d : null;
+  });
+  const start = draft ?? existing;
+  const [day, setDay] = useState<DayKey>(start?.day ?? sessionPlan(s, date).day);
+  const [sets, setSets] = useState<Record<string, SetLog[]>>(() => start?.sets ?? initialSets(s, date, day));
+  const [pain, setPain] = useState<WorkoutLog["pain"]>(start?.pain ?? {});
+  const [note, setNote] = useState(start?.note ?? "");
   const plan = sessionPlan(s, date, day);
+  const mode = start?.mode ?? plan.mode;
+
+  // ---- Autosave: phone instantly, server ~0.6 s later, and again the moment you leave ----
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "local">(draft ? "local" : existing ? "saved" : "idle");
+  const dirty = useRef(!!draft);
+  const pending = useRef<number | null>(null);
+  const latest = useRef({ day, sets, pain, note, at: 0 });
+  const gymMarked = useRef(s.gym.includes(date));
+  const touch = (): false => {
+    dirty.current = true;
+    return false;
+  };
+
+  const push = useCallback(
+    async (keepalive = false) => {
+      if (pending.current) {
+        clearTimeout(pending.current);
+        pending.current = null;
+      }
+      if (!dirty.current) return true;
+      const v = latest.current;
+      setStatus("saving");
+      const ok = await save({ type: "workout", date, value: toLog({ ...v, mode }) }, { quiet: true, keepalive });
+      const anyDone = Object.values(v.sets).some((xs) => xs.some((x) => x.done));
+      if (ok && anyDone && !gymMarked.current) {
+        gymMarked.current = true;
+        save({ type: "gym", date, on: true }, { quiet: true, keepalive });
+      }
+      if (ok) markSynced(date, v.at);
+      setStatus(ok ? "saved" : "local");
+      return ok;
+    },
+    [save, date, mode],
+  );
+
+  useEffect(() => {
+    if (!dirty.current) return;
+    const at = Date.now();
+    latest.current = { day, sets, pain, note, at };
+    writeDraft(date, { day, mode, sets, pain, note, at, synced: false });
+    setStatus("local");
+    if (pending.current) clearTimeout(pending.current);
+    pending.current = window.setTimeout(() => push(), 600);
+  }, [day, sets, pain, note, date, mode, push]);
+
+  // Leaving the app, locking the phone or Safari closing: send it right now.
+  useEffect(() => {
+    const flush = () => {
+      if (document.visibilityState === "hidden") push(true);
+    };
+    const bye = () => push(true);
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", bye);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("pagehide", bye);
+      push(true); // sheet closed any way at all
+    };
+  }, [push]);
+
+  const close = () => {
+    push(true);
+    onClose();
+  };
 
   const changeDay = (d: DayKey) => {
+    touch();
     setDay(d);
     setSets(existing?.day === d ? existing.sets : initialSets(s, date, d));
   };
 
   const update = (exId: string, i: number, field: keyof SetLog, v: string) => {
+    touch();
     const n = parseFloat(v);
     setSets((prev) => ({
       ...prev,
@@ -51,35 +124,39 @@ export default function WorkoutEditor({
     }));
   };
 
+  // Done: everything is already saved; this also counts the gym day.
   const submit = async () => {
-    // Every set with reps is saved; ticks only mark progress. Exercises left at 0 reps are skipped.
-    const kept = Object.fromEntries(
-      Object.entries(sets)
-        .map(([k, v]) => [k, v.filter((x) => x.reps > 0)] as const)
-        .filter(([, v]) => v.length > 0),
-    );
-    const log: WorkoutLog = { day, mode: existing?.mode ?? plan.mode, sets: kept, pain, note: note || undefined };
-    await Promise.all([save({ type: "workout", date, value: log }), save({ type: "gym", date, on: true })]);
+    dirty.current = true;
+    latest.current = { day, sets, pain, note, at: latest.current.at || Date.now() };
+    gymMarked.current = false;
+    const ok = await push();
+    if (ok && !s.gym.includes(date)) await save({ type: "gym", date, on: true }, { quiet: true });
     onClose();
   };
 
-  const drag = useSheetDrag(onClose);
+  const drag = useSheetDrag(close);
   const totalSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.reps > 0).length, 0);
   const doneSets = Object.values(sets).reduce((a, v) => a + v.filter((x) => x.done).length, 0);
   const toggleDone = (exId: string, i: number) =>
+    touch() ||
     setSets((prev) => ({ ...prev, [exId]: prev[exId].map((x, j) => (j === i ? { ...x, done: !x.done } : x)) }));
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop" onClick={close}>
       <div className="sheet" ref={drag.ref} onClick={(e) => e.stopPropagation()}>
         <div className="grabber" {...drag.handle} />
         <div className="sheet-nav" {...drag.handle}>
-          <button className="text-btn" onClick={onClose}>
-            Cancel
+          <button className="text-btn" onClick={close}>
+            Close
           </button>
-          <b>{prettyDate(date)}</b>
+          <div className="sheet-title-stack">
+            <b>{prettyDate(date)}</b>
+            <span className={`save-status ${status}`} aria-live="polite">
+              {status === "saving" ? "Saving…" : status === "saved" ? "Saved ✓" : status === "local" ? "Saved on phone · syncing" : "Autosaves as you go"}
+            </span>
+          </div>
           <button className="text-btn strong" onClick={submit}>
-            Save
+            Done
           </button>
         </div>
 
@@ -154,6 +231,7 @@ export default function WorkoutEditor({
                       <button
                         className="text-btn"
                         onClick={() =>
+                          touch() ||
                           setSets((p) => ({
                             ...p,
                             [ex.id]: [...(p[ex.id] ?? []), { ...(p[ex.id]?.at(-1) ?? { kg: ex.start, reps: ex.reps[0] }) }],
@@ -163,7 +241,7 @@ export default function WorkoutEditor({
                         <Icon name="plus" size={15} stroke={2.4} /> Add set
                       </button>
                       {(sets[ex.id]?.length ?? 0) > 1 && (
-                        <button className="text-btn red" onClick={() => setSets((p) => ({ ...p, [ex.id]: p[ex.id].slice(0, -1) }))}>
+                        <button className="text-btn red" onClick={() => touch() || setSets((p) => ({ ...p, [ex.id]: p[ex.id].slice(0, -1) }))}>
                           Remove
                         </button>
                       )}
@@ -186,27 +264,29 @@ export default function WorkoutEditor({
                 <button
                   key={p}
                   className={`pain-chip ${pain[p] ? "on" : ""}`}
-                  onClick={() => setPain((x) => ({ ...x, [p]: !x[p] }))}
+                  onClick={() => touch() || setPain((x) => ({ ...x, [p]: !x[p] }))}
                 >
                   {PAIN_LABELS[p]}
                 </button>
               ))}
             </div>
             <div className="row">
-              <textarea placeholder="Notes" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+              <textarea placeholder="Notes" value={note} onChange={(e) => (touch(), setNote(e.target.value))} rows={2} />
             </div>
           </div>
           <p className="section-foot">Flagged areas pause weight increases on exercises that load them.</p>
         </section>
 
         <button className="btn-filled big" onClick={submit}>
-          Save session
+          Finish session
         </button>
         {existing && (
           <button
             className="btn-plain red"
             onClick={async () => {
               if (!confirm("Delete this session log?")) return;
+              dirty.current = false;
+              clearDraft(date);
               await save({ type: "workout", date, value: null });
               onClose();
             }}
