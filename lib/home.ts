@@ -25,6 +25,7 @@ const mins = (hhmm: string) => {
 export async function handleHome(event: HomeEvent, via: "shortcut" | "app" = "shortcut") {
   const h: HomeState = await getHome();
   const now = Date.now();
+  if (via === "shortcut") h.lastShortcutAt = Date.now();
   if (event === "leave") {
     await setHome({ ...h, atHome: false, since: undefined, lastSeen: undefined });
     return { atHome: false, sent: false };

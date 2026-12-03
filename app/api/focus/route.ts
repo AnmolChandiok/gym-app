@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!authorized(req)) return unauthorized();
   const [focus, home] = await Promise.all([getFocus(), getHome()]);
-  return Response.json({ focus, home: homeView(home) });
+  return Response.json({ focus, home: homeView(home), setup: { lastShortcutAt: home.lastShortcutAt ?? null, lastNudgeCallAt: home.lastNudgeCallAt ?? null } });
 }
 
 /**

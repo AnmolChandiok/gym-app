@@ -22,6 +22,11 @@ export async function GET(req: Request) {
   const st = s.settings;
   const now = Date.now();
   if (!test) {
+    // Remember the shortcut is connected (shown as ✓ in Focus → setup).
+    if (!h.lastNudgeCallAt || now - h.lastNudgeCallAt > 60_000) {
+      h.lastNudgeCallAt = now;
+      await setHome({ ...h });
+    }
     if (!st.focusOn || !st.focusNudges) return text("");
     if (!homeView(h, now).atHome) return text("");
     if (st.focusNudgeAfterOnly) {

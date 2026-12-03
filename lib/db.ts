@@ -385,6 +385,8 @@ export interface HomeState {
   greeted?: string; // date the "you're home" focus message went out
   lastFocusAt?: number; // ms, last focus reminder sent (they stay 45+ min apart)
   lastNudgeAt?: number; // ms, last app-open pop-up
+  lastShortcutAt?: number; // ms, last Arrive/Leave Home shortcut
+  lastNudgeCallAt?: number; // ms, last time the app-open shortcut asked
   nudgeN?: number; // rotates through the pop-up messages
 }
 export async function getHome(): Promise<HomeState> {

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nextMilestone, streakDays, streakLabel, URGE_BREAKERS } from "@/lib/focus";
 import { decodePlusCode } from "@/lib/pluscode";
-import { currentPosition, distanceM, locationError } from "@/lib/device";
+import { currentPosition, distanceM, enablePush, locationError, notificationPermission } from "@/lib/device";
 import { timeLabel } from "@/lib/plan";
 import type { AppState, FocusData, HomeView } from "@/lib/types";
 import type { Save } from "./App";
@@ -208,8 +208,6 @@ function FocusSettings({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [showSetup, setShowSetup] = useState(false);
-  const [showNudge, setShowNudge] = useState(false);
   const [sample, setSample] = useState<string | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const saved = useRef(false);
@@ -266,6 +264,8 @@ function FocusSettings({
           </button>
         </div>
 
+        <EasySetup s={s} save={save} appKey={appKey} onNotice={onNotice} useHere={useHere} busy={busy === "gps"} />
+
         <div className="section-head">Home (for evening reminders)</div>
         <div className="group">
           <div className="row">
@@ -299,34 +299,6 @@ function FocusSettings({
             <span className="grow">Only after</span>
             <input type="time" value={st.focusFrom} onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && save({ type: "settings", value: { focusFrom: e.target.value } })} />
           </label>
-          <button className="row" onClick={() => setShowSetup(!showSetup)} aria-expanded={showSetup}>
-            <span className="grow">Know when I&rsquo;m home, even with the app closed</span>
-            <Icon name="chevron" size={16} className={`chev ${showSetup ? "rot" : ""}`} />
-          </button>
-          {showSetup && (
-            <div className="setup-steps">
-              <ol>
-                <li>
-                  Shortcuts → <b>Automation</b> → <b>+</b> → <b>Arrive</b> → Location: your home → <b>Run Immediately</b> → Next.
-                </li>
-                <li>
-                  Add <b>Get Contents of URL</b>, paste this, Method <b>POST</b>, Header <b>x-app-key</b> = your app password:
-                  <button className="copy-row" onClick={() => copy(url("arrive"))}>
-                    <code>{url("arrive")}</code>
-                    <span className="text-btn small-btn">Copy</span>
-                  </button>
-                </li>
-                <li>
-                  Make a second one for <b>Leave</b> with:
-                  <button className="copy-row" onClick={() => copy(url("leave"))}>
-                    <code>{url("leave")}</code>
-                    <span className="text-btn small-btn">Copy</span>
-                  </button>
-                </li>
-              </ol>
-              <p className="secondary small">Without this, the app notices you&rsquo;re home when you open it.</p>
-            </div>
-          )}
         </div>
         <p className="section-foot">
           Notifications stay discreet on your lock screen: they talk about &ldquo;the urge&rdquo; and &ldquo;the streak&rdquo;, never anything explicit. Gemini writes them fresh if that&rsquo;s on.
@@ -367,37 +339,6 @@ function FocusSettings({
             <div className="nudge-sample">
               <span className="ai-notif-app">SHORTCUTS · now</span>
               <p>{sample}</p>
-            </div>
-          )}
-          <button className="row" onClick={() => setShowNudge(!showNudge)} aria-expanded={showNudge}>
-            <span className="grow">Set it up on iPhone (2 minutes)</span>
-            <Icon name="chevron" size={16} className={`chev ${showNudge ? "rot" : ""}`} />
-          </button>
-          {showNudge && (
-            <div className="setup-steps">
-              <ol>
-                <li>
-                  Shortcuts → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> the apps where it starts (Instagram, YouTube, Safari, Chrome, X, Reddit, Snapchat, Telegram…) → <b>Is Opened</b> →{" "}
-                  <b>Run Immediately</b> → Next → <b>New Blank Automation</b>.
-                </li>
-                <li>
-                  Add <b>Get Contents of URL</b> and paste this. Tap the arrow, add Header <b>x-app-key</b> = your app password:
-                  <button className="copy-row" onClick={() => copy(`${origin}/api/focus/nudge`)}>
-                    <code>{origin}/api/focus/nudge</code>
-                    <span className="text-btn small-btn">Copy</span>
-                  </button>
-                </li>
-                <li>
-                  Add <b>If</b> → <b>Contents of URL</b> → <b>has any value</b>.
-                </li>
-                <li>
-                  Inside the If, add <b>Show Notification</b> with <b>Contents of URL</b> as the text. Done.
-                </li>
-              </ol>
-              <p className="secondary small">
-                It only pops up while the app knows you&rsquo;re home, so also set up the Arrive/Leave home automations above. Want a pop-up you must tap to close? Use <b>Show Alert</b> instead of Show
-                Notification. To test: add <code>?test=1</code> to the link, run the automation once, then remove it.
-              </p>
             </div>
           )}
         </div>
@@ -456,5 +397,180 @@ function FocusSettings({
         <p className="section-foot">{f?.slips?.length ? `Resets so far: ${f.slips.length}. Every restart is shorter to recover from.` : "Every evening you hold, the urge gets weaker."}</p>
       </div>
     </div>
+  );
+}
+
+/**
+ * Mind control setup as a checklist: each step shows ✓ once it's really working.
+ * The Shortcut links already contain your app password, so each automation is: pick the
+ * trigger, add "Get Contents of URL", paste.
+ */
+function EasySetup({
+  s,
+  save,
+  appKey,
+  onNotice,
+  useHere,
+  busy,
+}: {
+  s: AppState;
+  save: Save;
+  appKey: string;
+  onNotice: (m: string) => void;
+  useHere: () => void;
+  busy: boolean;
+}) {
+  const st = s.settings;
+  const [setup, setSetup] = useState<{ lastShortcutAt: number | null; lastNudgeCallAt: number | null } | null>(null);
+  const [open, setOpen] = useState<"home" | "apps" | null>(null);
+  const [pushing, setPushing] = useState(false);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const k = appKey ? `&key=${encodeURIComponent(appKey)}` : "";
+  const links = {
+    arrive: `${origin}/api/presence?place=home&event=arrive${k}`,
+    leave: `${origin}/api/presence?place=home&event=leave${k}`,
+    apps: `${origin}/api/focus/nudge?${k.slice(1)}`,
+  };
+  const refresh = () =>
+    fetch("/api/focus", { headers: { "x-app-key": appKey }, cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setSetup(j.setup ?? null))
+      .catch(() => {});
+  useEffect(() => {
+    refresh();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const copy = (v: string, what: string) =>
+    navigator.clipboard
+      .writeText(v)
+      .then(() => onNotice(`Copied the ${what} link`))
+      .catch(() => onNotice("Long-press the link to copy it"));
+  const notifOn = st.reminders && notificationPermission() === "granted";
+  const ago = (t: number | null) => {
+    if (!t) return null;
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+  };
+  const steps = [
+    { done: !!(st.homeLat && st.homeLng), title: "Set your home", sub: st.homeLat ? "Saved" : "Tap while you're at home" },
+    { done: notifOn, title: "Allow notifications", sub: notifOn ? "On" : "So reminders can reach you" },
+    { done: !!setup?.lastShortcutAt, title: "Know when I'm home", sub: setup?.lastShortcutAt ? `Working · last ${ago(setup.lastShortcutAt)}` : "2 Shortcuts: arrive + leave home" },
+    { done: !!setup?.lastNudgeCallAt, title: "Pop-ups when I open apps", sub: setup?.lastNudgeCallAt ? `Working · last ${ago(setup.lastNudgeCallAt)}` : "1 Shortcut: Instagram, YouTube…" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+
+  return (
+    <>
+      <div className="section-head">
+        Setup · {doneCount}/4 done
+        <button className="text-btn small-btn" onClick={refresh}>
+          Check again
+        </button>
+      </div>
+      <div className="group easy-setup">
+        {/* 1. home */}
+        <div className="row">
+          <span className={`step-dot ${steps[0].done ? "ok" : ""}`}>{steps[0].done ? "✓" : "1"}</span>
+          <div className="grow">
+            <div>{steps[0].title}</div>
+            <div className="secondary small">{steps[0].sub}</div>
+          </div>
+          {!steps[0].done && (
+            <button className="btn-tinted" onClick={useHere} disabled={busy}>
+              {busy ? "Finding you…" : "I'm home"}
+            </button>
+          )}
+        </div>
+        {/* 2. notifications */}
+        <div className="row">
+          <span className={`step-dot ${steps[1].done ? "ok" : ""}`}>{steps[1].done ? "✓" : "2"}</span>
+          <div className="grow">
+            <div>{steps[1].title}</div>
+            <div className="secondary small">{steps[1].sub}</div>
+          </div>
+          {!steps[1].done && (
+            <button
+              className="btn-tinted"
+              disabled={pushing}
+              onClick={async () => {
+                setPushing(true);
+                const r = await enablePush(appKey);
+                if (r.ok) await save({ type: "settings", value: { reminders: true } });
+                else onNotice(r.reason);
+                setPushing(false);
+              }}
+            >
+              {pushing ? "…" : "Turn on"}
+            </button>
+          )}
+        </div>
+        {/* 3. arrive / leave home */}
+        <button className="row" onClick={() => setOpen(open === "home" ? null : "home")} aria-expanded={open === "home"}>
+          <span className={`step-dot ${steps[2].done ? "ok" : ""}`}>{steps[2].done ? "✓" : "3"}</span>
+          <div className="grow">
+            <div>{steps[2].title}</div>
+            <div className="secondary small">{steps[2].sub}</div>
+          </div>
+          <Icon name="chevron" size={16} className={`chev ${open === "home" ? "rot" : ""}`} />
+        </button>
+        {open === "home" && (
+          <div className="setup-steps">
+            <ol>
+              <li>
+                Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>Arrive</b> → Location: <b>Home</b> (or your address) → <b>Run Immediately</b> → Next → <b>New Blank Automation</b>.
+              </li>
+              <li>
+                Add action <b>Get Contents of URL</b> and paste:
+                <button className="btn-tinted wide-btn" onClick={() => copy(links.arrive, "arrive")}>
+                  Copy &ldquo;arrive home&rdquo; link
+                </button>
+              </li>
+              <li>
+                Make one more the same way with <b>Leave</b> instead of Arrive, and paste:
+                <button className="btn-tinted wide-btn" onClick={() => copy(links.leave, "leave")}>
+                  Copy &ldquo;leave home&rdquo; link
+                </button>
+              </li>
+            </ol>
+            <p className="secondary small">Nothing else to set: no method, no header. The links include your app password, so don&rsquo;t share them.</p>
+          </div>
+        )}
+        {/* 4. pop-ups */}
+        <button className="row" onClick={() => setOpen(open === "apps" ? null : "apps")} aria-expanded={open === "apps"}>
+          <span className={`step-dot ${steps[3].done ? "ok" : ""}`}>{steps[3].done ? "✓" : "4"}</span>
+          <div className="grow">
+            <div>{steps[3].title}</div>
+            <div className="secondary small">{steps[3].sub}</div>
+          </div>
+          <Icon name="chevron" size={16} className={`chev ${open === "apps" ? "rot" : ""}`} />
+        </button>
+        {open === "apps" && (
+          <div className="setup-steps">
+            <ol>
+              <li>
+                <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> Instagram, YouTube, Safari, Chrome… → <b>Is Opened</b> → <b>Run Immediately</b> → Next →{" "}
+                <b>New Blank Automation</b>.
+              </li>
+              <li>
+                Add <b>Get Contents of URL</b> and paste:
+                <button className="btn-tinted wide-btn" onClick={() => copy(links.apps, "pop-up")}>
+                  Copy &ldquo;pop-up&rdquo; link
+                </button>
+              </li>
+              <li>
+                Add <b>If</b> → tap <i>Input</i> → <b>Contents of URL</b> → condition <b>has any value</b>.
+              </li>
+              <li>
+                Inside the If, add <b>Show Notification</b> and put <b>Contents of URL</b> as its text. Done.
+              </li>
+            </ol>
+            <p className="secondary small">It only pops up while you&rsquo;re home, at most every {st.focusNudgeGap} min. Open one of those apps once, then tap &ldquo;Check again&rdquo; above.</p>
+          </div>
+        )}
+      </div>
+      <p className="section-foot">
+        {doneCount === 4 ? "All set. Reminders come after " + timeLabel(st.focusFrom) + " at home, pop-ups when you open those apps." : "Steps 1 and 2 take a tap each. 3 and 4 are one-time iPhone Shortcuts: copy, paste, done."}
+      </p>
+    </>
   );
 }

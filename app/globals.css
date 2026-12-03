@@ -1448,3 +1448,7 @@ html.theme-anim, html.theme-anim body, html.theme-anim *, html.theme-anim *::bef
 .save-status { font-size: 11.5px; font-weight: 600; color: var(--secondary); }
 .save-status.saved { color: var(--green); }
 .save-status.local { color: var(--orange); }
+.easy-setup .row { gap: 12px; }
+.step-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 700; background: var(--fill-2); color: var(--secondary); }
+.step-dot.ok { background: var(--forest); color: #fff; }
+.easy-setup .wide-btn { display: block; margin-top: 8px; }
