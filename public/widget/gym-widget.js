@@ -51,12 +51,14 @@ function cachePath() {
 async function loadData(key) {
   const fm = FileManager.local();
   try {
-    const r = new Request(`${APP}/api/summary`);
-    r.headers = { "x-app-key": key };
+    // A unique URL every refresh, so nothing on the phone can hand back an old copy.
+    const r = new Request(`${APP}/api/summary?t=${Date.now()}`);
+    r.headers = { "x-app-key": key, "cache-control": "no-cache" };
     r.timeoutInterval = 12;
     const d = await r.loadJSON();
     if (r.response.statusCode === 401) return { error: "Wrong password. Open Scriptable → Gym → Change password." };
     if (!d || typeof d.protein !== "number") throw new Error("bad response");
+    d.fetchedAt = Date.now();
     fm.writeString(cachePath(), JSON.stringify(d));
     return d;
   } catch (e) {
@@ -316,6 +318,20 @@ const updated = (d) => {
   const [h, m] = d.time.split(":").map(Number);
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
+/** "Updated 4 min ago": iOS keeps this ticking between refreshes, so you can see how fresh it is. */
+function updatedAgo(stack, d, size = 11) {
+  if (!d.fetchedAt) {
+    text(stack, `Updated ${updated(d)}`, size, C.dim, "semibold");
+    return;
+  }
+  text(stack, d.stale ? "Offline ·" : "Updated", size, d.stale ? C.peach : C.dim, "semibold");
+  stack.addSpacer(3);
+  const t = stack.addDate(new Date(d.fetchedAt));
+  t.applyRelativeStyle();
+  t.font = Font.semiboldRoundedSystemFont(size);
+  t.textColor = d.stale ? C.peach : C.dim;
+  t.lineLimit = 1;
+}
 const fmtK = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
 
@@ -588,7 +604,7 @@ function large(d) {
   wr.addSpacer(S.s);
   text(wr, `${d.toGo} to go`, 12, C.dim, "semibold");
   wr.addSpacer();
-  text(wr, `Updated ${updated(d)}`, 11, C.dim, "semibold");
+  updatedAgo(wr, d);
   w.addSpacer(S.xs + 2);
   image(w, bar(d.goalPct / 100, inner, 4, C.lime, new Color("#FFFFFF", 0.12)), inner, 4);
   return w;
@@ -669,8 +685,8 @@ async function build(family, param) {
     : family === "accessoryInline" ? lockInline(d)
     : medium(d);
   w.url = w.url || APP;
-  w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
-  if (d.stale && !family.startsWith("accessory")) {
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000); // a request: iOS decides the real timing
+  if (d.stale && !family.startsWith("accessory") && family !== "large") {
     w.addSpacer(2);
     text(w, "offline · last data", 11, C.dim);
   }

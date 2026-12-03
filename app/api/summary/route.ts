@@ -100,5 +100,5 @@ export async function GET(req: Request) {
           atHome: !!s.home?.atHome,
         }
       : null,
-  });
+  }, { headers: { "cache-control": "no-store, max-age=0" } });
 }
