@@ -10,7 +10,10 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: Request) {
   if (!authorized(req)) return unauthorized();
-  const body = await req.json().catch(() => ({}));
+  return handle(req, await req.json().catch(() => ({})));
+}
+
+async function handle(req: Request, body: Record<string, unknown>) {
   const url = new URL(req.url);
   const ev = String(body?.event ?? url.searchParams.get("event") ?? "");
   if (!["arrive", "here", "leave"].includes(ev)) return Response.json({ error: "event must be arrive, here or leave" }, { status: 400 });
@@ -31,8 +34,10 @@ export async function POST(req: Request) {
   return Response.json({ ...r, message });
 }
 
+/** GET ?event=arrive|leave&place=home&key=… works too, so a Shortcut only needs the link pasted. */
 export async function GET(req: Request) {
   if (!authorized(req)) return unauthorized();
+  if (new URL(req.url).searchParams.get("event")) return handle(req, {});
   const { getPresence } = await import("@/lib/db");
   return Response.json(await getPresence());
 }
