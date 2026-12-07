@@ -8,6 +8,7 @@ import { Section, ThemeToggle } from "./ui";
 import ImportPlan from "./ImportPlan";
 import AiNotify, { AiPush } from "./AiNotify";
 import BackupAi from "./BackupAi";
+import LiveActivities from "./LiveActivities";
 
 interface Planned {
   slot: string;
@@ -235,6 +236,8 @@ export default function Dashboard() {
             <ImportPlan appKey={key ?? ""} settings={data.settings} onToast={setToast} onChanged={() => load(key ?? "")} />
 
             <BackupAi appKey={key ?? ""} onToast={setToast} />
+
+            <LiveActivities appKey={key ?? ""} onToast={setToast} />
 
             <AiPush appKey={key ?? ""} ready={!!data.ai?.ready} push={data.ai?.push} onToast={setToast} onChanged={() => load(key ?? "")} />
 

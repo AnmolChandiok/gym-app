@@ -6,6 +6,7 @@ import { sendToAll } from "./push";
 import { DWELL_MIN, type Presence } from "./types";
 import { plusOneMessage } from "./notify";
 import { aiRewrite } from "./notify-ai";
+import { gymLive } from "./live";
 
 const MIN = 60_000;
 const STALE = 3 * 60 * MIN; // an arrival older than this without any sign of you is forgotten
@@ -35,8 +36,12 @@ export async function handlePresence(event: PresenceEvent, now = Date.now()): Pr
     p.lastSeen = undefined;
   }
 
+  let justArrived = false;
   if (event === "arrive" || event === "here") {
-    if (!p.arrivedAt) p.arrivedAt = now;
+    if (!p.arrivedAt) {
+      p.arrivedAt = now;
+      justArrived = true;
+    }
     p.lastSeen = now;
   }
 
@@ -60,15 +65,19 @@ export async function handlePresence(event: PresenceEvent, now = Date.now()): Pr
         url: "/",
         tag: "presence",
       }).catch(() => {});
+      await gymLive("logged");
     }
     p.loggedFor = today;
   }
 
   if (event === "leave") {
+    if (p.arrivedAt) await gymLive("leave", { minutes: Math.round(stayed) });
     p.arrivedAt = undefined;
     p.lastSeen = undefined;
   }
   await setPresence(p);
+  // Lock Screen Live Activity (PushWard): starts when you reach Cult.
+  if (justArrived) await gymLive("arrive", { arrivedAt: p.arrivedAt });
 
   const s = logged ? await loadState() : null;
   return {
