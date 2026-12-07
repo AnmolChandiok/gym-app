@@ -89,6 +89,27 @@ const SCHEMA = {
   required: ["title", "body"],
 };
 
+/**
+ * Gemini copies patterns it sees in the recent list ("… aur 33 kg to go saale? 🤡" every time).
+ * Anything used twice or more lately is banned outright for the next message.
+ */
+function bannedLine(recent: string[]): string {
+  const last = recent.slice(0, 8).map((r) => r.toLowerCase());
+  const count = (re: RegExp) => last.filter((r) => re.test(r)).length;
+  const bans: string[] = [];
+  if (count(/kg to go/) >= 2) bans.push('the phrase "kg to go" (say the weight goal another way, or use a different fact)');
+  if (count(/🤡/) >= 2) bans.push("the 🤡 emoji");
+  if (count(/saale/) >= 2) bans.push('the word "saale"');
+  if (count(/\baur\b.*\?$|\baur\b[^—]*\?\s*—/) >= 2) bans.push('the title shape "X aur Y?"');
+  const titles = recent.slice(0, 8).map((r) => r.split(" — ")[0]);
+  const openers = titles.map((t) => t.split(/\s+/).slice(0, 2).join(" ").toLowerCase());
+  const seen = openers.filter((o, i) => o && openers.indexOf(o) !== i);
+  if (seen.length) bans.push(`starting the title with: ${[...new Set(seen)].map((o) => `"${o}"`).join(", ")}`);
+  return bans.length
+    ? `\nBANNED this time because they were overused lately: ${bans.join("; ")}. Write a title with a completely different structure: e.g. a question, a command, a one-word punch, or a fact stated flat.`
+    : "";
+}
+
 export async function aiRewrite(
   slot: string,
   original: { title: string; body: string },
@@ -134,7 +155,7 @@ PERSONAL PUSH — extra rules:
 - If it's a rest day (isGymDay false) and he's behind his weekly target, push him to go anyway; if he's on target, push steps/protein instead.
 - If personalFuel is given, it's what drives or hurts him in his own words: use it, sharply.
 - Don't open with "N din se gym gayab" unless the angle is about gym days; lead with the given angle.
-- If gaaliAllowed is true, he has asked for it: strong Hindi gaali is fine (e.g. "bhen ke laude", "saale", "chutiyapa band kar") aimed at the excuse and the laziness. Max one or two per message so the point still lands.
+- If gaaliAllowed is true, he has asked for it: strong Hindi gaali is fine (e.g. "bhen ke laude", "saale", "chutiyapa band kar") aimed at the excuse and the laziness. Max one or two per message so the point still lands. Never as the first words of the title or body, and leave it out of about half the messages so it still hits when it comes.
 - His fears (Mummy's dreams, losing the girl, kids and marriage, ending up alone) can be used hard, but as stakes for TODAY'S choice, never as a prediction of doom. Never say he'll die, never anything about death or hurting himself.`
       : ""
   }`;
@@ -164,21 +185,32 @@ PERSONAL PUSH — extra rules:
   const user = `Job: ${PURPOSE[slot] ?? "Gym reminder."}${angle ? `\nLead with this angle (and back it with one more fact): ${angle}` : ""}
 ${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, personalFuel: angle.startsWith("his own words") ? angle.slice(15) : undefined, gaaliAllowed: /gaali/i.test(s.settings.aiPersonal ?? "") } : facts(s, date, opts.extra ?? {}))}
 Recent notifications (don't repeat these):
-${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}`;
+${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}${bannedLine(recent)}`;
   try {
-    const { text, model } = await ask(system, [{ role: "user", parts: [{ text: user }] }], 14_000, {
-      schema: SCHEMA,
-      models: FAST_MODELS,
-      perModelMs: 7_000,
-      backupAfterMs: 4_000,
-      temperature: 1.0,
-      maxTokens: 300,
-    });
-    const j = JSON.parse(text) as { title?: string; body?: string };
-    const title = (j.title ?? "").replace(/\s+/g, " ").trim();
-    const body = (j.body ?? "").replace(/\s+/g, " ").trim();
-    if (title.length < 3 || body.length < 10) return null;
-    return { title: title.slice(0, 60), body: body.slice(0, 200), model };
+    const write = (extra = "") =>
+      ask(system + extra, [{ role: "user", parts: [{ text: user }] }], 14_000, {
+        schema: SCHEMA,
+        models: FAST_MODELS,
+        perModelMs: 7_000,
+        backupAfterMs: 4_000,
+        temperature: 1.0,
+        maxTokens: 300,
+      });
+    const parse = (raw: string) => {
+      const j = JSON.parse(raw) as { title?: string; body?: string };
+      return { title: (j.title ?? "").replace(/\s+/g, " ").trim(), body: (j.body ?? "").replace(/\s+/g, " ").trim() };
+    };
+    const DEVANAGARI = /[ऀ-ॿ]/;
+    let { text, model } = await write();
+    let m = parse(text);
+    // Hindi script sneaked in: ask once more; if it still does, drop those characters.
+    if (DEVANAGARI.test(m.title + m.body)) {
+      ({ text, model } = await write("\n- Your last try used Devanagari letters. Use ONLY Latin letters (Roman Hinglish)."));
+      m = parse(text);
+      m = { title: m.title.replace(/[ऀ-ॿ]+/g, "").trim(), body: m.body.replace(/[ऀ-ॿ]+/g, "").trim() };
+    }
+    if (m.title.length < 3 || m.body.length < 10) return null;
+    return { title: m.title.slice(0, 60), body: m.body.slice(0, 200), model };
   } catch {
     return null;
   }
