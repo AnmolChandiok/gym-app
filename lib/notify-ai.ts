@@ -170,6 +170,7 @@ ${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}`;
       schema: SCHEMA,
       models: FAST_MODELS,
       perModelMs: 7_000,
+      backupAfterMs: 4_000,
       temperature: 1.0,
       maxTokens: 300,
     });
