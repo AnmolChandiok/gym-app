@@ -256,6 +256,21 @@ export default function Dashboard() {
                 <button className="btn-tinted" onClick={() => send("test")} disabled={busy !== null}>
                   {busy === "test" ? "Sending…" : "Send test"}
                 </button>
+                <button
+                  className="btn-tinted"
+                  disabled={busy !== null}
+                  onClick={async () => {
+                    if (key === null) return;
+                    setBusy("live");
+                    setToast("Live tracker shuru: 4 updates, ~12 sec ke gap pe. Lock screen dekh.");
+                    const r = await fetch("/api/push/live-test", { method: "POST", headers: { "x-app-key": key } }).then((x) => x.json()).catch(() => ({ error: "No connection" }));
+                    setBusy(null);
+                    setToast(r.error ? r.error : `Live tracker done: ${r.steps?.filter((x: { sent: number }) => x.sent).length ?? 0}/4 updates delivered`);
+                    load(key);
+                  }}
+                >
+                  {busy === "live" ? "Live chal raha…" : "🛵 Live test"}
+                </button>
               </div>
             </Section>
 
