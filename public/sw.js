@@ -15,6 +15,8 @@ self.addEventListener("push", (event) => {
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       tag: data.tag,
+      // A "live" update (same tag): replace the old one quietly instead of stacking.
+      renotify: !!data.renotify,
       data: { url: data.url || "/" },
     }),
   );
