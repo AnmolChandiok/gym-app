@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { nextMilestone, streakDays, streakLabel, URGE_BREAKERS } from "@/lib/focus";
+import { nextMilestone, streakDays, URGE_BREAKERS } from "@/lib/focus";
 import { decodePlusCode } from "@/lib/pluscode";
 import { currentPosition, distanceM, enablePush, locationError, notificationPermission } from "@/lib/device";
 import { timeLabel } from "@/lib/plan";
@@ -41,56 +41,115 @@ export default function FocusCard({ s, save, appKey, onNotice }: { s: AppState; 
     return !!j?.focus;
   };
   const beat = async () => {
-    if (await act({ action: "urge" })) onNotice("Urge beaten 💪 That's how the habit dies.");
+    if (await act({ action: "urge" })) onNotice("Shabash 💪 Urge haraya. Aise hi aadat marti hai.");
   };
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reset = async () => {
+    if (await act({ action: "slip" })) {
+      onNotice("Koi baat nahi. Aaj se phir Day 0. Best record safe hai.");
+      setConfirmReset(false);
+    }
+  };
+  // First time: a 3-line "kaise kaam karta hai" right on the card (can be closed).
+  const [howOpen, setHowOpen] = useState(() => {
+    try {
+      return localStorage.getItem("gym-focus-how-seen") !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const toggleHow = () => {
+    setHowOpen(!howOpen);
+    try {
+      localStorage.setItem("gym-focus-how-seen", "1");
+    } catch {}
+  };
+  const best = Math.max(f?.best ?? 0, days);
 
   if (!st.focusOn) return null;
   return (
     <>
-      <section id="focus" className="focus-card" aria-label="Focus streak">
+      <section id="focus" className="focus-card" aria-label="No-fap streak">
         <div className="focus-top">
           <div className="grow">
             <span className="focus-eyebrow">
-              <Icon name="lock" size={13} stroke={2.6} /> MIND CONTROL
+              <Icon name="lock" size={13} stroke={2.6} /> MIND CONTROL · NO-FAP STREAK
             </span>
             <div className="focus-days">
               <b>{days}</b>
-              <span>{days === 1 ? "day" : "days"}</span>
+              <span>din se control mein</span>
             </div>
-            <p className="focus-line">{streakLabel(days)}</p>
+            <p className="focus-line">
+              {days === 0 ? "Aaj Day 0 hai. Aaj raat jeet, kal Day 1." : `${m.toNext} din aur → ${m.next} din ka milestone`}
+              {best > 0 ? ` · Best: ${best} din` : ""}
+            </p>
           </div>
-          <button className="focus-gear" onClick={() => setSheet("settings")} aria-label="Focus settings">
+          <button className="focus-gear" onClick={() => setSheet("settings")} aria-label="Mind control settings">
             <span className="focus-more" aria-hidden="true">•••</span>
           </button>
         </div>
         <div className="focus-bar" aria-hidden="true">
           <div style={{ width: `${Math.round(m.progress * 100)}%` }} />
         </div>
-        <div className="focus-meta">
-          <span>
-            {m.toNext} {m.toNext === 1 ? "day" : "days"} to {m.next}
-          </span>
-          <span>Best {Math.max(f?.best ?? 0, days)}</span>
-          <span>
-            {f?.urges ?? 0} {(f?.urges ?? 0) === 1 ? "urge" : "urges"} beaten
-          </span>
-        </div>
+
         <div className="focus-actions">
           <button className="focus-sos" onClick={() => setSheet("sos")}>
-            <Icon name="bolt" size={17} stroke={2.6} /> Urge? SOS
+            🆘 Urge aa rahi hai
           </button>
           <button className="focus-beat" onClick={beat}>
-            <Icon name="check" size={16} stroke={2.8} /> Beat one
+            💪 Urge jeet liya
           </button>
         </div>
+        <div className="focus-foot">
+          <span>
+            {f?.urges ?? 0} baar urge haraya
+          </span>
+          {confirmReset ? (
+            <span className="focus-reset-ask">
+              Reset to Day 0?
+              <button className="focus-link red" onClick={reset}>
+                Haan
+              </button>
+              <button className="focus-link" onClick={() => setConfirmReset(false)}>
+                Nahi
+              </button>
+            </span>
+          ) : (
+            <button className="focus-link" onClick={() => setConfirmReset(true)}>
+              Galti ho gayi? Reset
+            </button>
+          )}
+        </div>
+
+        <button className="focus-how-btn" onClick={toggleHow} aria-expanded={howOpen}>
+          {howOpen ? "Samajh gaya ✓" : "Yeh kaise kaam karta hai?"}
+        </button>
+        {howOpen && (
+          <ol className="focus-how">
+            <li>
+              <b>Streak:</b> jitne din bina masturbation ke, utna number. Apne aap har din +1 hota hai, kuch dabana nahi.
+            </li>
+            <li>
+              <b>Urge aaye to</b> 🆘 dabao: 90 second saans + ek kaam jo abhi karna hai. Jeet gaye to 💪 dabao.
+            </li>
+            <li>
+              <b>Galti ho gayi</b> to &ldquo;Reset&rdquo;: Day 0 se phir shuru, best record save rehta hai. Koi sharam nahi.
+            </li>
+            <li>
+              <b>Ghar pe raat {timeLabel(st.focusFrom)} ke baad</b> reminders aayenge, aur Instagram/YouTube kholne par chhota pop-up.{" "}
+              {!homeSet && "Iske liye ••• mein setup karo (2 minute)."}
+            </li>
+          </ol>
+        )}
+
         <button className="focus-home" onClick={() => setSheet("settings")}>
           {!homeSet ? (
-            <>⚠️ Set your home to get evening reminders</>
+            <>⚠️ Ghar set nahi hai, isliye reminders band hain. Setup karo →</>
           ) : (
             <>
               <span className={`focus-dot ${home?.atHome ? "on" : ""}`} />
-              {home?.atHome ? "At home" : "Not home"} · reminders after {timeLabel(st.focusFrom)}
-              {st.focusNotify ? "" : " (off)"}
+              {home?.atHome ? "Ghar pe ho" : "Ghar pe nahi"} · reminders raat {timeLabel(st.focusFrom)} ke baad
+              {st.focusNotify ? "" : " (band)"}
             </>
           )}
         </button>
@@ -123,7 +182,7 @@ function SosSheet({ reasons, days, onClose, onBeat }: { reasons?: string; days: 
   }, []);
   // 4 in · 4 hold · 6 out
   const phase = (90 - left) % 14;
-  const breath = phase < 4 ? "Breathe in" : phase < 8 ? "Hold" : "Breathe out";
+  const breath = phase < 4 ? "Saans andar" : phase < 8 ? "Roko" : "Saans bahar";
   const R = 70;
   const C = 2 * Math.PI * R;
   return (
@@ -134,7 +193,7 @@ function SosSheet({ reasons, days, onClose, onBeat }: { reasons?: string; days: 
           <button className="text-btn" onClick={onClose}>
             Close
           </button>
-          <b>90 seconds</b>
+          <b>90 second</b>
           <span style={{ width: 50 }} />
         </div>
         <div className="sos-ring">
@@ -155,25 +214,25 @@ function SosSheet({ reasons, days, onClose, onBeat }: { reasons?: string; days: 
           </svg>
           <div className={`sos-center ${phase < 4 ? "in" : phase < 8 ? "hold" : "out"}`}>
             <b>{left > 0 ? left : "✓"}</b>
-            <span>{left > 0 ? breath : "It passed."}</span>
+            <span>{left > 0 ? breath : "Nikal gaya."}</span>
           </div>
         </div>
-        <p className="sos-truth">The urge peaks and fades in a few minutes. You don&rsquo;t have to fight it, just don&rsquo;t feed it. Day {days} is on the line.</p>
+        <p className="sos-truth">Urge kuch minute mein khud utar jaati hai. Ladna nahi hai, bas usko khaana mat do. Day {days} daav pe hai.</p>
         <div className="sos-idea">
-          <span>Do this now</span>
+          <span>Abhi yeh karo</span>
           <b>{URGE_BREAKERS[idea]}</b>
           <button className="text-btn small-btn" onClick={() => setIdea((idea + 1) % URGE_BREAKERS.length)}>
-            Another idea
+            Doosra idea
           </button>
         </div>
         {reasons && (
           <div className="sos-reasons">
-            <span>Why you started</span>
+            <span>Tune kyun shuru kiya tha</span>
             <p>{reasons}</p>
           </div>
         )}
         <button className="btn-filled big" onClick={onBeat}>
-          I beat it 💪
+          Jeet gaya 💪
         </button>
       </div>
     </div>
@@ -258,7 +317,7 @@ function FocusSettings({
         <div className="grabber" {...drag.handle} />
         <div className="sheet-nav" {...drag.handle}>
           <span style={{ width: 50 }} />
-          <b>Focus</b>
+          <b>Mind control</b>
           <button className="text-btn strong" onClick={close}>
             Done
           </button>

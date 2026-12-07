@@ -1,5 +1,6 @@
 import "server-only";
 import { kvGet, kvSet } from "@/lib/db";
+import { askBackup, backupKey } from "./backup";
 
 /**
  * Free Gemini models, most accurate first. Each has its own daily free limit (the big Flash models
@@ -41,6 +42,10 @@ export interface AskOpts {
   perModelMs?: number;
   /** Start a quick model in parallel if the main one hasn't answered after this many ms. */
   hedgeMs?: number;
+  /** Start the backup AI (Groq) after this many ms without an answer (default 8 s), or at once if Gemini fails. */
+  backupAfterMs?: number;
+  /** For testing: use only Gemini or only the backup. */
+  only?: "gemini" | "backup";
 }
 
 // ---------- which models to skip for now (shared across server instances via KV) ----------
@@ -126,42 +131,65 @@ async function chain(list: string[], system: string, contents: Turn[], deadline:
 }
 
 /**
- * Ask Gemini. Big models first; if they're slow (hedgeMs) a quick model starts in parallel and
- * whichever answers first wins. Models that are out of quota or overloaded are skipped until
- * Google says they're back.
+ * Ask the AI. Gemini first: big models, then a quick one if they're slow (hedgeMs). If Gemini
+ * still hasn't answered (backupAfterMs) or every Gemini model has failed, the backup AI (Groq)
+ * gets the same prompt and conversation. Whichever answers first wins; the caller never knows.
+ * Models that are out of quota or overloaded are skipped until they're back.
  */
 export async function ask(system: string, contents: Turn[], budgetMs = 52_000, opts: AskOpts = {}): Promise<{ text: string; model: string }> {
-  if (!process.env.GEMINI_API_KEY) throw new CoachError("Coach isn't set up yet: add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.", 503);
+  const hasGemini = !!process.env.GEMINI_API_KEY && opts.only !== "backup";
+  const hasBackup = opts.only !== "gemini" && !!(await backupKey());
+  if (!hasGemini && !hasBackup)
+    throw new CoachError("Coach isn't set up yet: add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.", 503);
   await loadCool();
   const deadline = Date.now() + budgetMs;
-  const all = opts.models ?? models();
-  let list = all.filter(available);
-  if (!list.length) list = all; // everything cooling: try anyway, Google may have reset
   const st: ChainState = { lastErr: "", allLimited: true };
   const ctrl = new AbortController();
-
-  const main = list.filter((m) => !isLite(m));
-  const quick = list.filter(isLite);
   const tasks: Promise<ChainResult>[] = [];
-  const mainTask = main.length ? chain(main, system, contents, deadline, opts, st, ctrl.signal) : null;
-  if (mainTask) tasks.push(mainTask);
-  if (quick.length) {
-    const delay = main.length ? (opts.hedgeMs ?? 4_000) : 0;
-    // Start the quick model after the delay, or at once if the big models all fail first.
-    const go = Promise.race([new Promise<void>((r) => setTimeout(r, delay)), mainTask ? mainTask.then(() => new Promise<void>(() => {}), () => undefined) : Promise.resolve()]);
+  const geminiTasks: Promise<ChainResult>[] = [];
+
+  if (hasGemini) {
+    const all = opts.models ?? models();
+    let list = all.filter(available);
+    if (!list.length) list = all; // everything cooling: try anyway, Google may have reset
+    const main = list.filter((m) => !isLite(m));
+    const quick = list.filter(isLite);
+    const mainTask = main.length ? chain(main, system, contents, deadline, opts, st, ctrl.signal) : null;
+    if (mainTask) geminiTasks.push(mainTask);
+    if (quick.length) {
+      const delay = main.length ? (opts.hedgeMs ?? 4_000) : 0;
+      // Start the quick model after the delay, or at once if the big models all fail first.
+      const go = Promise.race([new Promise<void>((r) => setTimeout(r, delay)), mainTask ? mainTask.then(() => new Promise<void>(() => {}), () => undefined) : Promise.resolve()]);
+      geminiTasks.push(
+        go.then(() => {
+          if (ctrl.signal.aborted) throw new Error("done");
+          return chain(quick, system, contents, deadline, opts, st, ctrl.signal);
+        }),
+      );
+    }
+    tasks.push(...geminiTasks);
+  }
+
+  if (hasBackup) {
+    const wait = hasGemini ? (opts.backupAfterMs ?? 8_000) : 0;
+    const geminiFailed = geminiTasks.length ? Promise.allSettled(geminiTasks).then((r) => (r.every((x) => x.status === "rejected") ? undefined : new Promise<void>(() => {}))) : Promise.resolve();
     tasks.push(
-      go.then(() => {
+      Promise.race([new Promise<void>((r) => setTimeout(r, wait)), geminiFailed]).then(() => {
         if (ctrl.signal.aborted) throw new Error("done");
-        return chain(quick, system, contents, deadline, opts, st, ctrl.signal);
+        return askBackup(system, contents, deadline, opts, ctrl.signal, (m) => !available(m), coolDown).catch((e) => {
+          st.lastErr = st.lastErr || `backup: ${(e as Error).message}`;
+          throw e;
+        });
       }),
     );
   }
+
   try {
     const r = await Promise.any(tasks);
     ctrl.abort(); // stop the slower one
     return r;
   } catch {
-    if (st.allLimited) throw new CoachError("Coach has used today's free limit on every model. It resets at 1:30 PM India time.", 429);
+    if (st.allLimited && !hasBackup) throw new CoachError("Coach has used today's free limit on every model. It resets at 1:30 PM India time.", 429);
     throw new CoachError(`Coach couldn't answer right now (${st.lastErr || "no model answered"}). Try again in a minute.`, 502);
   }
 }

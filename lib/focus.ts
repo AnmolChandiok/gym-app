@@ -28,14 +28,14 @@ export function streakLabel(days: number) {
 
 /** Things that break an urge in the next 90 seconds. */
 export const URGE_BREAKERS = [
-  "Stand up and leave the room. Now.",
-  "Phone in another room, face down.",
-  "20 push-ups or 30 squats, right where you are.",
-  "Cold water on your face, or a cold shower.",
-  "Drink a full glass of water, slowly.",
-  "Step outside, walk for 10 minutes.",
-  "Text or call a friend about anything.",
-  "Lights on, sit at a table, not in bed.",
+  "Utho aur room se bahar niklo. Abhi.",
+  "Phone doosre room mein rakh do, ulta karke.",
+  "Yahin 20 push-ups ya 30 squats maaro.",
+  "Muh pe thanda paani, ya thanda shower.",
+  "Ek glass paani dheere dheere piyo.",
+  "Bahar niklo, 10 minute walk karo.",
+  "Kisi dost ko call ya message karo, kuch bhi baat.",
+  "Light on karo, table pe baitho, bed pe nahi.",
 ];
 
 export const STREAK_MILESTONES = MILESTONES;
