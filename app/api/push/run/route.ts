@@ -4,6 +4,7 @@ import { todayIST } from "@/lib/dates";
 import { pushConfigured, sendToAll } from "@/lib/push";
 import { dueNotifications } from "@/lib/notify";
 import { handlePresence } from "@/lib/presence";
+import { liveGymTracker } from "@/lib/live";
 import { aiRewrite } from "@/lib/notify-ai";
 import { listSent } from "@/lib/db";
 
@@ -89,6 +90,7 @@ interface OneOff {
   body: string;
   url?: string;
   tag?: string; // same tag = the phone replaces the earlier notification (a "live" update)
+  live?: boolean; // play the 4-step Blinkit-style gym tracker instead of one message
   sent?: string; // ISO time it went out
 }
 
@@ -100,6 +102,13 @@ async function sendOneOffs() {
   if (!due.length) return 0;
   let n = 0;
   for (const x of due) {
+    if (x.live) {
+      x.sent = new Date().toISOString();
+      await kvSet("gym:oneoff", list.slice(-20)); // mark first: the tracker takes ~40 s
+      const steps = await liveGymTracker();
+      if (steps.some((st) => st.sent)) n++;
+      continue;
+    }
     const r = await sendToAll({ title: x.title, body: x.body, url: x.url ?? "/dashboard", tag: x.tag ?? `oneoff-${x.id}` });
     if (r.sent) {
       x.sent = new Date().toISOString();
