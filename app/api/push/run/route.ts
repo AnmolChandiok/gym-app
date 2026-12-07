@@ -88,6 +88,7 @@ interface OneOff {
   title: string;
   body: string;
   url?: string;
+  tag?: string; // same tag = the phone replaces the earlier notification (a "live" update)
   sent?: string; // ISO time it went out
 }
 
@@ -99,7 +100,7 @@ async function sendOneOffs() {
   if (!due.length) return 0;
   let n = 0;
   for (const x of due) {
-    const r = await sendToAll({ title: x.title, body: x.body, url: x.url ?? "/dashboard", tag: `oneoff-${x.id}` });
+    const r = await sendToAll({ title: x.title, body: x.body, url: x.url ?? "/dashboard", tag: x.tag ?? `oneoff-${x.id}` });
     if (r.sent) {
       x.sent = new Date().toISOString();
       n++;
