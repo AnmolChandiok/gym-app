@@ -22,8 +22,12 @@ export async function GET(req: Request) {
   // Gym stays: log a gym day once a stay reaches 15 minutes (even with no reminders on).
   const presence = await handlePresence("check");
 
+  // One-off reminders (e.g. "set up the Groq key at 11 AM"): sent once when their time comes,
+  // even if regular reminders are switched off.
+  const oneoffSent = await sendOneOffs();
+
   const s = await loadState();
-  if (!s.settings.reminders) return Response.json({ presence, skipped: "reminders off" });
+  if (!s.settings.reminders) return Response.json({ presence, oneoffSent, skipped: "reminders off" });
   if (!pushConfigured) return Response.json({ skipped: "push keys not set" });
 
   const date = todayIST();
@@ -76,4 +80,31 @@ export async function GET(req: Request) {
     results.push({ id: r.id, ai: ai?.model ?? null, ...res });
   }
   return Response.json({ date, time: t, presence, home: !!s.home?.atHome, due: due.map((r) => r.id), sent: results });
+}
+
+interface OneOff {
+  id: string;
+  at: string; // ISO time to send at
+  title: string;
+  body: string;
+  url?: string;
+  sent?: string; // ISO time it went out
+}
+
+/** Send one-off reminders whose time has come (kept in KV "gym:oneoff", last 20). */
+async function sendOneOffs() {
+  if (!pushConfigured) return 0;
+  const list = (await kvGet<OneOff[]>("gym:oneoff").catch(() => null)) ?? [];
+  const due = list.filter((x) => !x.sent && Date.parse(x.at) <= Date.now() && Date.now() - Date.parse(x.at) < 6 * 3600_000);
+  if (!due.length) return 0;
+  let n = 0;
+  for (const x of due) {
+    const r = await sendToAll({ title: x.title, body: x.body, url: x.url ?? "/dashboard", tag: `oneoff-${x.id}` });
+    if (r.sent) {
+      x.sent = new Date().toISOString();
+      n++;
+    }
+  }
+  await kvSet("gym:oneoff", list.slice(-20));
+  return n;
 }
