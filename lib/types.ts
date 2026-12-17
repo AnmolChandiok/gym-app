@@ -84,6 +84,8 @@ export interface Settings {
   aiPmTo: string; // "20:00"
   aiMidday: boolean; // 2 AI check-ins in the middle of the day
   aiPersonal: string; // what drives / hurts you, in your words (Gemini uses it)
+  /** Narkanda mode: 10 AI pushes a day about the 17 Dec 2027 climb (replaces the AI gym pushes). */
+  narkandaOn: boolean;
 }
 
 /** A to-do that comes from an imported plan (or anything else you add). */
@@ -174,6 +176,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiPmTo: "20:00",
   aiMidday: true,
   aiPersonal: "",
+  narkandaOn: true,
 };
 
 export interface PlanUpdate {

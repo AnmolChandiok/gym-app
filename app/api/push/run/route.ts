@@ -7,6 +7,7 @@ import { handlePresence } from "@/lib/presence";
 import { liveGymTracker } from "@/lib/live";
 import { aiRewrite } from "@/lib/notify-ai";
 import { listSent } from "@/lib/db";
+import { narkandaFallback, narkandaView } from "@/lib/narkanda";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -48,7 +49,9 @@ export async function GET(req: Request) {
     if (r.aiOnly) {
       if (aiSent || Date.now() - lastAi < 30 * 60_000) continue;
       if (!(await claimReminder(date, r.id))) continue;
-      const ai = await aiRewrite(r.slot, r, s, date, { recent, id: r.id });
+      let ai: { title: string; body: string; model: string } | null = await aiRewrite(r.slot, r, s, date, { recent, id: r.id });
+      // Narkanda pushes: if Gemini still can't write one 40 minutes after its time, send a fixed one.
+      if (!ai && r.slot === "aiNark" && h * 60 + m - r.at >= 40) ai = { ...narkandaFallback(narkandaView(s, date), r.index ?? 0), model: "fallback" };
       if (!ai) {
         await releaseReminder(date, r.id);
         results.push({ id: r.id, ai: null, skipped: "Gemini didn't answer; will retry" });
@@ -59,6 +62,8 @@ export async function GET(req: Request) {
       else {
         aiSent = true;
         await kvSet("gym:aipush:last", Date.now());
+        // The latest Narkanda push is also the line on the Narkanda card and widgets.
+        if (r.slot === "aiNark") await kvSet("gym:narkanda:line", { title: ai.title, body: ai.body, at: Date.now() });
         recent.unshift(`${ai.title} — ${ai.body}`);
       }
       results.push({ id: r.id, ai: ai.model, ...res });

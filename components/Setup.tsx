@@ -9,7 +9,7 @@ import { widgetLoader } from "@/lib/widget-loader";
 export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
   const [script, setScript] = useState("");
   const [full, setFull] = useState(false);
-  const [open, setOpen] = useState<"widget" | "cult" | "health" | null>(null);
+  const [open, setOpen] = useState<"widget" | "narkanda" | "cult" | "health" | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   // Fetch the script ahead of time: iPhone only allows copying inside the tap itself.
@@ -35,7 +35,7 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
     </button>
   );
 
-  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
+  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
     <button className="row" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
       <Tile icon={icon} tint={tint} size={34} />
       <div className="grow">
@@ -82,6 +82,30 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
               Small widget: in <b>Edit Widget</b> set <b>Parameter</b> to <b>gym</b>, <b>food</b> or <b>focus</b> to choose what it shows. Medium and Large have buttons (+0.5 L, Whey, Eggs, Check in, Mind control): tap one, Scriptable opens for a second, logs it and closes.
             </li>
           </ol>
+        </div>
+      )}
+
+      <Head id="narkanda" icon="chart" tint="--teal" title="Narkanda widget (Large)" sub="Countdown to 17 Dec 2027, 110 kg by July, today, AI line" />
+      {open === "narkanda" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              Copy the Narkanda widget script (it always runs the latest version):
+              <button className="btn-tinted wide-btn" onClick={() => copy(widgetLoader(origin, "narkanda-widget.js", "Narkanda"), "the Narkanda widget script")}>
+                Copy Narkanda widget script
+              </button>
+            </li>
+            <li>
+              In Scriptable tap <b>+</b>, paste, and name it <b>Narkanda</b>. Tap <b>▶</b> → <b>Preview large</b>. It uses the same password as the Gym widget.
+            </li>
+            <li>
+              Long-press the Home Screen → <b>+</b> → <b>Scriptable</b> → swipe to <b>Large</b> → <b>Add</b>. Long-press it → <b>Edit Widget</b> → Script: <b>Narkanda</b>.
+            </li>
+            <li>
+              Lock Screen too: <b>Customise</b> → add <b>Scriptable</b> (the wide one) → Script: <b>Narkanda</b>.
+            </li>
+          </ol>
+          <p className="secondary small">Large is the biggest widget iPhone allows; there&apos;s no full-screen widget. iOS refreshes it about every 15–30 minutes.</p>
         </div>
       )}
 

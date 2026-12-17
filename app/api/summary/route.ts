@@ -18,6 +18,8 @@ import { goalView, upcoming } from "@/lib/upcoming";
 import { DWELL_MIN } from "@/lib/types";
 import { addDays, weekStart } from "@/lib/dates";
 import { nextMilestone, streakDays } from "@/lib/focus";
+import { narkandaView } from "@/lib/narkanda";
+import { kvGet } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,7 @@ export async function GET(req: Request) {
   const goal = goalView(s, today);
   const nextGym = upcoming(s, today).find((u) => u.title.startsWith("Gym"));
   const p = await getPresence();
+  const narkLine = await kvGet<{ title: string; body: string; at: number }>("gym:narkanda:line").catch(() => null);
   const stayed = p.arrivedAt ? (Date.now() - p.arrivedAt) / 60000 : 0;
 
   return Response.json({
@@ -90,6 +93,8 @@ export async function GET(req: Request) {
     food: (s.food[today] ?? []).slice(-4).reverse().map((f) => ({ name: f.name, protein: f.protein })),
     eating: daily.cheat ? "cheat" : daily.clean === true ? "clean" : daily.clean === false ? "off" : null,
     sleepHours: daily.sleepHours ?? null,
+    // ---- Narkanda (17 Dec 2027) + 110 kg by July 2027 ----
+    narkanda: { ...narkandaView(s, today), line: narkLine, eatingOut: daily.clean === false },
     focus: s.settings.focusOn
       ? {
           days: streakDays(s.focus),
