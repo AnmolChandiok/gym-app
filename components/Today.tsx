@@ -1,6 +1,7 @@
 "use client";
 
 import FocusCard from "./Focus";
+import NarkandaCard from "./Narkanda";
 import { useEffect, useRef, useState } from "react";
 import {
   cleanState,
@@ -177,6 +178,7 @@ export default function Today({
     if (go === "workout") setEditing(true);
     else if (go === "weigh") setSheet("weigh");
     else if (go === "close") setSheet("clean");
+    else if (go === "narkanda") setTimeout(() => document.getElementById("narkanda")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
     else if (go === "focus") setTimeout(() => document.getElementById("focus")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
     else if (go === "food") setTimeout(() => document.getElementById("protein")?.scrollIntoView({ behavior: "smooth" }), 300);
     onGoDone();
@@ -217,6 +219,8 @@ export default function Today({
       </header>
 
       <PermissionCard appKey={appKey} save={save} onNotice={onNotice} />
+
+      {st.narkandaOn !== false && <NarkandaCard s={s} today={today} appKey={appKey} />}
 
       {presence?.atGym && !wentToday && (
         <div className="presence" role="status">

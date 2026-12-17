@@ -1,5 +1,5 @@
 import "server-only";
-import { cleanStreak, daysSinceGym, gymDaysThisWeek, latestWeight, proteinOn, sessionPlan } from "./compute";
+import { cleanStreak, daysSinceGym, gymDates, gymDaysThisWeek, latestWeight, proteinOn, sessionPlan } from "./compute";
 import { gymDecision } from "./plan";
 import { dayOf } from "./program";
 import { nextMilestone, streakDays } from "./focus";
@@ -7,6 +7,7 @@ import { listSent } from "./db";
 import { ask, FAST_MODELS } from "./coach/gemini";
 import type { AppState } from "./types";
 import { deepFacts } from "./deep-facts";
+import { NARKANDA, narkandaView } from "./narkanda";
 
 /**
  * Gemini rewrites a notification at send time: same job, today's real numbers, a fresh angle
@@ -15,6 +16,8 @@ import { deepFacts } from "./deep-facts";
  */
 
 const PURPOSE: Record<string, string> = {
+  aiNark:
+    "NARKANDA PUSH (one of 10 a day). His goal: climb the 3 km snowy Narkanda track to the top on 17 Dec 2027, the track that beat him last time. Two targets on the way: 110 kg by end of July 2027, 80 kg final. Make him feel the climb and the countdown, then one action for the next 10 minutes that fits the time of day (morning: gym; 5:30-7:30 PM: the hunger window when he leaves office and wants outside food; late: kitchen closed, sleep).",
   aiGymAM:
     "MORNING GYM PUSH (between 4 and 8 AM). Get him out of bed and into the gym, or make him lock in today's session right now. He reads this half-asleep: it must jolt him awake.",
   aiGymPM:
@@ -83,6 +86,27 @@ function facts(s: AppState, date: string, extra: Record<string, unknown>) {
   };
 }
 
+function narkFacts(s: AppState, date: string) {
+  const v = narkandaView(s, date);
+  return {
+    narkandaDate: v.date,
+    narkandaDaysLeft: v.daysLeft,
+    narkandaTrackKm: NARKANDA.trackKm,
+    narkandaMoment: NARKANDA.moment,
+    narkandaReasons: NARKANDA.reasons,
+    startKg: v.startKg,
+    kgLost: v.kgLost,
+    finalKg: v.finalKg,
+    kgLeftToFinal: v.kgLeftFinal,
+    milestoneKg: v.milestone.kg,
+    milestoneDate: v.milestone.date,
+    milestoneDaysLeft: v.milestone.daysLeft,
+    milestoneKgLeft: v.milestone.kgLeft,
+    milestoneNeededPerWeek: v.milestone.neededPerWeek,
+    wentToGymToday: gymDates(s).includes(date),
+  };
+}
+
 const SCHEMA = {
   type: "object",
   properties: { title: { type: "string" }, body: { type: "string" } },
@@ -124,7 +148,8 @@ export async function aiRewrite(
   // AI gym pushes are always savage (he asked for it to hurt); focus stays firm, never a roast.
   const spice = personal && slot !== "aiMid" ? 3 : Math.min(focus ? 2 : 3, Math.max(1, Math.round(opts.spice ?? s.settings.aiSpice ?? 2)));
   const recent = opts.recent ?? (await listSent(30).catch(() => [])).map((x) => `${x.title} — ${x.body}`);
-  const system = `You write ONE iPhone push notification for Anmol's gym app. He is 139 kg, fighting to reach his goal weight, trains at Cult Rajouri Garden, Delhi.
+  const nark = slot === "aiNark";
+  const system = `You write ONE iPhone push notification for Anmol's gym app. He weighs ${latestWeight(s).weight} kg (started at ${NARKANDA.startKg} kg), fighting to reach his goal weight, trains at Cult Rajouri Garden, Delhi.
 
 Tone: ${SPICE[spice]}
 Language: ALWAYS HINGLISH — Hindi in Roman letters mixed with English, the way Delhi friends text. Never pure English, never Devanagari, even if the original or the facts are in English.
@@ -146,7 +171,17 @@ FOCUS messages (his no-fap / self-control streak) — extra rules:
 - Give ONE concrete action for the next 2 minutes (phone outside the room, leave the room, 20 push-ups, cold water, lights on).`
       : ""
   }${
-    personal
+    nark
+      ? `
+NARKANDA PUSH — extra rules:
+- Use narkandaDaysLeft or milestoneDaysLeft, and at least one weight number (kgLost, milestoneKgLeft, kgLeftToFinal, milestoneNeededPerWeek). Real numbers only.
+- The track moment (narkandaMoment) and his reasons (narkandaReasons) are fuel: turn them into "prove it on the track", never into mocking him. The stranger laughed; the answer is the climb.
+- No gaali, no swearing and no slurs in Narkanda pushes, even though the tone above allows mild swearing. Hard, not abusive.
+- His girlfriend only as part of the trip he wants to redo, never as a threat of losing her.
+- If wentToGymToday is true, don't push the gym: push food, protein, water, steps or sleep for the July target instead.`
+      : ""
+  }${
+    personal && !nark
       ? `
 PERSONAL PUSH — extra rules:
 - Write it from scratch. It must only make sense for Anmol today: use 2+ specific facts from his data (e.g. days since gym, gym days in the last 14, the weekday he usually skips, kg lost vs needed pace, weeks left to his goal date, protein hit 3/7 days).
@@ -161,7 +196,21 @@ PERSONAL PUSH — extra rules:
   }`;
   // Each personal push leads with a different angle, so they don't all say "N days since gym".
   let angle = "";
-  if (personal) {
+  if (nark) {
+    const v = narkandaView(s, date);
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date()));
+    const angles = [
+      `the countdown: ${v.daysLeft} days to Narkanda (17 Dec 2027) and what each wasted day costs on that track`,
+      `the track moment: ${NARKANDA.moment}`,
+      `the July target: ${v.milestone.kgLeft} kg left to ${v.milestone.kg} kg in ${v.milestone.daysLeft} days${v.milestone.neededPerWeek ? ` (${v.milestone.neededPerWeek} kg a week)` : ""}`,
+      `the distance already covered: ${v.kgLost} kg gone since ${v.startKg} kg, ${v.kgLeftFinal} kg left to ${v.finalKg}`,
+      ...NARKANDA.reasons.map((x) => `his own reason: "${x}"`),
+    ];
+    let h = 0;
+    for (const c of `${date}:${opts.id ?? slot}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const pick = angles[h % angles.length];
+    angle = hour >= 17 && hour < 20 ? `the 6 PM hunger: he leaves office hungry, wants outside food, then eats, sleeps and skips everything; plus ${pick}` : pick;
+  } else if (personal) {
     const f = deepFacts(s, date);
     const angles = [
       f.usuallySkips && `the weekday he keeps skipping: ${f.usuallySkips}`,
@@ -183,7 +232,7 @@ PERSONAL PUSH — extra rules:
     angle = angles[h % angles.length];
   }
   const user = `Job: ${PURPOSE[slot] ?? "Gym reminder."}${angle ? `\nLead with this angle (and back it with one more fact): ${angle}` : ""}
-${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, personalFuel: angle.startsWith("his own words") ? angle.slice(15) : undefined, gaaliAllowed: /gaali/i.test(s.settings.aiPersonal ?? "") } : facts(s, date, opts.extra ?? {}))}
+${personal ? "" : `Original message (same job, use it only as a hint): ${original.title} — ${original.body}\n`}Facts: ${JSON.stringify(personal ? { ...deepFacts(s, date), ...facts(s, date, opts.extra ?? {}), timeIST: facts(s, date, {}).timeIST, personalFuel: angle.startsWith("his own words") ? angle.slice(15) : undefined, gaaliAllowed: !nark && /gaali/i.test(s.settings.aiPersonal ?? ""), ...(nark ? narkFacts(s, date) : {}) } : facts(s, date, opts.extra ?? {}))}
 Recent notifications (don't repeat these):
 ${recent.slice(0, 30).map((r) => `- ${r}`).join("\n") || "- none"}${bannedLine(recent)}`;
   try {

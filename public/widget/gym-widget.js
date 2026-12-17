@@ -602,7 +602,7 @@ function large(d) {
   const wr = row(w);
   text(wr, `${d.weight} → ${d.goalWeight} kg`, 12, C.white, "bold");
   wr.addSpacer(S.s);
-  text(wr, `${d.toGo} to go`, 12, C.dim, "semibold");
+  text(wr, d.narkanda ? `110 tak ${d.narkanda.milestone.kgLeft} · Narkanda ${d.narkanda.daysLeft}d` : `${d.toGo} to go`, 12, C.dim, "semibold");
   wr.addSpacer();
   updatedAgo(wr, d);
   w.addSpacer(S.xs + 2);
@@ -635,7 +635,7 @@ function lockRect(d) {
     sym(l3, "lock.fill", 11, C.dim);
     l3.addSpacer(4);
   }
-  text(l3, d.focus ? `${d.focus.days}d · ${d.toGo} kg to go` : `${d.toGo} kg to go`, 11, C.dim, "semibold");
+  text(l3, d.narkanda ? `Narkanda ${d.narkanda.daysLeft}d · 110 tak ${d.narkanda.milestone.kgLeft} kg` : d.focus ? `${d.focus.days}d · ${d.toGo} kg to go` : `${d.toGo} kg to go`, 11, C.dim, "semibold");
   l3.addSpacer();
   return w;
 }
@@ -663,7 +663,7 @@ function lockCircle(d) {
 function lockInline(d) {
   const w = new ListWidget();
   const g = d.gymToday ? "Gym ✓" : d.daysSinceGym === null ? "No gym yet" : `${d.daysSinceGym}d since gym`;
-  text(w, `${g} · ${d.protein}/${d.proteinTarget}g${d.focus ? ` · mind ${d.focus.days}d` : ""}`, 12, C.white);
+  text(w, `${g} · ${d.protein}/${d.proteinTarget}g${d.narkanda ? ` · Narkanda ${d.narkanda.daysLeft}d` : d.focus ? ` · mind ${d.focus.days}d` : ""}`, 12, C.white);
   return w;
 }
 

@@ -6,6 +6,7 @@ import { DAY_ORDER, dayOf } from "./program";
 import { upcoming } from "./upcoming";
 import type { AppState } from "./types";
 import { nextMilestone, streakDays } from "./focus";
+import { NARKANDA_TIMES } from "./narkanda";
 
 export interface Notification {
   id: string; // unique per day (used to send each one only once)
@@ -121,6 +122,24 @@ function aiPushes(s: AppState, date: string, opts: { atGym?: boolean }): Notific
   return out;
 }
 
+/**
+ * Narkanda pushes: 10 a day at NARKANDA_TIMES, written by Gemini from his data and the Narkanda goal.
+ * They keep coming after the gym is logged (the angle moves to food, protein, the 110 kg July target).
+ */
+function narkandaPushes(s: AppState): Notification[] {
+  if (!s.settings.narkandaOn) return [];
+  return NARKANDA_TIMES.map((t, i) => ({
+    id: `aiNark${i + 1}`,
+    slot: "aiNark",
+    aiOnly: true,
+    index: i,
+    at: mins(t),
+    title: "Narkanda",
+    body: "Gemini writes this from your data when it's sent.",
+    url: "/?go=narkanda",
+  }));
+}
+
 function focusVars(s: AppState) {
   const f = s.focus;
   const days = streakDays(f);
@@ -226,7 +245,9 @@ export function planNotifications(s: AppState, date: string, opts: { essentialsO
   if (typeof d.clean !== "boolean" && !d.cheat) add("close", mins("22:00"), "/?go=close", {}, day, true);
   add("sleep", mins("22:45"), "/");
   if (opts.home) out.push(...focusNotifications(s, date, day));
-  out.push(...aiPushes(s, date, opts));
+  // Narkanda mode replaces the AI gym pushes, so the AI sends 10 a day, not 16+.
+  if (st.narkandaOn) out.push(...narkandaPushes(s));
+  else out.push(...aiPushes(s, date, opts));
 
   return out.sort((a, b) => a.at - b.at);
 }
