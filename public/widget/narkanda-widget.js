@@ -327,7 +327,7 @@ function medium(d) {
   top.addSpacer();
   top.addImage(mountain(130, 64, n.finalPct)).imageSize = new Size(130, 64);
   w.addSpacer(S.s);
-  track(w, `JULY · ${ms.kg} KG`, ms.done ? "Done ✓" : `${ms.kgLeft} kg`, `${gymLine(d).label} · ${n.kgLost} kg gaye`, ms.pct, inner);
+  track(w, `JULY · ${ms.kg} KG`, ms.done ? "Ho gaya ✓" : `${ms.kgLeft} kg`, `${gymLine(d).label} · ${n.kgLost} kg gaye`, ms.pct, inner);
   return w;
 }
 
