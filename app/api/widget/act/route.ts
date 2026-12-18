@@ -1,5 +1,5 @@
 import { authorized, unauthorized } from "@/lib/auth";
-import { getFocus, hget, hset, loadState, saveFocus, setGym } from "@/lib/db";
+import { getFocus, hget, hset, kvGet, kvSet, loadState, saveFocus, setGym } from "@/lib/db";
 import { addDays, todayIST } from "@/lib/dates";
 import { QUICK_FOODS } from "@/lib/foods";
 import { streakDays } from "@/lib/focus";
@@ -11,7 +11,7 @@ const FOODS: Record<string, string> = { whey: "Whey scoop", eggs: "3 eggs", pane
 
 /**
  * One-tap actions from the Home Screen widget (Scriptable runs the script with ?action=…).
- * POST {"action": "water" | "whey" | "eggs" | "paneer" | "soya" | "dahi" | "checkin" | "urge" | "clean"}
+ * POST {"action": "water" | "whey" | "eggs" | "paneer" | "soya" | "dahi" | "checkin" | "urge" | "clean" | "craving" | "off"}
  * → {"ok": true, "message": "…"}  (the message is shown as the ✓ confirmation)
  */
 export async function POST(req: Request) {
@@ -45,6 +45,20 @@ export async function POST(req: Request) {
     const s = await loadState();
     await hset("daily", today, { ...(s.daily[today] ?? {}), clean: true, cheat: false });
     return Response.json({ ok: true, message: "Aaj ka din clean mark ho gaya ✓" });
+  }
+  if (action === "craving") {
+    // "Craving haraya": a food craving he beat (Narkanda widget). Counted per day, kept 2 days.
+    const k = `gym:cravings:${today}`;
+    const n = ((await kvGet<number>(k).catch(() => null)) ?? 0) + 1;
+    await kvSet(k, n, 2 * 86400);
+    const lines = ["Bhookh haari. Tu jeeta.", "Ek aur round tera.", "Narkanda ek kadam paas.", "Yehi hai asli gym."];
+    return Response.json({ ok: true, message: `Craving haraya · aaj ${n} baar. ${lines[(n - 1) % lines.length]}` });
+  }
+  if (action === "off") {
+    // Honest log: ate off plan. No punishment; the next meal is normal.
+    const s = await loadState();
+    await hset("daily", today, { ...(s.daily[today] ?? {}), clean: false });
+    return Response.json({ ok: true, message: "Sach bola, yehi pehla kadam hai. Agla khana normal, skip mat karna." });
   }
   if (action === "urge") {
     const f = await getFocus();

@@ -1,4 +1,4 @@
-// Gym widget for Scriptable (free on the App Store). v2: more info + one-tap actions.
+// Gym widget for Scriptable (free on the App Store). v3: serious graphite look, live gym-window timer.
 // 1. Open Scriptable, tap +, paste the script from the Gym app (Progress → Widgets), name it "Gym".
 // 2. Tap ▶ once and enter your app password (stored in your iPhone Keychain).
 // 3. Long-press the Home Screen → Edit → Add Widget → Scriptable → pick a size → long-press it →
@@ -11,14 +11,16 @@ const KEY = "gym-app-key";
 const CACHE = "gym-widget-cache.json";
 
 const C = {
-  bg: new Color("#141A17"),
-  bg2: new Color("#1E2622"),
+  bg: new Color("#111113"),
+  bg2: new Color("#1C1C1F"),
   card: new Color("#FFFFFF", 0.07),
-  forest: new Color("#0F6A4E"),
-  lime: new Color("#D4F26A"),
-  mint: new Color("#6EC9C2"),
-  peach: new Color("#F5B79B"),
-  red: new Color("#FF7A7F"),
+  // Serious look (Dec 2026): graphite and bone white, one blood-red accent. Names kept so the
+  // layout code below didn't have to change: "lime" is now bone, "mint" steel, "peach" ember.
+  forest: new Color("#2A2A2D"),
+  lime: new Color("#F2EFE8"),
+  mint: new Color("#8E9AA6"),
+  peach: new Color("#D9534F"),
+  red: new Color("#E5484D"),
   white: Color.white(),
   ink: new Color("#121614"),
   dim: new Color("#FFFFFF", 0.62),
@@ -91,10 +93,10 @@ function backdrop(w, tone = "green") {
   const g = new LinearGradient();
   g.colors =
     tone === "lime"
-      ? [new Color("#2F6B4A"), new Color("#123A2A"), new Color("#0C1F17")]
+      ? [new Color("#2A2A2E"), new Color("#161618"), new Color("#0A0A0B")]
       : tone === "focus"
-        ? [new Color("#2A2F45"), new Color("#161A28"), new Color("#0D0F17")]
-        : [new Color("#21392D"), new Color("#132019"), new Color("#0B110E")];
+        ? [new Color("#1E1D25"), new Color("#121117"), new Color("#09090C")]
+        : [new Color("#1C1C1F"), new Color("#111113"), new Color("#08080A")];
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -335,6 +337,30 @@ function updatedAgo(stack, d, size = 11) {
 const fmtK = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
 
+/** Live, ticking on the widget itself: time left until the morning gym window closes (10 AM). */
+function gymWindow(d) {
+  if (!d.gymDayToday || d.gymToday || d.atGym) return null;
+  const end = new Date();
+  end.setHours(10, 0, 0, 0);
+  return end > new Date() ? end : null;
+}
+function liveTimer(stack, until, size, color, label) {
+  const r = stack.addStack();
+  r.centerAlignContent();
+  sym(r, "timer", size - 1, color);
+  r.addSpacer(4);
+  const t = r.addDate(until);
+  t.applyTimerStyle();
+  t.font = Font.boldMonospacedSystemFont(size);
+  t.textColor = color;
+  t.lineLimit = 1;
+  if (label) {
+    r.addSpacer(4);
+    text(r, label, size - 1, C.dim, "semibold");
+  }
+  return r;
+}
+
 function gymStatus(d) {
   if (d.atGym) return { big: "At Cult", sub: d.atGymMinutesLeft ? `Logs in ${d.atGymMinutesLeft} min` : "Logging…", symbol: "figure.strengthtraining.traditional", color: C.lime };
   if (d.gymToday) return { big: "Gym done", sub: `${d.gymDaysThisWeek} of ${d.gymPerWeek} this week`, symbol: "checkmark.seal.fill", color: C.lime };
@@ -460,7 +486,7 @@ function smallFocus(d) {
  */
 function widgetWidth() {
   const w = typeof Device !== "undefined" ? Device.screenSize().width : 393;
-  return w >= 428 ? 364 : w >= 414 ? 360 : w >= 390 ? 338 : 329;
+  return w >= 440 ? 370 : w >= 428 ? 364 : w >= 414 ? 360 : w >= 402 ? 348 : w >= 390 ? 338 : 329;
 }
 // One spacing scale for every gap: 4 · 8 · 12 · 16.
 const S = { xs: 4, s: 8, m: 12, l: 16 };
@@ -483,6 +509,8 @@ function medium(d) {
   text(h, g.big, 22, g.color, "heavy");
   left.addSpacer(2);
   text(left, g.sub, 13, C.dim, "semibold");
+  const gwM = gymWindow(d);
+  if (gwM) liveTimer(left, gwM, 12, C.red, "gym window");
   left.addSpacer(S.s);
   weekStrip(left, d.week, 22, 22, inner - 72 - S.m);
   top.addSpacer();
@@ -533,6 +561,8 @@ function large(d) {
   text(t, g.big, 24, g.color, "heavy");
   hl.addSpacer(2);
   text(hl, g.sub, 13, C.dim, "semibold");
+  const gwL = gymWindow(d);
+  if (gwL) liveTimer(hl, gwL, 12, C.red, "gym window");
   hl.addSpacer(S.m);
   weekStrip(hl, d.week, 24, 24, inner - ringSize - S.m);
   hero.addSpacer();
