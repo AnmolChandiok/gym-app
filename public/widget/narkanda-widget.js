@@ -1,28 +1,33 @@
-// Narkanda widget for Scriptable (free on the App Store). Built for the Large size (the biggest
-// Home Screen widget iPhone allows). Also works as Medium, Small and Lock Screen.
+// Narkanda widget for Scriptable (free on the App Store). v2: serious look + a live "battle" that
+// changes with the time of day, ticks every second on the widget, and has buttons you can tap.
+// Built for the Large size (the biggest Home Screen widget iPhone allows); also Medium, Small, Lock Screen.
 // 1. Open Scriptable, tap +, paste the script from the Gym app (Progress → Widgets), name it "Narkanda".
 // 2. Tap ▶ once. It uses the same app password as the Gym widget (saved in your iPhone Keychain).
 // 3. Long-press the Home Screen → Edit → Add Widget → Scriptable → Large → long-press it →
-//    Edit Widget → Script: Narkanda. iOS refreshes widgets on its own schedule (about every 15–30 min).
+//    Edit Widget → Script: Narkanda. Numbers refresh when iOS allows (about every 15–30 min);
+//    the battle timer ticks live.
 
 const APP = "https://gym-app-bay-zeta.vercel.app";
 const KEY = "gym-app-key";
 const CACHE = "narkanda-widget-cache.json";
 const NARKANDA = "2027-12-17";
 
+// Graphite, bone white, one blood-red accent. No green.
 const C = {
-  lime: new Color("#D4F26A"),
-  mint: new Color("#6EC9C2"),
-  peach: new Color("#F5B79B"),
-  red: new Color("#FF7A7F"),
+  bone: new Color("#F2EFE8"),
   white: Color.white(),
-  dim: new Color("#FFFFFF", 0.62),
-  faint: new Color("#FFFFFF", 0.35),
-  track: new Color("#FFFFFF", 0.14),
-  glass: new Color("#FFFFFF", 0.07),
-  line: new Color("#FFFFFF", 0.1),
+  red: new Color("#E5484D"),
+  ember: new Color("#FF6B5E"),
+  steel: new Color("#8E9AA6"),
+  dim: new Color("#FFFFFF", 0.6),
+  faint: new Color("#FFFFFF", 0.32),
+  track: new Color("#FFFFFF", 0.12),
+  glass: new Color("#FFFFFF", 0.06),
+  line: new Color("#FFFFFF", 0.09),
+  ink: new Color("#0B0B0C"),
 };
 const S = { xs: 4, s: 8, m: 12, l: 16 };
+const runUrl = (action) => `scriptable:///run/${encodeURIComponent(Script.name())}?action=${action}`;
 
 // ---------- data ----------
 
@@ -64,17 +69,110 @@ async function loadData(key) {
   }
 }
 
+async function act(key, action) {
+  const r = new Request(`${APP}/api/widget/act`);
+  r.method = "POST";
+  r.headers = { "x-app-key": key, "content-type": "application/json" };
+  r.body = JSON.stringify({ action });
+  r.timeoutInterval = 12;
+  const j = await r.loadJSON();
+  if (r.response.statusCode === 401) throw new Error("Wrong password. Run Narkanda → Change password.");
+  if (!j.ok) throw new Error(j.error || "Couldn't save.");
+  return j.message;
+}
+
 // Days to 17 Dec 2027 counted on the phone, so the number is right even with old data.
 function daysLeft() {
   const end = new Date(`${NARKANDA}T00:00:00+05:30`).getTime();
   return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
 }
 
+function at(h, m = 0, plusDays = 0) {
+  const x = new Date();
+  x.setDate(x.getDate() + plusDays);
+  x.setHours(h, m, 0, 0);
+  return x;
+}
+
+/**
+ * The battle: what he's fighting right now, a live timer for how long it lasts, and two buttons.
+ * Changes with the clock (the widget is re-drawn at each switch point) and with what he's logged.
+ */
+function battle(d) {
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  const gymPending = d.gymDayToday && !d.gymToday && !d.atGym;
+  const cr = d.cravingsToday || 0;
+  if (h >= 21.5 || h < 5) {
+    return {
+      tag: "KITCHEN BAND",
+      title: "Ab jo khaya, woh Narkanda pe chadhega.",
+      until: h >= 21.5 ? at(6, 0, 1) : at(6),
+      label: "subah tak",
+      buttons: [
+        ["flame", cr ? `Craving haraya · ${cr}` : "Craving haraya", "craving"],
+        ["checkmark.seal", "Din clean tha", "clean"],
+      ],
+      switchAt: h >= 21.5 ? at(5, 0, 1) : at(5),
+    };
+  }
+  if (gymPending && h < 10) {
+    return {
+      tag: "GYM WINDOW",
+      title: "Track pe jo hansa tha, woh abhi so raha hai. Tu uth.",
+      until: at(10),
+      label: "baaki",
+      buttons: [
+        ["figure.walk.arrival", "Pahunch gaya", "checkin"],
+        ["fork.knife", "Protein", "protein"],
+      ],
+      switchAt: at(10),
+    };
+  }
+  if (h >= 17 && h < 20.5) {
+    return {
+      tag: "BHOOKH KA GHANTA",
+      title: "6 baje wali bhookh har din jeetti hai. Aaj nahi.",
+      until: at(20, 30),
+      label: "tak tikna hai",
+      buttons: [
+        ["flame", cr ? `Craving haraya · ${cr}` : "Craving haraya", "craving"],
+        ["exclamationmark.bubble", "Bahar ka kha liya", "off"],
+      ],
+      switchAt: at(20, 30),
+    };
+  }
+  if (gymPending) {
+    return {
+      tag: "GYM ABHI BHI ZINDA",
+      title: "Subah gaya nahi. Shaam ko 40 min. Bahana nahi.",
+      until: at(21),
+      label: "aaj ka mauka",
+      buttons: [
+        ["figure.walk.arrival", "Gym pahunch gaya", "checkin"],
+        ["drop", "+0.5 L", "water"],
+      ],
+      switchAt: h < 17 ? at(17) : at(21),
+    };
+  }
+  return {
+    tag: "AAJ KA DIN",
+    title: "Har raat Narkanda ek din paas aata hai. Tu bhi aa.",
+    until: at(24),
+    label: "din baaki",
+    buttons: [
+      ["fork.knife", "Protein", "protein"],
+      ["drop", "+0.5 L", "water"],
+    ],
+    switchAt: h < 17 ? at(17) : at(21, 30),
+  };
+}
+
 // ---------- look ----------
 
 function backdrop(w) {
   const g = new LinearGradient();
-  g.colors = [new Color("#1B3A2D"), new Color("#0E1D17"), new Color("#070C0A")];
+  g.colors = [new Color("#1C1C1F"), new Color("#101012"), new Color("#060607")];
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -84,10 +182,11 @@ function backdrop(w) {
 function text(stack, s, size, color, weight = "medium", lines = 1) {
   const t = stack.addText(String(s));
   t.font =
-    weight === "heavy" ? Font.heavyRoundedSystemFont(size)
-    : weight === "bold" ? Font.boldRoundedSystemFont(size)
-    : weight === "semibold" ? Font.semiboldRoundedSystemFont(size)
-    : Font.mediumRoundedSystemFont(size);
+    weight === "heavy" ? Font.heavySystemFont(size)
+    : weight === "bold" ? Font.boldSystemFont(size)
+    : weight === "semibold" ? Font.semiboldSystemFont(size)
+    : weight === "mono" ? Font.boldMonospacedSystemFont(size)
+    : Font.mediumSystemFont(size);
   t.textColor = color;
   t.lineLimit = lines;
   t.minimumScaleFactor = 0.8;
@@ -137,7 +236,7 @@ function bar(value, w, h, color) {
   return dc.getImage();
 }
 
-/** The mountain: ridge, snow cap, a dotted trail to the top and a dot for where he is now. */
+/** Graphite ridge, snow cap, the trail as dots (walked part white), a red dot where he is now. */
 function mountain(w, h, pct) {
   const dc = new DrawContext();
   dc.size = new Size(w, h);
@@ -147,77 +246,80 @@ function mountain(w, h, pct) {
   ridge.move(new Point(0, h));
   ridge.addLine(new Point(w * 0.18, h * 0.55));
   ridge.addLine(new Point(w * 0.3, h * 0.7));
-  ridge.addLine(new Point(w * 0.55, h * 0.08));
+  ridge.addLine(new Point(w * 0.55, h * 0.06));
   ridge.addLine(new Point(w * 0.72, h * 0.5));
   ridge.addLine(new Point(w * 0.82, h * 0.35));
   ridge.addLine(new Point(w, h));
   ridge.closeSubpath();
   dc.addPath(ridge);
-  dc.setFillColor(new Color("#FFFFFF", 0.08));
+  dc.setFillColor(new Color("#FFFFFF", 0.07));
   dc.fillPath();
   const cap = new Path();
-  cap.move(new Point(w * 0.47, h * 0.22));
-  cap.addLine(new Point(w * 0.55, h * 0.08));
-  cap.addLine(new Point(w * 0.62, h * 0.24));
-  cap.addLine(new Point(w * 0.57, h * 0.2));
-  cap.addLine(new Point(w * 0.54, h * 0.26));
-  cap.addLine(new Point(w * 0.51, h * 0.2));
+  cap.move(new Point(w * 0.47, h * 0.21));
+  cap.addLine(new Point(w * 0.55, h * 0.06));
+  cap.addLine(new Point(w * 0.62, h * 0.23));
+  cap.addLine(new Point(w * 0.57, h * 0.19));
+  cap.addLine(new Point(w * 0.54, h * 0.25));
+  cap.addLine(new Point(w * 0.51, h * 0.19));
   cap.closeSubpath();
   dc.addPath(cap);
-  dc.setFillColor(new Color("#FFFFFF", 0.55));
+  dc.setFillColor(new Color("#FFFFFF", 0.7));
   dc.fillPath();
-  // Trail from bottom-left to the peak, drawn as dots; the walked part is lime.
   const from = new Point(w * 0.04, h * 0.96);
-  const to = new Point(w * 0.55, h * 0.1);
+  const to = new Point(w * 0.55, h * 0.08);
   const n = 22;
   const v = Math.max(0, Math.min(1, pct || 0));
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const x = from.x + (to.x - from.x) * t + Math.sin(t * Math.PI * 3) * w * 0.03;
     const y = from.y + (to.y - from.y) * t;
-    dc.setFillColor(t <= v ? C.lime : C.faint);
-    dc.fillEllipse(new Rect(x - 1.6, y - 1.6, 3.2, 3.2));
+    dc.setFillColor(t <= v ? C.bone : C.faint);
+    dc.fillEllipse(new Rect(x - 1.5, y - 1.5, 3, 3));
   }
   const px = from.x + (to.x - from.x) * v + Math.sin(v * Math.PI * 3) * w * 0.03;
   const py = from.y + (to.y - from.y) * v;
-  dc.setFillColor(C.lime);
-  dc.fillEllipse(new Rect(px - 5, py - 5, 10, 10));
+  dc.setFillColor(new Color("#E5484D", 0.3));
+  dc.fillEllipse(new Rect(px - 8, py - 8, 16, 16));
+  dc.setFillColor(C.red);
+  dc.fillEllipse(new Rect(px - 4.5, py - 4.5, 9, 9));
+  // a small flag on the summit
+  dc.setFillColor(C.red);
+  const f = new Path();
+  f.move(new Point(to.x, to.y - 2));
+  f.addLine(new Point(to.x + 9, to.y + 1));
+  f.addLine(new Point(to.x, to.y + 4));
+  f.closeSubpath();
+  dc.addPath(f);
+  dc.fillPath();
   return dc.getImage();
 }
 
 function widgetWidth() {
-  const w = typeof Device !== "undefined" ? Device.screenSize().width : 393;
-  return w >= 428 ? 364 : w >= 414 ? 360 : w >= 390 ? 338 : 329;
+  const w = typeof Device !== "undefined" ? Device.screenSize().width : 402;
+  return w >= 440 ? 370 : w >= 428 ? 364 : w >= 414 ? 360 : w >= 402 ? 348 : w >= 390 ? 338 : 329;
 }
 
 function errorWidget(msg) {
   const w = new ListWidget();
   backdrop(w);
   w.setPadding(S.l, S.l, S.l, S.l);
-  text(w, "Narkanda", 15, C.lime, "bold");
+  text(w, "NARKANDA", 13, C.bone, "heavy");
   w.addSpacer(S.s);
   text(w, msg, 13, C.white, "semibold", 4);
   return w;
-}
-
-function gymLine(d) {
-  if (d.gymToday) return { label: "Gym ✓ ho gaya", color: C.lime, symbol: "checkmark.circle.fill" };
-  if (d.atGym) return { label: "Gym pe ho", color: C.lime, symbol: "figure.strengthtraining.traditional" };
-  if (d.gymDayToday) return { label: "Gym ✗ baaki hai", color: C.red, symbol: "xmark.circle.fill" };
-  return { label: "Aaj rest day", color: C.dim, symbol: "moon.fill" };
 }
 
 function track(parent, label, right, sub, value, width) {
   const t = parent.addStack();
   t.layoutVertically();
   const h = row(t);
-  text(h, label, 12, C.dim, "bold");
+  text(h, label, 11, C.dim, "bold");
   h.addSpacer();
   text(h, right, 13, C.white, "heavy");
   t.addSpacer(S.xs);
-  t.addImage(bar(value, width, 7, C.lime)).imageSize = new Size(width, 7);
+  t.addImage(bar(value, width, 5, C.bone)).imageSize = new Size(width, 5);
   t.addSpacer(3);
-  text(t, sub, 11, C.faint, "semibold");
+  text(t, sub, 10, C.faint, "semibold");
 }
 
 function aiLine(d) {
@@ -226,24 +328,85 @@ function aiLine(d) {
   return { title: "“Bhaiya, upar se ho aaye ho?”", body: "Is baar jawab track pe denge. Upar tak." };
 }
 
+function liveTimer(stack, until, size, color) {
+  const t = stack.addDate(until);
+  t.applyTimerStyle();
+  t.font = Font.boldMonospacedSystemFont(size);
+  t.textColor = color;
+  t.lineLimit = 1;
+  return t;
+}
+
+/** A tappable button (medium and large widgets): Scriptable opens, logs it, and closes again. */
+function button(parent, symbol, label, action, width, primary) {
+  const p = parent.addStack();
+  p.size = new Size(width, 32);
+  p.cornerRadius = 10;
+  p.centerAlignContent();
+  if (primary) p.backgroundColor = C.bone;
+  else {
+    p.backgroundColor = C.glass;
+    p.borderColor = new Color("#FFFFFF", 0.18);
+    p.borderWidth = 1;
+  }
+  p.addSpacer();
+  sym(p, symbol, 12, primary ? C.ink : C.white);
+  p.addSpacer(5);
+  text(p, label, 12, primary ? C.ink : C.white, "bold");
+  p.addSpacer();
+  p.url = runUrl(action);
+}
+
 // ---------- sizes ----------
+
+function battleCard(w, d, inner) {
+  const b = battle(d);
+  const card = w.addStack();
+  card.layoutVertically();
+  card.size = new Size(inner, 0);
+  card.setPadding(S.s + 2, S.m, S.s + 2, S.m);
+  card.cornerRadius = 14;
+  card.backgroundColor = new Color("#E5484D", 0.08);
+  card.borderColor = new Color("#E5484D", 0.45);
+  card.borderWidth = 1;
+  const top = row(card);
+  const dot = top.addStack();
+  dot.size = new Size(7, 7);
+  dot.cornerRadius = 3.5;
+  dot.backgroundColor = C.red;
+  top.addSpacer(6);
+  text(top, b.tag, 11, C.ember, "heavy");
+  top.addSpacer();
+  liveTimer(top, b.until, 16, C.white);
+  top.addSpacer(4);
+  text(top, b.label, 10, C.dim, "semibold");
+  card.addSpacer(S.xs);
+  text(card, b.title, 13, C.white, "bold", 2);
+  card.addSpacer(S.s);
+  const btns = row(card);
+  const bw = Math.floor((inner - 2 * S.m - S.s) / 2);
+  button(btns, b.buttons[0][0], b.buttons[0][1], b.buttons[0][2], bw, true);
+  btns.addSpacer(S.s);
+  button(btns, b.buttons[1][0], b.buttons[1][1], b.buttons[1][2], bw, false);
+  return b;
+}
 
 function large(d) {
   const n = d.narkanda;
   const ms = n.milestone;
   const w = new ListWidget();
   backdrop(w);
-  w.setPadding(S.l, S.l, S.l, S.l);
+  w.setPadding(S.l, S.l, S.m + 2, S.l);
   const inner = widgetWidth() - 2 * S.l;
 
   // header
   const head = row(w);
-  sym(head, "mountain.2.fill", 13, C.lime);
-  head.addSpacer(S.xs + 2);
-  text(head, "NARKANDA · IS BAAR UPAR TAK", 12, C.lime, "bold");
+  text(head, "NARKANDA", 12, C.bone, "heavy");
+  head.addSpacer(6);
+  text(head, "· IS BAAR UPAR TAK", 11, C.faint, "bold");
   head.addSpacer();
-  text(head, "17 DEC 2027", 11, C.dim, "bold");
-  w.addSpacer(S.s);
+  text(head, "17·12·2027", 11, C.dim, "mono");
+  w.addSpacer(S.xs);
 
   // hero: days left | mountain
   const hero = row(w);
@@ -253,106 +416,104 @@ function large(d) {
   big.bottomAlignContent();
   text(big, daysLeft(), 44, C.white, "heavy");
   big.addSpacer(S.xs);
-  text(big, "din", 16, C.dim, "bold");
-  text(hl, `${n.kgLost} kg gaye · ${n.weight} kg abhi`, 12, C.lime, "semibold");
+  text(big, "din", 15, C.dim, "bold");
+  text(hl, `${n.kgLost} kg gaye · ${n.weight} kg abhi`, 11, C.steel, "semibold");
   hero.addSpacer();
-  const mw = 150;
-  hero.addImage(mountain(mw, 64, n.finalPct)).imageSize = new Size(mw, 64);
-  w.addSpacer(S.m);
-
-  // two tracks
-  track(w, `JULY 2027 · ${ms.kg} KG`, ms.done ? "Ho gaya ✓" : `${ms.kgLeft} kg`, ms.done ? "110 cross. Ab Narkanda." : `${ms.daysLeft} din${ms.neededPerWeek ? ` · ${ms.neededPerWeek} kg/hafta chahiye` : ""}`, ms.pct, inner);
+  hero.addImage(mountain(140, 58, n.finalPct)).imageSize = new Size(140, 58);
   w.addSpacer(S.s);
-  track(w, `FINAL · ${n.finalKg} KG`, `${n.kgLeftFinal} kg`, `${n.startKg} → ${n.weight} kg`, n.finalPct, inner);
-  w.addSpacer(S.m);
 
-  // today
-  const g = gymLine(d);
-  const today = row(w);
-  glass(today, 14);
-  today.setPadding(S.s, S.m, S.s, S.m);
-  today.size = new Size(inner, 0);
-  sym(today, g.symbol, 14, g.color);
-  today.addSpacer(S.xs + 2);
-  text(today, g.label, 13, g.color, "bold");
-  today.addSpacer();
-  text(today, `${d.protein}/${d.proteinTarget} g`, 12, C.white, "bold");
-  today.addSpacer(S.s);
-  text(today, `${d.water}/${d.waterTarget} L`, 12, C.mint, "bold");
-  today.addSpacer(S.s);
-  const st = d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps;
-  text(today, `${st} steps`, 12, C.peach, "bold");
+  // the live battle
+  const b = battleCard(w, d, inner);
+  w.addSpacer(S.s);
+
+  // two tracks, side by side to save height
+  const tw = Math.floor((inner - S.m) / 2);
+  const tr = row(w);
+  track(tr, `JULY · ${ms.kg}`, ms.done ? "✓" : `${ms.kgLeft} kg`, ms.done ? "110 cross" : `${ms.daysLeft} din · ${ms.neededPerWeek ?? 0}/hafta`, ms.pct, tw);
+  tr.addSpacer(S.m);
+  track(tr, `FINAL · ${n.finalKg}`, `${n.kgLeftFinal} kg`, `${n.startKg} → ${n.weight}`, n.finalPct, tw);
   w.addSpacer(S.s);
 
   // AI line
   const l = aiLine(d);
   const box = w.addStack();
   box.layoutVertically();
-  glass(box, 14);
-  box.borderColor = new Color("#D4F26A", 0.35);
-  box.setPadding(S.s + 2, S.m, S.s + 2, S.m);
   box.size = new Size(inner, 0);
-  text(box, l.title, 14, C.white, "heavy", 1);
-  box.addSpacer(2);
-  text(box, l.body, 12, C.dim, "semibold", 2);
+  const lt = row(box);
+  const rule = lt.addStack();
+  rule.size = new Size(3, 30);
+  rule.cornerRadius = 1.5;
+  rule.backgroundColor = C.red;
+  lt.addSpacer(S.s);
+  const lc = lt.addStack();
+  lc.layoutVertically();
+  text(lc, l.title, 13, C.white, "heavy", 1);
+  text(lc, l.body, 11, C.dim, "semibold", 2);
   w.addSpacer();
 
-  // footer
+  // footer: today's numbers
   const f = row(w);
-  text(f, `Gym: is hafte ${d.gymDaysThisWeek}/${d.gymPerWeek}`, 11, C.dim, "semibold");
+  const gym = d.gymToday ? "Gym ✓" : d.gymDayToday ? "Gym ✗" : "Rest";
+  text(f, gym, 11, d.gymToday ? C.bone : d.gymDayToday ? C.ember : C.dim, "bold");
+  f.addSpacer(S.s);
+  text(f, `${d.protein}/${d.proteinTarget} g`, 11, C.white, "semibold");
+  f.addSpacer(S.s);
+  text(f, `${d.water}/${d.waterTarget} L`, 11, C.steel, "semibold");
+  f.addSpacer(S.s);
+  text(f, `${d.gymDaysThisWeek}/${d.gymPerWeek} hafta`, 11, C.dim, "semibold");
   f.addSpacer();
-  const when = d.fetchedAt ? new Date(d.fetchedAt) : new Date();
   const df = new DateFormatter();
   df.dateFormat = "h:mm a";
-  text(f, `${d.stale ? "offline · " : ""}${df.string(when)}`, 11, C.faint, "semibold");
+  text(f, `${d.stale ? "offline " : ""}${df.string(d.fetchedAt ? new Date(d.fetchedAt) : new Date())}`, 10, C.faint, "semibold");
+
+  // Re-draw at the next switch point so the battle changes on time.
+  w.refreshAfterDate = new Date(Math.min(b.switchAt.getTime(), Date.now() + 15 * 60 * 1000));
   return w;
 }
 
 function medium(d) {
   const n = d.narkanda;
-  const ms = n.milestone;
   const w = new ListWidget();
   backdrop(w);
-  w.setPadding(S.l, S.l, S.l, S.l);
+  w.setPadding(S.m + 2, S.l, S.m + 2, S.l);
   const inner = widgetWidth() - 2 * S.l;
   const top = row(w);
-  const l = top.addStack();
-  l.layoutVertically();
-  text(l, "NARKANDA", 11, C.lime, "bold");
-  const big = l.addStack();
-  big.bottomAlignContent();
-  text(big, daysLeft(), 34, C.white, "heavy");
-  big.addSpacer(S.xs);
-  text(big, "din", 13, C.dim, "bold");
+  text(top, `${daysLeft()}`, 22, C.white, "heavy");
+  top.addSpacer(4);
+  text(top, "din · NARKANDA", 11, C.dim, "bold");
   top.addSpacer();
-  top.addImage(mountain(130, 64, n.finalPct)).imageSize = new Size(130, 64);
+  text(top, `110 tak ${n.milestone.kgLeft} kg`, 12, C.bone, "bold");
   w.addSpacer(S.s);
-  track(w, `JULY · ${ms.kg} KG`, ms.done ? "Ho gaya ✓" : `${ms.kgLeft} kg`, `${gymLine(d).label} · ${n.kgLost} kg gaye`, ms.pct, inner);
+  const b = battleCard(w, d, inner);
+  w.refreshAfterDate = new Date(Math.min(b.switchAt.getTime(), Date.now() + 15 * 60 * 1000));
   return w;
 }
 
 function small(d) {
   const n = d.narkanda;
+  const b = battle(d);
   const w = new ListWidget();
   backdrop(w);
   w.setPadding(S.m, S.m, S.m, S.m);
-  text(w, "NARKANDA", 11, C.lime, "bold");
+  text(w, "NARKANDA", 11, C.bone, "heavy");
   const big = w.addStack();
   big.bottomAlignContent();
-  text(big, daysLeft(), 34, C.white, "heavy");
+  text(big, daysLeft(), 32, C.white, "heavy");
   big.addSpacer(S.xs);
   text(big, "din", 12, C.dim, "bold");
   w.addSpacer(S.xs);
-  text(w, `110 tak ${n.milestone.kgLeft} kg`, 12, C.white, "bold");
-  text(w, gymLine(d).label, 11, gymLine(d).color, "semibold");
+  text(w, b.tag, 10, C.ember, "heavy");
+  liveTimer(w, b.until, 15, C.white);
   w.addSpacer();
-  const inner = 120;
-  w.addImage(bar(n.milestone.pct, inner, 5, C.lime)).imageSize = new Size(inner, 5);
+  text(w, `110 tak ${n.milestone.kgLeft} kg`, 11, C.dim, "bold");
+  w.url = runUrl(b.buttons[0][2]);
+  w.refreshAfterDate = new Date(Math.min(b.switchAt.getTime(), Date.now() + 15 * 60 * 1000));
   return w;
 }
 
 function lockRect(d) {
   const n = d.narkanda;
+  const b = battle(d);
   const w = new ListWidget();
   w.setPadding(0, 0, 0, 0);
   const a = row(w);
@@ -360,12 +521,14 @@ function lockRect(d) {
   a.addSpacer(4);
   text(a, `Narkanda ${daysLeft()} din`, 14, C.white, "bold");
   a.addSpacer();
-  const b = row(w);
-  text(b, `110 tak ${n.milestone.kgLeft} kg · 80 tak ${n.kgLeftFinal}`, 12, C.white, "semibold");
-  b.addSpacer();
   const c = row(w);
-  text(c, gymLine(d).label, 11, C.dim, "semibold");
+  text(c, `${b.tag} `, 11, C.white, "heavy");
+  liveTimer(c, b.until, 11, C.white);
   c.addSpacer();
+  const e = row(w);
+  text(e, `110 tak ${n.milestone.kgLeft} kg · 80 tak ${n.kgLeftFinal}`, 11, C.dim, "semibold");
+  e.addSpacer();
+  w.refreshAfterDate = new Date(Math.min(b.switchAt.getTime(), Date.now() + 15 * 60 * 1000));
   return w;
 }
 
@@ -397,7 +560,7 @@ async function build(family) {
   const raw = await loadData(key);
   if (raw.error) return errorWidget(raw.error);
   if (!raw.narkanda) return errorWidget("Update the Gym app first: the Narkanda data isn't there yet.");
-  const d = { protein: 0, proteinTarget: 160, water: 0, waterTarget: 4, steps: 0, gymPerWeek: 3, gymDaysThisWeek: 0, ...raw };
+  const d = { protein: 0, proteinTarget: 160, water: 0, waterTarget: 4, steps: 0, gymPerWeek: 3, gymDaysThisWeek: 0, cravingsToday: 0, ...raw };
   const w =
     family === "large" || family === "extraLarge" ? large(d)
     : family === "small" ? small(d)
@@ -405,13 +568,42 @@ async function build(family) {
     : family === "accessoryInline" ? lockInline(d)
     : family === "accessoryCircular" ? lockCircle(d)
     : medium(d);
-  w.url = `${APP}/?go=narkanda`;
-  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000); // a request: iOS decides the real timing
+  if (!w.url) w.url = `${APP}/?go=narkanda`;
+  if (!w.refreshAfterDate) w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   return w;
 }
 
+const action = typeof args !== "undefined" && args.queryParameters ? args.queryParameters.action : null;
+
 if (config.runsInWidget) {
   Script.setWidget(await build(config.widgetFamily || "large"));
+} else if (action) {
+  // Tapped a battle button: log it, answer back, and get out of the way.
+  let msg;
+  try {
+    const key = await getKey();
+    if (!key) throw new Error("Enter your password first: open Narkanda in Scriptable and tap ▶.");
+    let a = action;
+    if (a === "protein") {
+      const pick = new Alert();
+      pick.title = "Kya khaya?";
+      const opts = [["whey", "Whey scoop · 24 g"], ["eggs", "3 eggs · 18 g"], ["paneer", "Paneer 100 g · 18 g"], ["soya", "Soya chunks 50 g · 26 g"], ["dahi", "Dahi 200 g · 7 g"]];
+      opts.forEach(([, l]) => pick.addAction(l));
+      pick.addCancelAction("Cancel");
+      const i = await pick.present();
+      a = i < 0 ? null : opts[i][0];
+    }
+    msg = a ? await act(key, a) : null;
+  } catch (e) {
+    msg = `Save nahi hua: ${e.message}`;
+  }
+  if (msg) {
+    const n = new Notification();
+    n.title = "Narkanda";
+    n.body = msg;
+    await n.schedule();
+  }
+  App.close();
 } else {
   const menu = new Alert();
   menu.title = "Narkanda widget";
