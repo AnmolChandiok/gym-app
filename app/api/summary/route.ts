@@ -43,6 +43,7 @@ export async function GET(req: Request) {
   const goal = goalView(s, today);
   const nextGym = upcoming(s, today).find((u) => u.title.startsWith("Gym"));
   const p = await getPresence();
+  const cravingsToday = (await kvGet<number>(`gym:cravings:${today}`).catch(() => null)) ?? 0;
   const narkLine = await kvGet<{ title: string; body: string; at: number }>("gym:narkanda:line").catch(() => null);
   const stayed = p.arrivedAt ? (Date.now() - p.arrivedAt) / 60000 : 0;
 
@@ -95,6 +96,7 @@ export async function GET(req: Request) {
     sleepHours: daily.sleepHours ?? null,
     // ---- Narkanda (17 Dec 2027) + 110 kg by July 2027 ----
     narkanda: { ...narkandaView(s, today), line: narkLine, eatingOut: daily.clean === false },
+    cravingsToday,
     focus: s.settings.focusOn
       ? {
           days: streakDays(s.focus),
