@@ -529,7 +529,7 @@ function medium(d) {
   h.addSpacer(S.s);
   text(h, g.big, 22, g.color, "heavy");
   left.addSpacer(2);
-  text(left, g.sub, 13, C.dim, "semibold");
+  // The live timer takes the second line here (Medium has no room for both it and the plan line).
   const gcM = gymClock(d);
   liveTimer(left, gcM.until, 13, gcM.color, gcM.label);
   left.addSpacer(S.s);
