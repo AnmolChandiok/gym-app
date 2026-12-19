@@ -102,6 +102,9 @@ function narkFacts(s: AppState, date: string) {
     milestoneDate: v.milestone.date,
     milestoneDaysLeft: v.milestone.daysLeft,
     milestoneKgLeft: v.milestone.kgLeft,
+    yearGoalKg: v.year.kg,
+    yearGoalKgLeft: v.year.kgLeft,
+    yearGoalNote: `30 kg more by ${v.year.date} (from ${v.year.fromKg} kg). His words: "16-17 kg gaya, comfortable nahi hona, 30 aur."`,
     milestoneNeededPerWeek: v.milestone.neededPerWeek,
     wentToGymToday: gymDates(s).includes(date),
   };
