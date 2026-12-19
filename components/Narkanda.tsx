@@ -76,6 +76,12 @@ export default function NarkandaCard({ s, today, appKey }: { s: AppState; today:
         sub={ms.done ? "110 cross. Ab Narkanda." : `${ms.daysLeft} din${ms.neededPerWeek ? ` · ${ms.neededPerWeek} kg / hafta chahiye` : ""}`}
       />
       <Track
+        label={`Is saal · 30 kg aur → ${v.year.kg} kg`}
+        value={v.year.pct}
+        left={v.year.done ? "Ho gaya ✓" : `${v.year.kgLeft} kg baaki`}
+        sub={v.year.done ? "30 kg gaye. Comfortable mat hona." : `${v.year.kgDone} of 30 kg · ${v.year.daysLeft} din${v.year.neededPerWeek ? ` · ${v.year.neededPerWeek} kg / hafta` : ""}`}
+      />
+      <Track
         label={`Final · ${v.finalKg} kg`}
         value={v.finalPct}
         left={`${v.kgLeftFinal} kg baaki`}
