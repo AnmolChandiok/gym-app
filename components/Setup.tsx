@@ -9,7 +9,7 @@ import { widgetLoader } from "@/lib/widget-loader";
 export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
   const [script, setScript] = useState("");
   const [full, setFull] = useState(false);
-  const [open, setOpen] = useState<"widget" | "narkanda" | "cult" | "health" | null>(null);
+  const [open, setOpen] = useState<"widget" | "narkanda" | "gate" | "cult" | "health" | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   // Fetch the script ahead of time: iPhone only allows copying inside the tap itself.
@@ -35,7 +35,7 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
     </button>
   );
 
-  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
+  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "gate" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
     <button className="row" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
       <Tile icon={icon} tint={tint} size={34} />
       <div className="grow">
@@ -106,6 +106,44 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
             </li>
           </ol>
           <p className="secondary small">Large is the biggest widget iPhone allows; there&apos;s no full-screen widget. iOS refreshes it about every 15–30 minutes.</p>
+        </div>
+      )}
+
+      <Head id="gate" icon="bolt" tint="--red" title="Gym gate: Instagram locked till gym" sub="Gym day: Instagram bounces you here till you check in · 11 PM–5 AM always" />
+      {open === "gate" && (
+        <div className="setup-steps">
+          <p className="secondary small">
+            On a gym day, every time you open Instagram (or any app you pick) before checking in, your iPhone throws you back to this app. It opens again the moment you check in at the gym. From 11 PM to 5 AM it stays locked every night. Set it up once, about 3 minutes.
+          </p>
+          <ol>
+            <li>
+              Copy the gate link:
+              <button className="btn-tinted wide-btn" onClick={() => copy(`${origin}/api/gate`, "the gate link")}>
+                Copy gate link
+              </button>
+            </li>
+            <li>
+              Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>. Tap <b>Choose</b>, pick <b>Instagram</b> (add YouTube or others too if you want), keep <b>Is Opened</b>, and set <b>Run Immediately</b>. Turn off <b>Notify When Run</b>. Tap <b>Next</b> → <b>New Blank Automation</b>.
+            </li>
+            <li>
+              Add <b>Get Contents of URL</b>. Paste the gate link. Tap the arrow next to it → <b>Headers</b> → <b>Add new header</b>: key <b>x-app-key</b>, value <b>your app password</b> (the same one the widgets use).
+            </li>
+            <li>
+              Add <b>If</b>: <b>Contents of URL</b> → <b>contains</b> → type <b>LOCK</b>.
+            </li>
+            <li>
+              Inside the If, add <b>Show Notification</b> with <b>Contents of URL</b>, then add <b>Open URLs</b> and paste this:
+              <button className="btn-tinted wide-btn" onClick={() => copy(`${origin}/?go=narkanda`, "the app link")}>
+                Copy app link
+              </button>
+            </li>
+            <li>
+              Tap <b>Done</b>. Test it: open Instagram. On a gym day before check-in you land back here with the message.
+            </li>
+          </ol>
+          <p className="secondary small">
+            It unlocks by itself when you check in (Auto check-in at Cult below, or the Check in button). You can switch it off in Shortcuts, so it works only as long as you keep it on: that part stays yours.
+          </p>
         </div>
       )}
 

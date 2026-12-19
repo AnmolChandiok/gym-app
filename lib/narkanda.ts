@@ -15,6 +15,10 @@ export const NARKANDA = {
   finalKg: 80,
   milestoneKg: 110,
   milestoneDate: "2027-07-31",
+  // His words on 19 Dec 2026: "at least 30 kg more, this year's goal". Counted from his weight that day.
+  yearFrom: "2026-12-19",
+  yearLossKg: 30,
+  yearDate: "2027-12-17",
   // His own reasons, from the call on 17 Dec 2026 (used by the AI pushes).
   reasons: [
     "Narkanda ka 3 km wala snowy track upar tak chadhna, bina rukke",
@@ -48,6 +52,25 @@ export interface NarkandaView {
     done: boolean;
   };
   gymDaysSinceStart: number; // gym days logged since 17 Dec 2026
+  year: {
+    fromKg: number; // weight on 19 Dec 2026 (or the latest before it)
+    kg: number; // target: fromKg − 30
+    date: string;
+    daysLeft: number;
+    kgLeft: number;
+    kgDone: number;
+    pct: number;
+    neededPerWeek: number | null;
+    done: boolean;
+  };
+}
+
+/** Weight on a date: the latest weigh-in on or before it, else the earliest after it, else the current one. */
+function weightOn(s: AppState, date: string): number {
+  const ds = Object.keys(s.weigh).sort();
+  const before = ds.filter((d) => d <= date).at(-1);
+  const pick = before ?? ds[0];
+  return pick ? s.weigh[pick].weight : latestWeight(s).weight;
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -82,6 +105,26 @@ export function narkandaView(s: AppState, today: string): NarkandaView {
       done: msLeft === 0,
     },
     gymDaysSinceStart: gymDates(s).filter((d) => d >= "2026-12-17").length,
+    year: yearView(s, today, weight),
+  };
+}
+
+function yearView(s: AppState, today: string, weight: number): NarkandaView["year"] {
+  const fromKg = r1(weightOn(s, NARKANDA.yearFrom));
+  const kg = r1(fromKg - NARKANDA.yearLossKg);
+  const kgLeft = r1(Math.max(0, weight - kg));
+  const daysLeft = Math.max(0, daysBetween(today, NARKANDA.yearDate));
+  const weeks = daysLeft / 7;
+  return {
+    fromKg,
+    kg,
+    date: NARKANDA.yearDate,
+    daysLeft,
+    kgLeft,
+    kgDone: r1(Math.max(0, fromKg - weight)),
+    pct: clamp((fromKg - weight) / NARKANDA.yearLossKg),
+    neededPerWeek: kgLeft > 0 && weeks > 0 ? Math.round((kgLeft / weeks) * 100) / 100 : null,
+    done: kgLeft === 0,
   };
 }
 
