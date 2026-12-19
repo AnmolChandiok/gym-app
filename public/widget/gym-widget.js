@@ -1,4 +1,4 @@
-// Gym widget for Scriptable (free on the App Store). v3: serious graphite look, live gym-window timer.
+// Gym widget for Scriptable (free on the App Store). v4: serious graphite look, live gym timer on every size.
 // 1. Open Scriptable, tap +, paste the script from the Gym app (Progress → Widgets), name it "Gym".
 // 2. Tap ▶ once and enter your app password (stored in your iPhone Keychain).
 // 3. Long-press the Home Screen → Edit → Add Widget → Scriptable → pick a size → long-press it →
@@ -337,12 +337,30 @@ function updatedAgo(stack, d, size = 11) {
 const fmtK = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
 
-/** Live, ticking on the widget itself: time left until the morning gym window closes (10 AM). */
-function gymWindow(d) {
-  if (!d.gymDayToday || d.gymToday || d.atGym) return null;
-  const end = new Date();
-  end.setHours(10, 0, 0, 0);
-  return end > new Date() ? end : null;
+/**
+ * The live clock, always on: what the next deadline is and a timer that ticks on the widget itself.
+ * Gym day: until 10 AM (morning window), then until 9 PM (evening chance). Done or rest day: until the
+ * next gym morning. At the gym: until it logs. Re-drawn at each switch point.
+ */
+function at(h, m = 0, plusDays = 0) {
+  const x = new Date();
+  x.setDate(x.getDate() + plusDays);
+  x.setHours(h, m, 0, 0);
+  return x;
+}
+function gymClock(d) {
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  if (d.atGym && d.atGymMinutesLeft) {
+    return { until: new Date(Date.now() + d.atGymMinutesLeft * 60000), label: "aur ruk, phir log", color: C.lime, switchAt: new Date(Date.now() + d.atGymMinutesLeft * 60000) };
+  }
+  const pending = d.gymDayToday && !d.gymToday && !d.atGym;
+  if (pending && h < 10) return { until: at(10), label: "gym window", color: C.red, switchAt: at(10) };
+  if (pending && h < 21) return { until: at(21), label: "aaj ka mauka", color: C.red, switchAt: at(21) };
+  let next = d.nextGym ? new Date(`${d.nextGym.date}T06:00:00`) : null;
+  if (!next || next <= now) next = at(24);
+  const label = next.getHours() === 6 ? "agla gym" : "din baaki";
+  return { until: next, label, color: C.mint, switchAt: next };
 }
 function liveTimer(stack, until, size, color, label) {
   const r = stack.addStack();
@@ -422,7 +440,10 @@ function smallGym(d) {
   weekStrip(w, d.week, 17, 17);
   w.addSpacer();
   text(w, g.big, 24, g.color, "heavy");
-  text(w, g.sub, 11, C.dim, "semibold");
+  const gc = gymClock(d);
+  const tr = row(w);
+  liveTimer(tr, gc.until, 12, gc.color, gc.label);
+  tr.addSpacer();
   return w;
 }
 
@@ -508,9 +529,9 @@ function medium(d) {
   h.addSpacer(S.s);
   text(h, g.big, 22, g.color, "heavy");
   left.addSpacer(2);
-  text(left, g.sub, 13, C.dim, "semibold");
-  const gwM = gymWindow(d);
-  if (gwM) liveTimer(left, gwM, 12, C.red, "gym window");
+  // The live timer takes the second line here (Medium has no room for both it and the plan line).
+  const gcM = gymClock(d);
+  liveTimer(left, gcM.until, 13, gcM.color, gcM.label);
   left.addSpacer(S.s);
   weekStrip(left, d.week, 22, 22, inner - 72 - S.m);
   top.addSpacer();
@@ -561,8 +582,9 @@ function large(d) {
   text(t, g.big, 24, g.color, "heavy");
   hl.addSpacer(2);
   text(hl, g.sub, 13, C.dim, "semibold");
-  const gwL = gymWindow(d);
-  if (gwL) liveTimer(hl, gwL, 12, C.red, "gym window");
+  const gcL = gymClock(d);
+  hl.addSpacer(2);
+  liveTimer(hl, gcL.until, 14, gcL.color, gcL.label);
   hl.addSpacer(S.m);
   weekStrip(hl, d.week, 24, 24, inner - ringSize - S.m);
   hero.addSpacer();
@@ -659,7 +681,10 @@ function lockRect(d) {
   a.addSpacer(5);
   text(a, `· ${d.gymDaysThisWeek}/${d.gymPerWeek} wk`, 12, C.dim, "semibold");
   a.addSpacer();
-  text(w, `${d.protein}/${d.proteinTarget} g · ${d.water}/${d.waterTarget} L`, 12, C.white, "semibold");
+  const l2 = row(w);
+  const gcR = gymClock(d);
+  liveTimer(l2, gcR.until, 12, C.white, gcR.label);
+  l2.addSpacer();
   const l3 = row(w);
   if (d.focus) {
     sym(l3, "lock.fill", 11, C.dim);
@@ -715,7 +740,8 @@ async function build(family, param) {
     : family === "accessoryInline" ? lockInline(d)
     : medium(d);
   w.url = w.url || APP;
-  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000); // a request: iOS decides the real timing
+  // a request: iOS decides the real timing. Also redraw at the clock's next switch point.
+  w.refreshAfterDate = new Date(Math.min(gymClock(d).switchAt.getTime(), Date.now() + 5 * 60 * 1000));
   if (d.stale && !family.startsWith("accessory") && family !== "large") {
     w.addSpacer(2);
     text(w, "offline · last data", 11, C.dim);

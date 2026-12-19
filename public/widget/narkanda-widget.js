@@ -1,4 +1,4 @@
-// Narkanda widget for Scriptable (free on the App Store). v2: serious look + a live "battle" that
+// Narkanda widget for Scriptable (free on the App Store). v3: 30 kg year track, serious look + a live "battle" that
 // changes with the time of day, ticks every second on the widget, and has buttons you can tap.
 // Built for the Large size (the biggest Home Screen widget iPhone allows); also Medium, Small, Lock Screen.
 // 1. Open Scriptable, tap +, paste the script from the Gym app (Progress → Widgets), name it "Narkanda".
@@ -431,7 +431,8 @@ function large(d) {
   const tr = row(w);
   track(tr, `JULY · ${ms.kg}`, ms.done ? "✓" : `${ms.kgLeft} kg`, ms.done ? "110 cross" : `${ms.daysLeft} din · ${ms.neededPerWeek ?? 0}/hafta`, ms.pct, tw);
   tr.addSpacer(S.m);
-  track(tr, `FINAL · ${n.finalKg}`, `${n.kgLeftFinal} kg`, `${n.startKg} → ${n.weight}`, n.finalPct, tw);
+  if (n.year) track(tr, `IS SAAL · ${n.year.kg}`, n.year.done ? "✓" : `${n.year.kgLeft} kg`, `${n.year.kgDone}/30 gaye · ${n.year.neededPerWeek ?? 0}/hafta`, n.year.pct, tw);
+  else track(tr, `FINAL · ${n.finalKg}`, `${n.kgLeftFinal} kg`, `${n.startKg} → ${n.weight}`, n.finalPct, tw);
   w.addSpacer(S.s);
 
   // AI line
