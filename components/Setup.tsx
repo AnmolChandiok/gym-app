@@ -9,7 +9,7 @@ import { widgetLoader } from "@/lib/widget-loader";
 export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => void; appKey: string }) {
   const [script, setScript] = useState("");
   const [full, setFull] = useState(false);
-  const [open, setOpen] = useState<"widget" | "narkanda" | "gate" | "loud" | "bark" | "cult" | "health" | null>(null);
+  const [open, setOpen] = useState<"widget" | "narkanda" | "more" | "gate" | "loud" | "bark" | "cult" | "health" | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   // Fetch the script ahead of time: iPhone only allows copying inside the tap itself.
@@ -35,7 +35,7 @@ export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => vo
     </button>
   );
 
-  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "gate" | "loud" | "bark" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
+  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "more" | "gate" | "loud" | "bark" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
     <button className="row" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
       <Tile icon={icon} tint={tint} size={34} />
       <div className="grow">
@@ -109,6 +109,36 @@ export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => vo
         </div>
       )}
 
+      <Head id="more" icon="chart" tint="--red" title="Countdown, Control and Quotes widgets" sub="Live countdown · opens and lock · your lines · every size, Lock Screen too" />
+      {open === "more" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              Copy a script (each always runs the latest version):
+              <button className="btn-tinted wide-btn" onClick={() => copy(widgetLoader(origin, "countdown-widget.js", "Countdown"), "the Countdown widget script")}>
+                Copy Countdown widget
+              </button>
+              <button className="btn-tinted wide-btn" onClick={() => copy(widgetLoader(origin, "control-widget.js", "Control"), "the Control widget script")}>
+                Copy Control widget
+              </button>
+              <button className="btn-tinted wide-btn" onClick={() => copy(widgetLoader(origin, "quotes-widget.js", "Quotes"), "the Quotes widget script")}>
+                Copy Quotes widget
+              </button>
+            </li>
+            <li>
+              In Scriptable tap <b>+</b>, paste, and name it <b>Countdown</b>, <b>Control</b> or <b>Quotes</b>. Tap <b>▶</b> once. Control and Quotes use the same password as the Gym widget.
+            </li>
+            <li>
+              Long-press the Home Screen → <b>+</b> → <b>Scriptable</b> → pick any size → <b>Add</b>. Long-press it → <b>Edit Widget</b> → Script: the one you named.
+            </li>
+            <li>
+              Lock Screen: <b>Customise</b> → add <b>Scriptable</b> (round or wide) → Script: Countdown, Control or Quotes.
+            </li>
+          </ol>
+          <p className="secondary small">Control counts Instagram and YouTube opens from the gym gate automations below, so set those up first. No iPhone app can read how long you watched Reels or Shorts; a Screen Time limit on Instagram is the closest switch.</p>
+        </div>
+      )}
+
       <Head id="gate" icon="bolt" tint="--red" title="Gym gate: Instagram and YouTube locked till gym" sub="Gym day: Instagram bounces you here till you check in · 11 PM–5 AM always" />
       {open === "gate" && (
         <div className="setup-steps">
@@ -117,13 +147,13 @@ export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => vo
           </p>
           <ol>
             <li>
-              Copy the gate link:
-              <button className="btn-tinted wide-btn" onClick={() => copy(`${origin}/api/gate`, "the gate link")}>
-                Copy gate link
+              Copy the Instagram gate link (it also counts each time you open Instagram):
+              <button className="btn-tinted wide-btn" onClick={() => copy(`${origin}/api/gate?app=instagram`, "the Instagram gate link")}>
+                Copy Instagram gate link
               </button>
             </li>
             <li>
-              Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>. Tap <b>Choose</b>, pick <b>Instagram</b> and <b>YouTube</b> (add any other app that eats your time), keep <b>Is Opened</b>, and set <b>Run Immediately</b>. Turn off <b>Notify When Run</b>. Tap <b>Next</b> → <b>New Blank Automation</b>.
+              Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>. Tap <b>Choose</b>, pick <b>Instagram</b>, keep <b>Is Opened</b>, and set <b>Run Immediately</b>. Turn off <b>Notify When Run</b>. Tap <b>Next</b> → <b>New Blank Automation</b>.
             </li>
             <li>
               Add <b>Get Contents of URL</b>. Paste the gate link. Tap the arrow next to it → <b>Headers</b> → <b>Add new header</b>: key <b>x-app-key</b>, value <b>your app password</b> (the same one the widgets use).
@@ -139,6 +169,12 @@ export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => vo
             </li>
             <li>
               Tap <b>Done</b>. Test it: open Instagram. On a gym day before check-in you land back here with the message.
+            </li>
+            <li>
+              YouTube: long-press the automation → <b>Duplicate</b>, change the app to <b>YouTube</b>, and paste this link in Get Contents of URL instead:
+              <button className="btn-tinted wide-btn" onClick={() => copy(`${origin}/api/gate?app=youtube`, "the YouTube gate link")}>
+                Copy YouTube gate link
+              </button>
             </li>
           </ol>
           <p className="secondary small">

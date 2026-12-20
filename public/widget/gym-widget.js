@@ -734,7 +734,7 @@ async function build(family, param) {
   const p = String(param || "").toLowerCase().trim();
   const w =
     family === "small" ? (p === "food" ? smallFood(d) : p === "focus" ? smallFocus(d) : smallGym(d))
-    : family === "large" ? large(d)
+    : family === "large" || family === "extraLarge" ? large(d)
     : family === "accessoryRectangular" ? lockRect(d)
     : family === "accessoryCircular" ? lockCircle(d)
     : family === "accessoryInline" ? lockInline(d)
