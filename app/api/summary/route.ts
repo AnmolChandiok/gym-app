@@ -20,6 +20,8 @@ import { addDays, weekStart } from "@/lib/dates";
 import { nextMilestone, streakDays } from "@/lib/focus";
 import { narkandaView } from "@/lib/narkanda";
 import { kvGet } from "@/lib/db";
+import { gateState, opensToday } from "@/lib/gate";
+import { widgetLines } from "@/lib/widget-lines";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,7 @@ export async function GET(req: Request) {
   const p = await getPresence();
   const cravingsToday = (await kvGet<number>(`gym:cravings:${today}`).catch(() => null)) ?? 0;
   const gateHitsToday = (await kvGet<number>(`gym:gate:${today}`).catch(() => null)) ?? 0;
+  const [gate, opens, lines] = await Promise.all([gateState(s), opensToday(today), widgetLines(s)]);
   const narkLine = await kvGet<{ title: string; body: string; at: number }>("gym:narkanda:line").catch(() => null);
   const stayed = p.arrivedAt ? (Date.now() - p.arrivedAt) / 60000 : 0;
 
@@ -99,6 +102,9 @@ export async function GET(req: Request) {
     narkanda: { ...narkandaView(s, today), line: narkLine, eatingOut: daily.clean === false },
     cravingsToday,
     gateHitsToday,
+    gate,
+    opens,
+    lines,
     focus: s.settings.focusOn
       ? {
           days: streakDays(s.focus),
