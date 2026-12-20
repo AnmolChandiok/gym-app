@@ -29,7 +29,7 @@ const LOOK = LOOKS[Math.floor((Date.now() + 19800000) / 86400000) % LOOKS.length
 const C = {
   bg: new Color("#111113"),
   bg2: new Color("#1C1C1F"),
-  card: new Color("#FFFFFF", 0.07),
+  card: new Color("#FFFFFF", 0.1),
   // Serious look (Dec 2026): graphite and bone white, one blood-red accent. Names kept so the
   // layout code below didn't have to change: "lime" is now bone, "mint" steel, "peach" ember.
   forest: new Color("#2A2A2D"),
@@ -39,9 +39,9 @@ const C = {
   red: new Color(LOOK.a),
   white: Color.white(),
   ink: new Color("#121614"),
-  dim: new Color("#FFFFFF", 0.62),
-  faint: new Color("#FFFFFF", 0.35),
-  track: new Color("#FFFFFF", 0.14),
+  dim: new Color("#FFFFFF", 0.78),
+  faint: new Color("#FFFFFF", 0.56),
+  track: new Color("#FFFFFF", 0.3),
 };
 
 // ---------- data ----------
@@ -146,7 +146,7 @@ function rings(values, size) {
       dc.strokePath();
     };
     const base = colors[i];
-    arc(0, 1, new Color(base.hex, 0.18));
+    arc(0, 1, new Color(base.hex, 0.3));
     const v = Math.max(0, Math.min(1, value));
     if (v > 0.004) {
       arc(0, v, base);
@@ -261,8 +261,8 @@ function row(parent) {
 
 /** Glass card: faint white fill + hairline border. */
 function glass(stack, radius = 16) {
-  stack.backgroundColor = new Color("#FFFFFF", 0.07);
-  stack.borderColor = new Color("#FFFFFF", 0.1);
+  stack.backgroundColor = new Color("#FFFFFF", 0.08);
+  stack.borderColor = new Color("#FFFFFF", 0.22);
   stack.borderWidth = 1;
   stack.cornerRadius = radius;
 }
@@ -273,12 +273,16 @@ function button(parent, symbol, label, action, { primary = false, size = 13, wid
   p.cornerRadius = 17;
   p.size = new Size(width, 34); // 34 pt tall: big enough to hit with a thumb on the Home Screen
   p.centerAlignContent();
-  if (primary) p.backgroundColor = C.lime;
-  else glass(p, 17);
+  // No dark text on a light fill: Clear and Tinted looks turn all text white.
+  if (primary) {
+    p.backgroundColor = new Color(LOOK.a, 0.3);
+    p.borderColor = C.red;
+    p.borderWidth = 1.5;
+  } else glass(p, 17);
   p.addSpacer();
-  sym(p, symbol, size, primary ? C.ink : C.white);
+  sym(p, symbol, size, C.white);
   p.addSpacer(5);
-  text(p, label, size, primary ? C.ink : C.white, "bold");
+  text(p, label, size, C.white, "bold");
   p.addSpacer();
   if (action) p.url = runUrl(action);
   else if (url) p.url = url;
@@ -316,14 +320,17 @@ function weekStrip(parent, week, w, h, total = 0) {
     c.size = new Size(w, h);
     c.cornerRadius = h / 2;
     c.centerAlignContent();
-    if (d.gym) c.backgroundColor = C.lime;
-    else c.backgroundColor = new Color("#FFFFFF", d.future ? 0.05 : 0.1);
+    if (d.gym) {
+      c.backgroundColor = new Color(LOOK.a, 0.35);
+      c.borderColor = C.red;
+      c.borderWidth = 1.5;
+    } else c.backgroundColor = new Color("#FFFFFF", d.future ? 0.08 : 0.16);
     if (d.today && !d.gym) {
       c.borderColor = C.white;
       c.borderWidth = 1.5;
     }
     c.addSpacer();
-    if (d.gym) sym(c, "checkmark", Math.max(11, Math.round(h * 0.5)), C.ink);
+    if (d.gym) sym(c, "checkmark", Math.max(11, Math.round(h * 0.5)), C.white);
     else text(c, d.d, Math.max(11, Math.round(h * 0.48)), d.today ? C.white : C.dim, "bold");
     c.addSpacer();
     if (i < n - 1) s.addSpacer(gap);
@@ -470,7 +477,7 @@ function smallFood(d) {
   const top = row(w);
   const ringBox = top.addStack();
   ringBox.size = new Size(54, 54);
-  ringBox.backgroundImage = ring(d.protein / d.proteinTarget, 54, C.lime, new Color(C.lime.hex, 0.18), 7);
+  ringBox.backgroundImage = ring(d.protein / d.proteinTarget, 54, C.lime, new Color(C.lime.hex, 0.3), 7);
   ringBox.centerAlignContent();
   sym(ringBox, "fork.knife", 16, C.lime);
   top.addSpacer(10);
@@ -511,7 +518,7 @@ function smallFocus(d) {
   text(u, f.days === 1 ? "day" : "days", 14, C.dim, "bold");
   big.addSpacer();
   w.addSpacer(6);
-  image(w, bar(f.progress, 140, 6, C.lime, new Color("#FFFFFF", 0.14)), 140, 6);
+  image(w, bar(f.progress, 140, 6, C.lime, new Color("#FFFFFF", 0.3)), 140, 6);
   w.addSpacer(5);
   text(w, f.line, 11, C.dim, "semibold");
   return w;
@@ -658,7 +665,7 @@ function large(d) {
   fb.addSpacer();
   text(fb, `best ${f.best}`, 11, C.dim, "semibold");
   fc.addSpacer();
-  image(fc, bar(f.progress, cardW - 2 * S.m, 4, C.lime, new Color("#FFFFFF", 0.14)), cardW - 2 * S.m, 4);
+  image(fc, bar(f.progress, cardW - 2 * S.m, 4, C.lime, new Color("#FFFFFF", 0.3)), cardW - 2 * S.m, 4);
   fc.url = runUrl("urge");
   w.addSpacer(S.l);
 
@@ -674,7 +681,7 @@ function large(d) {
   wr.addSpacer();
   updatedAgo(wr, d);
   w.addSpacer(S.xs + 2);
-  image(w, bar(d.goalPct / 100, inner, 4, C.lime, new Color("#FFFFFF", 0.12)), inner, 4);
+  image(w, bar(d.goalPct / 100, inner, 4, C.lime, new Color("#FFFFFF", 0.3)), inner, 4);
   return w;
 }
 
@@ -715,7 +722,7 @@ function lockCircle(d) {
   const w = new ListWidget();
   const s = w.addStack();
   s.size = new Size(60, 60);
-  s.backgroundImage = ring(d.protein / d.proteinTarget, 60, C.white, new Color("#FFFFFF", 0.25), 6);
+  s.backgroundImage = ring(d.protein / d.proteinTarget, 60, C.white, new Color("#FFFFFF", 0.32), 6);
   s.centerAlignContent();
   s.layoutVertically();
   s.addSpacer();
