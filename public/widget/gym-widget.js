@@ -10,6 +10,22 @@ const APP = "https://gym-app-bay-zeta.vercel.app";
 const KEY = "gym-app-key";
 const CACHE = "gym-widget-cache.json";
 
+// ---------- 10 looks: one a day, changes at midnight ----------
+// The layout stays the same; the accent colour, the background tint and the tagline change.
+const LOOKS = [
+  { a: "#E5484D", b: "#FF6B5E", bg: ["#1C1C1F", "#101012", "#060607"], tag: "IS BAAR UPAR TAK" },
+  { a: "#FF6B5E", b: "#FFB199", bg: ["#211816", "#120D0C", "#070505"], tag: "3 KM. BINA RUKE." },
+  { a: "#8EB5D6", b: "#C9DDEB", bg: ["#171A1E", "#0E1013", "#060708"], tag: "THANDI HAWA, GARAM IRAADA" },
+  { a: "#E9A23B", b: "#F5C77A", bg: ["#1E1A14", "#110F0B", "#070605"], tag: "AAJ KA DIN TERA" },
+  { a: "#F2EFE8", b: "#CFCAC0", bg: ["#1D1D1D", "#111111", "#060606"], tag: "NOT IN THE BLOOD" },
+  { a: "#E8455C", b: "#F28A97", bg: ["#1F1416", "#120B0D", "#070405"], tag: "EK REP ZYADA" },
+  { a: "#9CC9E8", b: "#D2E8F5", bg: ["#151A1F", "#0C1014", "#050709"], tag: "SNOW TAK CHAL" },
+  { a: "#D89466", b: "#E9B892", bg: ["#1E1915", "#110E0B", "#070605"], tag: "NO ZERO DAYS" },
+  { a: "#A496FF", b: "#C7BEFF", bg: ["#18161F", "#0E0D13", "#060509"], tag: "KAL SE BEHTAR" },
+  { a: "#CBB994", b: "#E6DAC0", bg: ["#1C1B17", "#10100D", "#060605"], tag: "DHEERE, PAR ROZ" },
+];
+const LOOK = LOOKS[Math.floor((Date.now() + 19800000) / 86400000) % LOOKS.length];
+
 const C = {
   bg: new Color("#111113"),
   bg2: new Color("#1C1C1F"),
@@ -19,8 +35,8 @@ const C = {
   forest: new Color("#2A2A2D"),
   lime: new Color("#F2EFE8"),
   mint: new Color("#8E9AA6"),
-  peach: new Color("#D9534F"),
-  red: new Color("#E5484D"),
+  peach: new Color(LOOK.b),
+  red: new Color(LOOK.a),
   white: Color.white(),
   ink: new Color("#121614"),
   dim: new Color("#FFFFFF", 0.62),
@@ -96,7 +112,7 @@ function backdrop(w, tone = "green") {
       ? [new Color("#2A2A2E"), new Color("#161618"), new Color("#0A0A0B")]
       : tone === "focus"
         ? [new Color("#1E1D25"), new Color("#121117"), new Color("#09090C")]
-        : [new Color("#1C1C1F"), new Color("#111113"), new Color("#08080A")];
+        : LOOK.bg.map((c) => new Color(c));
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -734,7 +750,7 @@ async function build(family, param) {
   const p = String(param || "").toLowerCase().trim();
   const w =
     family === "small" ? (p === "food" ? smallFood(d) : p === "focus" ? smallFocus(d) : smallGym(d))
-    : family === "large" ? large(d)
+    : family === "large" || family === "extraLarge" ? large(d)
     : family === "accessoryRectangular" ? lockRect(d)
     : family === "accessoryCircular" ? lockCircle(d)
     : family === "accessoryInline" ? lockInline(d)
