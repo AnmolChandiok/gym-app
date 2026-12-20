@@ -22,12 +22,11 @@ export function setTheme(t: Theme) {
   window.dispatchEvent(new Event("gym-theme"));
 }
 
-export function applyTheme(t: Theme) {
+export function applyTheme(_t: Theme) {
+  // One look for the whole app now: the serious dark one (graphite, bone, red).
   const root = document.documentElement;
-  if (t === "auto") root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", t);
+  root.setAttribute("data-theme", "dark");
   // Status bar colour follows the chosen theme.
-  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   let meta = document.querySelector('meta[name="theme-color"][data-manual]') as HTMLMetaElement | null;
   if (!meta) {
     meta = document.createElement("meta");
@@ -35,6 +34,6 @@ export function applyTheme(t: Theme) {
     meta.setAttribute("data-manual", "");
     document.head.appendChild(meta);
   }
-  meta.content = dark ? "#0f1311" : "#f3f3f0";
+  meta.content = "#0b0b0c";
 }
 

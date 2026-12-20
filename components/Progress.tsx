@@ -18,7 +18,6 @@ import { Switch } from "./ui";
 import { PhotoSection } from "./Photos";
 import { SetupSection } from "./Setup";
 import { NotifySection } from "./Notify";
-import { AppearanceSection } from "./Appearance";
 import { PlanUpdateRow } from "./Today";
 import { avgDaily, blockWeek, cleanState, gymDates, latestWeight, proteinOn, weightTrend } from "@/lib/compute";
 import { addDays, daysBetween, prettyDate, weekStart } from "@/lib/dates";
@@ -199,7 +198,6 @@ export default function Progress({
 
       <SetupSection onNotice={onNotice} appKey={appKey} />
 
-      <AppearanceSection />
 
       <SettingsSection settings={st} save={save} />
 
