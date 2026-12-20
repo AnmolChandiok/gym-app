@@ -9,12 +9,28 @@ const KEY = "gym-app-key";
 const CACHE = "quotes-widget-cache.json";
 const NARKANDA = "2027-12-17";
 
+// ---------- 10 looks: one a day, changes at midnight ----------
+// The layout stays the same; the accent colour, the background tint and the tagline change.
+const LOOKS = [
+  { a: "#E5484D", b: "#FF6B5E", bg: ["#1C1C1F", "#101012", "#060607"], tag: "IS BAAR UPAR TAK" },
+  { a: "#FF6B5E", b: "#FFB199", bg: ["#211816", "#120D0C", "#070505"], tag: "3 KM. BINA RUKE." },
+  { a: "#8EB5D6", b: "#C9DDEB", bg: ["#171A1E", "#0E1013", "#060708"], tag: "THANDI HAWA, GARAM IRAADA" },
+  { a: "#E9A23B", b: "#F5C77A", bg: ["#1E1A14", "#110F0B", "#070605"], tag: "AAJ KA DIN TERA" },
+  { a: "#F2EFE8", b: "#CFCAC0", bg: ["#1D1D1D", "#111111", "#060606"], tag: "NOT IN THE BLOOD" },
+  { a: "#E8455C", b: "#F28A97", bg: ["#1F1416", "#120B0D", "#070405"], tag: "EK REP ZYADA" },
+  { a: "#9CC9E8", b: "#D2E8F5", bg: ["#151A1F", "#0C1014", "#050709"], tag: "SNOW TAK CHAL" },
+  { a: "#D89466", b: "#E9B892", bg: ["#1E1915", "#110E0B", "#070605"], tag: "NO ZERO DAYS" },
+  { a: "#A496FF", b: "#C7BEFF", bg: ["#18161F", "#0E0D13", "#060509"], tag: "KAL SE BEHTAR" },
+  { a: "#CBB994", b: "#E6DAC0", bg: ["#1C1B17", "#10100D", "#060605"], tag: "DHEERE, PAR ROZ" },
+];
+const LOOK = LOOKS[Math.floor((Date.now() + 19800000) / 86400000) % LOOKS.length];
+
 // Graphite, bone white, one blood-red accent. No green.
 const C = {
   bone: new Color("#F2EFE8"),
   white: Color.white(),
-  red: new Color("#E5484D"),
-  ember: new Color("#FF6B5E"),
+  red: new Color(LOOK.a),
+  ember: new Color(LOOK.b),
   steel: new Color("#8E9AA6"),
   dim: new Color("#FFFFFF", 0.6),
   faint: new Color("#FFFFFF", 0.32),
@@ -169,7 +185,7 @@ function battle(d) {
 
 function backdrop(w) {
   const g = new LinearGradient();
-  g.colors = [new Color("#1C1C1F"), new Color("#101012"), new Color("#060607")];
+  g.colors = LOOK.bg.map((c) => new Color(c));
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -275,7 +291,7 @@ function mountain(w, h, pct) {
   }
   const px = from.x + (to.x - from.x) * v + Math.sin(v * Math.PI * 3) * w * 0.03;
   const py = from.y + (to.y - from.y) * v;
-  dc.setFillColor(new Color("#E5484D", 0.3));
+  dc.setFillColor(new Color(LOOK.a, 0.3));
   dc.fillEllipse(new Rect(px - 8, py - 8, 16, 16));
   dc.setFillColor(C.red);
   dc.fillEllipse(new Rect(px - 4.5, py - 4.5, 9, 9));
@@ -383,12 +399,15 @@ const LINES = [
   ["Narkanda wait kar raha hai.", "Aur is baar tu upar se wapas aayega."],
 ];
 
+// Every hour, in turn: a line the AI wrote for your widgets, your latest AI notification, a built-in line.
 function pick(d) {
-  const l = d.narkanda && d.narkanda.line;
-  const fresh = l && l.title && l.at && Date.now() - l.at < 4 * 3600 * 1000;
   const hour = Math.floor(Date.now() / 3600000);
-  if (fresh && hour % 2 === 0) return { title: l.title, body: l.body, ai: true };
-  const [title, body] = LINES[hour % LINES.length];
+  const w = d.lines && d.lines.quote;
+  const l = d.narkanda && d.narkanda.line;
+  const freshPush = l && l.title && l.at && Date.now() - l.at < 4 * 3600 * 1000;
+  if (hour % 3 === 0 && w && w.title) return { title: w.title, body: w.body, ai: true };
+  if (hour % 3 === 1 && freshPush) return { title: l.title, body: l.body, ai: true };
+  const [title, body] = LINES[(hour + LOOKS.indexOf(LOOK) * 7) % LINES.length];
   return { title, body, ai: false };
 }
 

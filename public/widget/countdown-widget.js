@@ -4,8 +4,24 @@
 // 2. Home Screen → Edit → + → Scriptable → Small → Add → long-press → Edit Widget → Script: Countdown.
 
 const TARGET = new Date("2027-12-17T00:00:00+05:30"); // Narkanda
+// ---------- 10 looks: one a day, changes at midnight ----------
+// The layout stays the same; the accent colour, the background tint and the tagline change.
+const LOOKS = [
+  { a: "#E5484D", b: "#FF6B5E", bg: ["#1C1C1F", "#101012", "#060607"], tag: "IS BAAR UPAR TAK" },
+  { a: "#FF6B5E", b: "#FFB199", bg: ["#211816", "#120D0C", "#070505"], tag: "3 KM. BINA RUKE." },
+  { a: "#8EB5D6", b: "#C9DDEB", bg: ["#171A1E", "#0E1013", "#060708"], tag: "THANDI HAWA, GARAM IRAADA" },
+  { a: "#E9A23B", b: "#F5C77A", bg: ["#1E1A14", "#110F0B", "#070605"], tag: "AAJ KA DIN TERA" },
+  { a: "#F2EFE8", b: "#CFCAC0", bg: ["#1D1D1D", "#111111", "#060606"], tag: "NOT IN THE BLOOD" },
+  { a: "#E8455C", b: "#F28A97", bg: ["#1F1416", "#120B0D", "#070405"], tag: "EK REP ZYADA" },
+  { a: "#9CC9E8", b: "#D2E8F5", bg: ["#151A1F", "#0C1014", "#050709"], tag: "SNOW TAK CHAL" },
+  { a: "#D89466", b: "#E9B892", bg: ["#1E1915", "#110E0B", "#070605"], tag: "NO ZERO DAYS" },
+  { a: "#A496FF", b: "#C7BEFF", bg: ["#18161F", "#0E0D13", "#060509"], tag: "KAL SE BEHTAR" },
+  { a: "#CBB994", b: "#E6DAC0", bg: ["#1C1B17", "#10100D", "#060605"], tag: "DHEERE, PAR ROZ" },
+];
+const LOOK = LOOKS[Math.floor((Date.now() + 19800000) / 86400000) % LOOKS.length];
+
 const C = {
-  bone: new Color("#F2EFE8"), red: new Color("#E5484D"), ember: new Color("#FF6B5E"),
+  bone: new Color("#F2EFE8"), red: new Color(LOOK.a), ember: new Color(LOOK.b),
   dim: new Color("#FFFFFF", 0.62), faint: new Color("#FFFFFF", 0.32), track: new Color("#FFFFFF", 0.12),
 };
 const START = new Date("2026-12-17T00:00:00+05:30");
@@ -21,7 +37,7 @@ function daysAfterTonight() {
 }
 function backdrop(w) {
   const g = new LinearGradient();
-  g.colors = [new Color("#1C1C1F"), new Color("#101012"), new Color("#060607")];
+  g.colors = LOOK.bg.map((c) => new Color(c));
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -97,7 +113,7 @@ function medium() {
   backdrop(w);
   w.setPadding(16, 18, 16, 18);
   const top = w.addStack();
-  text(top, "NARKANDA · IS BAAR UPAR TAK", 12, C.bone);
+  text(top, `NARKANDA · ${LOOK.tag}`, 12, C.bone);
   top.addSpacer();
   text(top, "17·12·2027", 11, C.dim, Font.boldMonospacedSystemFont(11));
   w.addSpacer();
@@ -127,7 +143,7 @@ function large() {
   top.addSpacer();
   text(top, "17·12·2027", 12, C.dim, Font.boldMonospacedSystemFont(12));
   w.addSpacer(4);
-  text(w, "Is baar upar tak. 3 km.", 13, C.dim, Font.semiboldSystemFont(13));
+  text(w, LOOK.tag, 13, C.dim, Font.semiboldSystemFont(13));
   w.addSpacer();
   const row = w.addStack();
   row.bottomAlignContent();

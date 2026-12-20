@@ -9,12 +9,28 @@ const KEY = "gym-app-key";
 const CACHE = "control-widget-cache.json";
 const NARKANDA = "2027-12-17";
 
+// ---------- 10 looks: one a day, changes at midnight ----------
+// The layout stays the same; the accent colour, the background tint and the tagline change.
+const LOOKS = [
+  { a: "#E5484D", b: "#FF6B5E", bg: ["#1C1C1F", "#101012", "#060607"], tag: "IS BAAR UPAR TAK" },
+  { a: "#FF6B5E", b: "#FFB199", bg: ["#211816", "#120D0C", "#070505"], tag: "3 KM. BINA RUKE." },
+  { a: "#8EB5D6", b: "#C9DDEB", bg: ["#171A1E", "#0E1013", "#060708"], tag: "THANDI HAWA, GARAM IRAADA" },
+  { a: "#E9A23B", b: "#F5C77A", bg: ["#1E1A14", "#110F0B", "#070605"], tag: "AAJ KA DIN TERA" },
+  { a: "#F2EFE8", b: "#CFCAC0", bg: ["#1D1D1D", "#111111", "#060606"], tag: "NOT IN THE BLOOD" },
+  { a: "#E8455C", b: "#F28A97", bg: ["#1F1416", "#120B0D", "#070405"], tag: "EK REP ZYADA" },
+  { a: "#9CC9E8", b: "#D2E8F5", bg: ["#151A1F", "#0C1014", "#050709"], tag: "SNOW TAK CHAL" },
+  { a: "#D89466", b: "#E9B892", bg: ["#1E1915", "#110E0B", "#070605"], tag: "NO ZERO DAYS" },
+  { a: "#A496FF", b: "#C7BEFF", bg: ["#18161F", "#0E0D13", "#060509"], tag: "KAL SE BEHTAR" },
+  { a: "#CBB994", b: "#E6DAC0", bg: ["#1C1B17", "#10100D", "#060605"], tag: "DHEERE, PAR ROZ" },
+];
+const LOOK = LOOKS[Math.floor((Date.now() + 19800000) / 86400000) % LOOKS.length];
+
 // Graphite, bone white, one blood-red accent. No green.
 const C = {
   bone: new Color("#F2EFE8"),
   white: Color.white(),
-  red: new Color("#E5484D"),
-  ember: new Color("#FF6B5E"),
+  red: new Color(LOOK.a),
+  ember: new Color(LOOK.b),
   steel: new Color("#8E9AA6"),
   dim: new Color("#FFFFFF", 0.6),
   faint: new Color("#FFFFFF", 0.32),
@@ -169,7 +185,7 @@ function battle(d) {
 
 function backdrop(w) {
   const g = new LinearGradient();
-  g.colors = [new Color("#1C1C1F"), new Color("#101012"), new Color("#060607")];
+  g.colors = LOOK.bg.map((c) => new Color(c));
   g.locations = [0, 0.55, 1];
   g.startPoint = new Point(0, 0);
   g.endPoint = new Point(1, 1);
@@ -275,7 +291,7 @@ function mountain(w, h, pct) {
   }
   const px = from.x + (to.x - from.x) * v + Math.sin(v * Math.PI * 3) * w * 0.03;
   const py = from.y + (to.y - from.y) * v;
-  dc.setFillColor(new Color("#E5484D", 0.3));
+  dc.setFillColor(new Color(LOOK.a, 0.3));
   dc.fillEllipse(new Rect(px - 8, py - 8, 16, 16));
   dc.setFillColor(C.red);
   dc.fillEllipse(new Rect(px - 4.5, py - 4.5, 9, 9));
@@ -377,8 +393,8 @@ function opensCard(parent, d, width, big) {
   card.setPadding(S.s + 2, S.m, S.s + 2, S.m);
   card.cornerRadius = 14;
   if (g.locked) {
-    card.backgroundColor = new Color("#E5484D", 0.1);
-    card.borderColor = new Color("#E5484D", 0.5);
+    card.backgroundColor = new Color(LOOK.a, 0.1);
+    card.borderColor = new Color(LOOK.a, 0.5);
   } else glass(card);
   card.borderWidth = 1;
   const top = row(card);
@@ -417,6 +433,11 @@ function large(d) {
   text(head, `· ${df.string(new Date()).toUpperCase()}`, 11, C.faint, "bold");
   head.addSpacer();
   text(head, "17·12·2027", 11, C.dim, "mono");
+  w.addSpacer(S.xs);
+  // A fresh line a few times a day (written by your app's AI), else today's tagline.
+  const say = row(w);
+  text(say, (d.lines && d.lines.control) || LOOK.tag.toLowerCase(), 13, C.ember, "bold");
+  say.addSpacer();
   w.addSpacer(S.s);
 
   // countdown: days + live clock to midnight
