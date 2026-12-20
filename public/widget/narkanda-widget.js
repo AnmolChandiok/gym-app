@@ -35,11 +35,11 @@ const C = {
   red: new Color(LOOK.a),
   ember: new Color(LOOK.b),
   steel: new Color("#8E9AA6"),
-  dim: new Color("#FFFFFF", 0.6),
-  faint: new Color("#FFFFFF", 0.32),
-  track: new Color("#FFFFFF", 0.12),
-  glass: new Color("#FFFFFF", 0.06),
-  line: new Color("#FFFFFF", 0.09),
+  dim: new Color("#FFFFFF", 0.78),
+  faint: new Color("#FFFFFF", 0.56),
+  track: new Color("#FFFFFF", 0.3),
+  glass: new Color("#FFFFFF", 0.08),
+  line: new Color("#FFFFFF", 0.22),
   ink: new Color("#0B0B0C"),
 };
 const S = { xs: 4, s: 8, m: 12, l: 16 };
@@ -268,7 +268,7 @@ function mountain(w, h, pct) {
   ridge.addLine(new Point(w, h));
   ridge.closeSubpath();
   dc.addPath(ridge);
-  dc.setFillColor(new Color("#FFFFFF", 0.07));
+  dc.setFillColor(new Color("#FFFFFF", 0.18));
   dc.fillPath();
   const cap = new Path();
   cap.move(new Point(w * 0.47, h * 0.21));
@@ -359,16 +359,20 @@ function button(parent, symbol, label, action, width, primary) {
   p.size = new Size(width, 32);
   p.cornerRadius = 10;
   p.centerAlignContent();
-  if (primary) p.backgroundColor = C.bone;
-  else {
+  // No dark text on a light fill: Clear and Tinted looks turn all text white.
+  if (primary) {
+    p.backgroundColor = new Color(LOOK.a, 0.3);
+    p.borderColor = C.red;
+    p.borderWidth = 1.5;
+  } else {
     p.backgroundColor = C.glass;
-    p.borderColor = new Color("#FFFFFF", 0.18);
+    p.borderColor = new Color("#FFFFFF", 0.35);
     p.borderWidth = 1;
   }
   p.addSpacer();
-  sym(p, symbol, 12, primary ? C.ink : C.white);
+  sym(p, symbol, 12, C.white);
   p.addSpacer(5);
-  text(p, label, 12, primary ? C.ink : C.white, "bold");
+  text(p, label, 12, C.white, "bold");
   p.addSpacer();
   p.url = runUrl(action);
 }
@@ -382,8 +386,8 @@ function battleCard(w, d, inner) {
   card.size = new Size(inner, 0);
   card.setPadding(S.s + 2, S.m, S.s + 2, S.m);
   card.cornerRadius = 14;
-  card.backgroundColor = new Color(LOOK.a, 0.08);
-  card.borderColor = new Color(LOOK.a, 0.45);
+  card.backgroundColor = new Color(LOOK.a, 0.14);
+  card.borderColor = new Color(LOOK.a, 0.85);
   card.borderWidth = 1;
   const top = row(card);
   const dot = top.addStack();
