@@ -6,10 +6,10 @@ import { Section, Tile } from "./ui";
 import { widgetLoader } from "@/lib/widget-loader";
 
 /** Phase 2 setup: Scriptable widgets and iPhone Shortcuts automations, with copy buttons. */
-export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
+export function SetupSection({ onNotice, appKey }: { onNotice: (m: string) => void; appKey: string }) {
   const [script, setScript] = useState("");
   const [full, setFull] = useState(false);
-  const [open, setOpen] = useState<"widget" | "narkanda" | "gate" | "loud" | "cult" | "health" | null>(null);
+  const [open, setOpen] = useState<"widget" | "narkanda" | "gate" | "loud" | "bark" | "cult" | "health" | null>(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   // Fetch the script ahead of time: iPhone only allows copying inside the tap itself.
@@ -35,7 +35,7 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
     </button>
   );
 
-  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "gate" | "loud" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
+  const Head = ({ id, icon, tint, title, sub }: { id: "widget" | "narkanda" | "gate" | "loud" | "bark" | "cult" | "health"; icon: Parameters<typeof Tile>[0]["icon"]; tint: string; title: string; sub: string }) => (
     <button className="row" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
       <Tile icon={icon} tint={tint} size={34} />
       <div className="grow">
@@ -172,6 +172,40 @@ export function SetupSection({ onNotice }: { onNotice: (m: string) => void }) {
             </li>
           </ol>
           <p className="secondary small">Keep your volume up so you hear it. Test it once by tapping the automation's play button.</p>
+        </div>
+      )}
+
+      <Head id="bark" icon="bell" tint="--red" title="Your own alert sound (Bark)" sub="All gym alerts arrive through Bark, with the sound you pick" />
+      {open === "bark" && (
+        <div className="setup-steps">
+          <ol>
+            <li>
+              In <b>Bark</b>, allow notifications. On its home screen, copy your <b>key</b>: the part of the test link right after <b>api.day.app/</b>. Keep it private: anyone with it can send alerts to your phone.
+            </li>
+            <li>
+              Your sound: Bark → <b>Sounds</b> → <b>Upload sound</b>. It has to be a <b>.caf</b> file, <b>30 seconds or less</b>. The file name without .caf is its name (for example narkanda.caf → <b>narkanda</b>).
+            </li>
+            <li>
+              Open <b>vercel.com</b> → <b>gym-app</b> → <b>Settings</b> → <b>Environment Variables</b>. Add <b>BARK_KEY</b> = your key, and <b>BARK_SOUND</b> = your sound&apos;s name. Tick Production, save.
+            </li>
+            <li>
+              Vercel → <b>Deployments</b> → the top one → <b>⋯</b> → <b>Redeploy</b>, so the app picks up the keys.
+            </li>
+            <li>
+              <button
+                className="btn-tinted wide-btn"
+                onClick={() =>
+                  fetch("/api/push/bark-test", { method: "POST", headers: { "x-app-key": appKey } })
+                    .then((r) => r.json())
+                    .then((j) => onNotice(j.ok ? `Test sent with ${j.sound}` : j.error || "Bark didn't take it. Check the key."))
+                    .catch(() => onNotice("Couldn't reach the app"))
+                }
+              >
+                Send a test alert
+              </button>
+            </li>
+          </ol>
+          <p className="secondary small">Once Bark is set, every gym alert goes through it. If Bark ever fails, the app falls back to its normal notification.</p>
         </div>
       )}
 

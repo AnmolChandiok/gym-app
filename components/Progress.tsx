@@ -197,7 +197,7 @@ export default function Progress({
 
       <NotifySection s={s} save={save} appKey={appKey} />
 
-      <SetupSection onNotice={onNotice} />
+      <SetupSection onNotice={onNotice} appKey={appKey} />
 
       <AppearanceSection />
 
