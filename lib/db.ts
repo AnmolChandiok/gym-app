@@ -90,25 +90,66 @@ function writeFile(d: Db) {
   fs.renameSync(`${FILE}.tmp`, FILE);
 }
 
+const LOCK = "gym:db:lock";
+const UNLOCK = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0";
+
+/**
+ * Load, change and save the data set as one step. On Redis two requests at once (the app saving
+ * while the 15-minute job logs a gym day, or two widget taps) would otherwise each save their own
+ * copy and the later one would wipe out the other's change.
+ */
+async function mutate(change: (d: Db) => void): Promise<Db> {
+  if (!redis) {
+    const d = await load();
+    change(d);
+    await write(d);
+    return d;
+  }
+  const token = Math.random().toString(36).slice(2);
+  for (let i = 0; (await redis.set(LOCK, token, { nx: true, px: 5000 })) !== "OK"; i++) {
+    if (i >= 50) throw new Error("Database busy, try again");
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  try {
+    const d = await load();
+    change(d);
+    await write(d);
+    return d;
+  } finally {
+    await redis.eval(UNLOCK, [LOCK], [token]).catch(() => {});
+  }
+}
+
 export async function hset(name: HashName, field: string, value: unknown) {
-  const d = await load();
-  (d[name] as Record<string, unknown>)[field] = value;
-  await write(d);
+  await mutate((d) => {
+    (d[name] as Record<string, unknown>)[field] = value;
+  });
+}
+
+/** Change one entry starting from its saved value (e.g. add a food to today), in one locked step. */
+export async function hupdate<T>(name: HashName, field: string, change: (cur: T | null) => T): Promise<T> {
+  let out!: T;
+  await mutate((d) => {
+    const h = d[name] as Record<string, unknown>;
+    out = change((h[field] as T) ?? null);
+    h[field] = out;
+  });
+  return out;
 }
 
 export async function hdel(name: HashName, field: string) {
-  const d = await load();
-  delete (d[name] as Record<string, unknown>)[field];
-  await write(d);
+  await mutate((d) => {
+    delete (d[name] as Record<string, unknown>)[field];
+  });
 }
 
 export async function setGym(date: string, on: boolean) {
-  const d = await load();
-  const s = new Set(d.gym);
-  if (on) s.add(date);
-  else s.delete(date);
-  d.gym = [...s].sort();
-  await write(d);
+  await mutate((d) => {
+    const s = new Set(d.gym);
+    if (on) s.add(date);
+    else s.delete(date);
+    d.gym = [...s].sort();
+  });
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -116,9 +157,9 @@ export async function getSettings(): Promise<Settings> {
 }
 
 export async function saveSettings(s: Partial<Settings>) {
-  const d = await load();
-  d.settings = { ...d.settings, ...s };
-  await write(d);
+  const d = await mutate((d) => {
+    d.settings = { ...d.settings, ...s };
+  });
   return { ...DEFAULT_SETTINGS, ...d.settings };
 }
 

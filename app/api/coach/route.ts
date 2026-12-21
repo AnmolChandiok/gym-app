@@ -69,7 +69,8 @@ export async function POST(req: Request) {
     chat.messages = [...chat.messages.slice(0, i), pending];
   } else {
     const text = typeof b.text === "string" ? b.text.trim() : "";
-    const image = typeof b.image === "string" && b.image.startsWith("data:image/") ? b.image : null;
+    // Photos only: an SVG "image" can carry script that would run on this site when opened.
+    const image = typeof b.image === "string" && /^data:image\/(jpeg|png|webp|gif|heic|heif);base64,/.test(b.image) ? b.image : null;
     if (!text && !image) return Response.json({ error: "Send a question" }, { status: 400 });
     if (text.length > 4000 || (image && image.length > 2_500_000)) return Response.json({ error: "Message or photo too large" }, { status: 413 });
     if (!chat) chat = { id: newId(), title: (text || "Food photo").replace(/\s+/g, " ").slice(0, 60), created: now, updated: now, messages: [] };

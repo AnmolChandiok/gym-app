@@ -17,7 +17,12 @@ export async function POST(req: Request) {
   if (!authorized(req)) return unauthorized();
   const text = await req.text();
   if (text.length > MAX_CHARS + 2000) return Response.json({ error: "Photo too large" }, { status: 413 });
-  const b = JSON.parse(text || "{}");
+  let b;
+  try {
+    b = JSON.parse(text || "{}");
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const m = typeof b.dataUrl === "string" ? b.dataUrl.match(/^data:(image\/(webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/) : null;
   if (!m || b.dataUrl.length > MAX_CHARS) return Response.json({ error: "Send a compressed image as a data URL" }, { status: 400 });
   const meta: PhotoMeta = {

@@ -1,5 +1,5 @@
 import { authorized, unauthorized } from "@/lib/auth";
-import { hget, hset } from "@/lib/db";
+import { hupdate } from "@/lib/db";
 import { DATE_RE, todayIST } from "@/lib/dates";
 import type { DailyLog } from "@/lib/types";
 
@@ -24,19 +24,22 @@ export async function POST(req: Request) {
     const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/,/g, ""));
     return Number.isFinite(n) && n >= 0 ? n : undefined;
   };
-  const next: DailyLog = { ...((await hget<DailyLog>("daily", date)) ?? {}) };
   const steps = num(body.steps);
   const sleep = num(body.sleepHours);
-  if (steps !== undefined) next.steps = Math.round(steps);
-  if (sleep !== undefined) next.sleepHours = Math.round(sleep * 10) / 10;
-  if (typeof body.bedTime === "string" && /^\d{1,2}:\d{2}$/.test(body.bedTime)) {
-    next.bedTime = body.bedTime.padStart(5, "0");
-    const [h, m] = next.bedTime.split(":").map(Number);
-    const mins = h * 60 + m;
-    // In bed between 6 PM and 11 PM counts as "by 11".
-    next.bedBy11 = mins >= 18 * 60 && mins <= 23 * 60;
-  }
-  await hset("daily", date, next);
+  const bed = typeof body.bedTime === "string" && /^\d{1,2}:\d{2}$/.test(body.bedTime) ? body.bedTime : null;
+  const next = await hupdate<DailyLog>("daily", date, (cur) => {
+    const n: DailyLog = { ...cur };
+    if (steps !== undefined) n.steps = Math.round(steps);
+    if (sleep !== undefined) n.sleepHours = Math.round(sleep * 10) / 10;
+    if (bed) {
+      n.bedTime = bed.padStart(5, "0");
+      const [h, m] = n.bedTime.split(":").map(Number);
+      const mins = h * 60 + m;
+      // In bed between 6 PM and 11 PM counts as "by 11".
+      n.bedBy11 = mins >= 18 * 60 && mins <= 23 * 60;
+    }
+    return n;
+  });
   return Response.json({
     ok: true,
     date,

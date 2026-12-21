@@ -1,5 +1,5 @@
 import { authorized, unauthorized } from "@/lib/auth";
-import { getFocus, hget, hset, kvGet, kvSet, loadState, saveFocus, setGym } from "@/lib/db";
+import { getFocus, hupdate, kvGet, kvSet, loadState, saveFocus, setGym } from "@/lib/db";
 import { addDays, todayIST } from "@/lib/dates";
 import { QUICK_FOODS } from "@/lib/foods";
 import { streakDays } from "@/lib/focus";
@@ -22,17 +22,14 @@ export async function POST(req: Request) {
   const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 
   if (action === "water") {
+    const d = await hupdate<DailyLog>("daily", today, (cur) => ({ ...cur, water: Math.round(((cur?.water ?? 0) + 0.5) * 10) / 10 }));
     const s = await loadState();
-    const d: DailyLog = { ...(s.daily[today] ?? {}) };
-    d.water = Math.round(((d.water ?? 0) + 0.5) * 10) / 10;
-    await hset("daily", today, d);
     return Response.json({ ok: true, message: `+0.5 L paani · aaj ${d.water}/${s.settings.waterTarget} L ho gaya` });
   }
   if (action in FOODS) {
     const q = QUICK_FOODS.find((f) => f.name === FOODS[action]);
     if (!q) return Response.json({ error: "Unknown food" }, { status: 400 });
-    const food = ((await hget<FoodEntry[]>("food", today)) ?? []).concat({ id: Math.random().toString(36).slice(2, 10), name: q.name, protein: q.protein, kcal: q.kcal, t: clock });
-    await hset("food", today, food);
+    const food = await hupdate<FoodEntry[]>("food", today, (cur) => (cur ?? []).concat({ id: Math.random().toString(36).slice(2, 10), name: q.name, protein: q.protein, kcal: q.kcal, t: clock }));
     const s = await loadState();
     const p = Math.round(food.reduce((a, f) => a + f.protein, 0));
     return Response.json({ ok: true, message: `+${q.protein} g ${q.label} · protein ${p}/${s.settings.proteinTarget} g ho gaya` });
@@ -42,8 +39,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, message: "Gym day log ho gaya 💪 Shabash." });
   }
   if (action === "clean") {
-    const s = await loadState();
-    await hset("daily", today, { ...(s.daily[today] ?? {}), clean: true, cheat: false });
+    await hupdate<DailyLog>("daily", today, (cur) => ({ ...cur, clean: true, cheat: false }));
     return Response.json({ ok: true, message: "Aaj ka din clean mark ho gaya ✓" });
   }
   if (action === "craving") {
@@ -56,8 +52,7 @@ export async function POST(req: Request) {
   }
   if (action === "off") {
     // Honest log: ate off plan. No punishment; the next meal is normal.
-    const s = await loadState();
-    await hset("daily", today, { ...(s.daily[today] ?? {}), clean: false });
+    await hupdate<DailyLog>("daily", today, (cur) => ({ ...cur, clean: false }));
     return Response.json({ ok: true, message: "Sach bola, yehi pehla kadam hai. Agla khana normal, skip mat karna." });
   }
   if (action === "urge") {
