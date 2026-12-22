@@ -1,4 +1,4 @@
-import { authorized, unauthorized } from "@/lib/auth";
+import { authorized, linkKey, unauthorized } from "@/lib/auth";
 import { getFocus, getHome, homeView, saveFocus } from "@/lib/db";
 import { addDays, todayIST } from "@/lib/dates";
 import { streakDays } from "@/lib/focus";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!authorized(req)) return unauthorized();
   const [focus, home] = await Promise.all([getFocus(), getHome()]);
-  return Response.json({ focus, home: homeView(home), setup: { lastShortcutAt: home.lastShortcutAt ?? null, lastNudgeCallAt: home.lastNudgeCallAt ?? null } });
+  return Response.json({ focus, home: homeView(home), setup: { lastShortcutAt: home.lastShortcutAt ?? null, lastNudgeCallAt: home.lastNudgeCallAt ?? null, linkKey: linkKey() } });
 }
 
 /**

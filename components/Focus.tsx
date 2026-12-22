@@ -480,11 +480,13 @@ function EasySetup({
   busy: boolean;
 }) {
   const st = s.settings;
-  const [setup, setSetup] = useState<{ lastShortcutAt: number | null; lastNudgeCallAt: number | null } | null>(null);
+  const [setup, setSetup] = useState<{ lastShortcutAt: number | null; lastNudgeCallAt: number | null; linkKey?: string } | null>(null);
   const [open, setOpen] = useState<"home" | "apps" | null>(null);
   const [pushing, setPushing] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const k = appKey ? `&key=${encodeURIComponent(appKey)}` : "";
+  // The link key, not the password: these links get pasted into Shortcuts.
+  const lk = setup?.linkKey ?? "";
+  const k = lk ? `&key=${encodeURIComponent(lk)}` : "";
   const links = {
     arrive: `${origin}/api/presence?place=home&event=arrive${k}`,
     leave: `${origin}/api/presence?place=home&event=leave${k}`,

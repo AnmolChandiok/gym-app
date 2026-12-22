@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  *   Each LOCK is counted per day too. ?peek=1 reads the state without counting.
  */
 export async function GET(req: Request) {
-  if (!authorized(req)) return unauthorized();
+  if (!authorized(req, { link: true })) return unauthorized();
   const url = new URL(req.url);
   const peek = url.searchParams.get("peek") === "1";
   const appParam = (url.searchParams.get("app") ?? "").toLowerCase();

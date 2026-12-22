@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  * GET /api/nudge (header x-app-key) → plain text, one or two short sentences, Roman Hinglish.
  */
 export async function GET(req: Request) {
-  if (!authorized(req)) return unauthorized();
+  if (!authorized(req, { link: true })) return unauthorized();
   const s = await loadState();
   const today = todayIST();
   const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());

@@ -112,6 +112,7 @@ export default function Coach({ s, save, today, appKey }: { s: AppState; save: S
   const [image, setImage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
+  const [linkKey, setLinkKey] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
   const [actionsFor, setActionsFor] = useState<string | null>(null);
@@ -152,7 +153,10 @@ export default function Coach({ s, save, today, appKey }: { s: AppState; save: S
     } catch {}
     fetch("/api/coach", { headers: headers() })
       .then((r) => r.json())
-      .then((j) => setReady(!!j.ready))
+      .then((j) => {
+        setReady(!!j.ready);
+        setLinkKey(j.linkKey ?? "");
+      })
       .catch(() => setReady(null));
   }, [fetchChat, headers]);
 
@@ -307,7 +311,7 @@ export default function Coach({ s, save, today, appKey }: { s: AppState; save: S
     [],
   );
 
-  const imgSrc = (id: string) => localImgs.current[id] ?? `/api/coach/image?id=${id}&key=${encodeURIComponent(appKey ?? "")}`;
+  const imgSrc = (id: string) => localImgs.current[id] ?? `/api/coach/image?id=${id}&key=${encodeURIComponent(linkKey)}`;
   const newChat = () => {
     setChat(null);
     setActionsFor(null);

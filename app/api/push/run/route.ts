@@ -17,6 +17,10 @@ export const maxDuration = 60;
  * Vercel sends `Authorization: Bearer $CRON_SECRET`. Also accepts the app key, for testing.
  */
 export async function GET(req: Request) {
+  const started = Date.now();
+  // Stop claiming new reminders near the 60 s limit: one claimed but never sent would be lost
+  // for the day. Anything skipped here is picked up by the next run.
+  const timeLeft = () => 60_000 - (Date.now() - started);
   const cron = process.env.CRON_SECRET;
   const fromScheduler = !!cron && req.headers.get("authorization") === `Bearer ${cron}`;
   if (!fromScheduler && !(process.env.APP_KEY && authorized(req))) return new Response("Unauthorized", { status: 401 });
@@ -44,6 +48,10 @@ export async function GET(req: Request) {
   let aiSent = false;
   const lastAi = (await kvGet<number>("gym:aipush:last").catch(() => null)) ?? 0;
   for (const r of due) {
+    if (timeLeft() < 20_000) {
+      results.push({ id: r.id, skipped: "out of time; next run" });
+      continue;
+    }
     // AI-only gym pushes: written by Gemini from all your data, never a library message.
     // One per run, 30+ minutes apart; if Gemini can't write it, the next run tries again.
     if (r.aiOnly) {

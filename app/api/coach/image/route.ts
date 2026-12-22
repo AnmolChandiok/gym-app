@@ -3,9 +3,9 @@ import { getImage } from "@/lib/coach/chats";
 
 export const dynamic = "force-dynamic";
 
-/** GET ?id=<msgId>&key=<APP_KEY> — a photo sent to the Coach (for <img> tags, so the key rides in the URL). */
+/** GET ?id=<msgId>&key=<link key> — a photo sent to the Coach (for <img> tags, so the key rides in the URL). */
 export async function GET(req: Request) {
-  if (!authorized(req)) return unauthorized();
+  if (!authorized(req, { link: true })) return unauthorized();
   const data = await getImage(new URL(req.url).searchParams.get("id") ?? "");
   const m = data && /^data:(image\/[a-z+]+);base64,(.+)$/.exec(data);
   if (!m) return new Response("Not found", { status: 404 });

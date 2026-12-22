@@ -36,7 +36,7 @@ async function handle(req: Request, body: Record<string, unknown>) {
 
 /** GET ?event=arrive|leave&place=home&key=… works too, so a Shortcut only needs the link pasted. */
 export async function GET(req: Request) {
-  if (!authorized(req)) return unauthorized();
+  if (!authorized(req, { link: true })) return unauthorized();
   if (new URL(req.url).searchParams.get("event")) return handle(req, {});
   const { getPresence } = await import("@/lib/db");
   return Response.json(await getPresence());

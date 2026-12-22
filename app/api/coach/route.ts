@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { authorized, unauthorized } from "@/lib/auth";
+import { authorized, linkKey, unauthorized } from "@/lib/auth";
 import { deleteChat, getChat, listChats, newId, saveChat, saveImage, validId, type Chat, type CoachMsg } from "@/lib/coach/chats";
 import { models } from "@/lib/coach/gemini";
 import { answer } from "@/lib/coach/run";
@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     }
     return Response.json({ chat }, { headers: { "cache-control": "no-store" } });
   }
-  return Response.json({ ready: !!process.env.GEMINI_API_KEY, models: models() });
+  return Response.json({ ready: !!process.env.GEMINI_API_KEY, models: models(), linkKey: linkKey() });
 }
 
 /**

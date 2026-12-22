@@ -15,7 +15,7 @@ const text = (s: string, status = 200) => new Response(s, { status, headers: { "
  * ?test=1 always returns a message (for checking the Shortcut).
  */
 export async function GET(req: Request) {
-  if (!authorized(req)) return text("", 401);
+  if (!authorized(req, { link: true })) return text("", 401);
   const url = new URL(req.url);
   const test = url.searchParams.get("test") === "1";
   const [s, h] = await Promise.all([loadState(), getHome()]);
