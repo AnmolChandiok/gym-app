@@ -8,7 +8,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Routes that must work from a pasted link (Shortcuts, <img> tags) pass { link: true }: they also
  * take ?key=, preferably the link key (linkKey()), so the real password never has to sit in a URL.
  */
-export function authorized(req: Request, opts: { link?: boolean } = {}): boolean {
+export function authorized(req: Request, opts: { link?: boolean; mail?: boolean } = {}): boolean {
   const expected = process.env.APP_KEY;
   // On your PC a password is optional. On Vercel and Cloudflare the link is public, so it is required.
   if (!expected) return !HOSTED();
@@ -18,7 +18,7 @@ export function authorized(req: Request, opts: { link?: boolean } = {}): boolean
   const header = req.headers.get("x-app-key") ?? (auth?.startsWith("Bearer ") ? auth.slice(7) : null);
   const query = opts.link ? new URL(req.url).searchParams.get("key") : null;
   // An old link may still carry the real password; it keeps working on link routes only.
-  const ok = header !== null ? same(header, expected) : query !== null && (same(query, linkKey()) || same(query, expected));
+  const ok = header !== null ? same(header, expected) || (!!opts.mail && same(header, mailKey())) : query !== null && (same(query, linkKey()) || same(query, expected));
   if (!ok) failed(ip);
   return ok;
 }
@@ -28,6 +28,13 @@ export function linkKey(): string {
   const k = process.env.APP_KEY;
   if (!k) return "";
   return createHmac("sha256", k).update("gym-link-v1").digest("base64url").slice(0, 24);
+}
+
+/** The key inside the Google mail script. It can only hand in mails (POST /api/mail), never read anything. */
+export function mailKey(): string {
+  const k = process.env.APP_KEY;
+  if (!k) return "";
+  return createHmac("sha256", k).update("gym-mail-v1").digest("base64url").slice(0, 24);
 }
 
 const HOSTED = () => !!process.env.VERCEL || !!process.env.CLOUDFLARE_TEST;

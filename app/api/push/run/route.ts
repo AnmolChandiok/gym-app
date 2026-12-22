@@ -7,6 +7,7 @@ import { handlePresence } from "@/lib/presence";
 import { liveGymTracker } from "@/lib/live";
 import { aiRewrite } from "@/lib/notify-ai";
 import { listSent } from "@/lib/db";
+import { mailWatchdog } from "@/lib/sms";
 import { narkandaFallback, narkandaView } from "@/lib/narkanda";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export async function GET(req: Request) {
   const s = await loadState();
   if (!s.settings.reminders) return Response.json({ presence, oneoffSent, skipped: "reminders off" });
   if (!pushConfigured) return Response.json({ skipped: "push keys not set" });
+
+  // The Gmail order check went quiet: say so once a day.
+  await mailWatchdog().catch(() => false);
 
   const date = todayIST();
   const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
