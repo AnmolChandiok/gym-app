@@ -7,5 +7,10 @@
       "path": "/api/push/run",
       "requestMethod": "GET"
     }
+  },
+  "git": {
+    "deploymentEnabled": {
+      "cloudflare-test": false
+    }
   }
 }

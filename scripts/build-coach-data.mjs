@@ -14,5 +14,6 @@ const out = rows.map((line) => {
 });
 fs.mkdirSync("data/coach", { recursive: true });
 fs.writeFileSync("data/coach/transcripts.json", JSON.stringify(out));
-fs.copyFileSync(path.join(refs, "knowledge.md"), "data/coach/knowledge.md");
+const md = fs.readFileSync(path.join(refs, "knowledge.md"), "utf8").replace(/[\\`]|\$\{/g, "\\$&");
+fs.writeFileSync("data/coach/knowledge.ts", `/** Mukesh sir's core teachings (Markdown), sent to the Coach with every question. */\nexport const KNOWLEDGE = \`${md}\`;\n`);
 console.log(`${out.length} transcripts`);
