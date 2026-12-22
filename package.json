@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3000",
-    "cf:build": "CLOUDFLARE_TEST=1 CF_BUILD_ID=$(git rev-parse HEAD) opennextjs-cloudflare build",
-    "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy"
+    "cf:build": "CLOUDFLARE_TEST=1 CF_BUILD_ID=$(git rev-parse HEAD) opennextjs-cloudflare build && node scripts/cf-pack-static.mjs",
+    "cf:deploy": "npm run cf:build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/inter-tight": "^5.3.0",
