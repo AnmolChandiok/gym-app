@@ -10,8 +10,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 export function authorized(req: Request, opts: { link?: boolean } = {}): boolean {
   const expected = process.env.APP_KEY;
-  // On your PC a password is optional. On Vercel the link is public, so it is required.
-  if (!expected) return !process.env.VERCEL;
+  // On your PC a password is optional. On Vercel and Cloudflare the link is public, so it is required.
+  if (!expected) return !HOSTED();
   const ip = clientIp(req);
   if (blocked(ip)) return false;
   const auth = req.headers.get("authorization");
@@ -29,6 +29,8 @@ export function linkKey(): string {
   if (!k) return "";
   return createHmac("sha256", k).update("gym-link-v1").digest("base64url").slice(0, 24);
 }
+
+const HOSTED = () => !!process.env.VERCEL || !!process.env.CLOUDFLARE_TEST;
 
 function same(got: string, want: string) {
   const a = Buffer.from(got);
@@ -62,8 +64,8 @@ function failed(ip: string) {
 
 export function unauthorized() {
   const error =
-    !process.env.APP_KEY && process.env.VERCEL
-      ? "Set APP_KEY in Vercel → Settings → Environment Variables, then redeploy"
+    !process.env.APP_KEY && HOSTED()
+      ? "Set APP_KEY in the hosting settings, then redeploy"
       : "Wrong or missing password";
   return Response.json({ error }, { status: 401 });
 }

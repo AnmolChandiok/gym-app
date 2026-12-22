@@ -3,6 +3,9 @@ node_modules
 .env*.local
 .env
 .vercel
+.open-next
+.wrangler
+.dev.vars
 *.tsbuildinfo
 next-env.d.ts
 .data

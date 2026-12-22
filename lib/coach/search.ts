@@ -1,6 +1,5 @@
 import "server-only";
-import fs from "node:fs";
-import path from "node:path";
+import { KNOWLEDGE } from "@/data/coach/knowledge";
 import SYN from "./syn.json";
 
 /** One of Mukesh Gahlot's videos, with its auto-caption transcript (mostly Hindi). */
@@ -13,14 +12,14 @@ export interface Video {
 
 let cache: Video[] | null = null;
 function videos(): Video[] {
-  if (!cache) cache = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/coach/transcripts.json"), "utf8")) as Video[];
+  // require, not readFile: Cloudflare has no disk. Inside the function, so 2 MB loads only when the Coach is used.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (!cache) cache = require("@/data/coach/transcripts.json") as Video[];
   return cache;
 }
 
-let knowledgeCache: string | null = null;
 export function knowledge(): string {
-  if (knowledgeCache === null) knowledgeCache = fs.readFileSync(path.join(process.cwd(), "data/coach/knowledge.md"), "utf8");
-  return knowledgeCache;
+  return KNOWLEDGE;
 }
 
 const syn = SYN as Record<string, string[]>;

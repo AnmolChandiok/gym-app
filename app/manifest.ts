@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
+  const name = process.env.CLOUDFLARE_TEST ? "Gym TEST" : "Gym";
   return {
-    name: "Gym",
-    short_name: "Gym",
+    name,
+    short_name: name,
     description: "Workouts, protein and weight",
     start_url: "/",
     display: "standalone",

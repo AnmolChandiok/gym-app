@@ -15,7 +15,7 @@ const key = () => process.env.BARK_KEY?.trim() || "";
 export const barkConfigured = () => Boolean(key());
 
 const appUrl = () => {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const host = process.env.APP_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
   return host ? `https://${host}` : "https://gym-app-bay-zeta.vercel.app";
 };
 

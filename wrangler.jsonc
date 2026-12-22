@@ -1,0 +1,15 @@
+{
+  // The TEST copy of the app. Vercel is production. Deploy with: npm run cf:deploy
+  // No cron here on purpose: reminders come only from production, so the phone never gets doubles.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "gym-app-test",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "gym-app-test" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "gym-app-test", "database_id": "local" }],
+  "vars": { "CLOUDFLARE_TEST": "1" },
+  // Keeps APP_KEY and other values set in the Cloudflare dashboard on every deploy.
+  "keep_vars": true
+}

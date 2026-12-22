@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
+import { D1Store } from "./d1-store";
 import { applyProgram } from "./program";
 import { DEFAULT_SETTINGS, type AppState, type CustomTask, type FocusData, type HomeView, type ProgramDoc, type PhotoMeta, type PlanUpdate, type Presence, type Settings } from "./types";
 
@@ -9,12 +10,15 @@ import { DEFAULT_SETTINGS, type AppState, type CustomTask, type FocusData, type 
  * Where data lives:
  * - On your PC: one file, .data/db.json in the app folder. Back it up now and then.
  * - On Vercel: Upstash Redis (free). Vercel adds its env vars when you connect it
- *   from the project's Storage tab. The whole data set is one JSON document.
+ *   from the project's Storage tab.
+ * - On the Cloudflare test site: D1 (lib/d1-store.ts).
+ * The whole data set is one JSON document.
  */
 const FILE = path.join(process.cwd(), ".data", "db.json");
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
 const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
+// The Cloudflare test site has its own D1 database, so it can never touch the real data.
+const redis = process.env.CLOUDFLARE_TEST ? new D1Store() : url && token ? new Redis({ url, token }) : null;
 const KEY = "gym:db";
 
 /** True on Vercel when no database is connected yet — saving can't work there. */

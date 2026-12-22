@@ -10,7 +10,7 @@ import { gymDaysInMonth } from "./compute";
 import type { AppState } from "./types";
 
 const APP_URL = () => {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const host = process.env.APP_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
   return host ? `https://${host}/` : "https://gym-app-bay-zeta.vercel.app/";
 };
 const ICON = "figure.strengthtraining.traditional";

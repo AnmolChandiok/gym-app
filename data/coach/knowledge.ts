@@ -1,6 +1,7 @@
-# Mukesh Gahlot: core teachings
+/** Mukesh sir's core teachings (Markdown), sent to the Coach with every question. */
+export const KNOWLEDGE = `# Mukesh Gahlot: core teachings
 
-Distilled from his "Tips By Mukesh Gahlot" videos (Dec 2022 – Nov 2026). The [ID] after each point is the YouTube video it came from: `https://www.youtube.com/watch?v=<ID>`. Use these as a starting point, and run `scripts/search.py` for anything more specific. He has 610 transcribed videos, and most questions have a video of their own.
+Distilled from his "Tips By Mukesh Gahlot" videos (Dec 2022 – Nov 2026). The [ID] after each point is the YouTube video it came from: \`https://www.youtube.com/watch?v=<ID>\`. Use these as a starting point, and run \`scripts/search.py\` for anything more specific. He has 610 transcribed videos, and most questions have a video of their own.
 
 ## Contents
 1. Mindset and philosophy
@@ -67,3 +68,4 @@ Distilled from his "Tips By Mukesh Gahlot" videos (Dec 2022 – Nov 2026). The [
 - **Lower back pain:** the three joints that carry the most load are the knees, the shoulders and the lower back. People train their quads and shoulders but skip the lower back, so train it regularly. [cLim2U-0AvM]
 - **Heart attacks in gyms:** the media blames exercise, but the real causes are a bad lifestyle and bad food. Build up gradually. If you get out of breath unusually fast, talk to your trainer and a doctor first. [AnOD4tXR9AE]
 - **Women:** weight training won't make you look bulky or masculine. Building muscle needs very intense training, a high-protein diet and high testosterone, and women naturally have low testosterone. Weight training improves fitness fastest. [g9xtuAQhxNY]
+`;
