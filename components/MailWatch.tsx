@@ -7,6 +7,7 @@ const QUIET_MS = 30 * 60_000; // the script calls every 5 minutes
 /** The script's last call, and the newest bank mail about a payment. */
 export interface Mail { last: number; bank?: number }
 const isAlive = (m: Mail | null) => !!m && Date.now() - m.last < QUIET_MS;
+const noBankFor = (m: Mail | null) => (m?.bank && Date.now() - m.bank > 7 * 86_400_000 ? ago(Date.now() - m.bank) : null);
 
 function ago(ms: number) {
   const m = Math.round(ms / 60_000);
@@ -37,7 +38,9 @@ export default function MailWatch({ appKey, mail, onToast, onCheck }: { appKey: 
     const r = await onCheck();
     if (!r) return onToast("Internet nahi mila, dobara dabao");
     if (!isAlive(r.mail)) return onToast("Script se kuch nahi aaya. Step 5 aur 6 dobara karo.");
-    onToast(r.mail?.bank ? "Chal raha hai, bank ke mail mil rahe hain" : "Script chal rahi hai, par bank ka mail nahi mila. Sahi Gmail hai?");
+    if (!r.mail?.bank) return onToast("Script chal rahi hai, par bank ka mail nahi mila. Sahi Gmail hai?");
+    const gap = noBankFor(r.mail);
+    onToast(gap ? `Script chal rahi hai, par ${gap} se bank ka mail nahi aaya` : "Chal raha hai, bank ke mail mil rahe hain");
   };
 
   const alive = isAlive(mail);
@@ -47,9 +50,9 @@ export default function MailWatch({ appKey, mail, onToast, onCheck }: { appKey: 
         <div className="grow">
           <div>Email check</div>
           <div className={`small ${mail && !alive ? "red" : "secondary"}`}>
-            {!mail ? "Set nahi hai. ₹500 tak ke order SMS se chhoot jayenge." : alive ? "Chal raha hai" : `Band pada hai, ${ago(Date.now() - mail.last)} se chup`}
+            {!mail ? "Set nahi hai. 1 January 2027 se ₹500 tak ke bank SMS band." : alive ? "Chal raha hai" : `Band pada hai, ${ago(Date.now() - mail.last)} se chup`}
           </div>
-          {mail && <div className="secondary small">{mail.bank ? `Bank ka aakhri payment mail: ${ago(Date.now() - mail.bank)} pehle` : "Bank ka payment mail abhi tak nahi mila"}</div>}
+          {mail && <div className={`small ${noBankFor(mail) ? "red" : "secondary"}`}>{mail.bank ? `Bank ka aakhri payment mail: ${ago(Date.now() - mail.bank)} pehle` : "Bank ka payment mail abhi tak nahi mila"}</div>}
         </div>
         <button className="btn-tinted" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Chhupao" : alive ? "Steps" : "Set karo"}
